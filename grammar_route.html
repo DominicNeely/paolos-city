@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grammar Route · Paolo’s City</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#edf4ee;color:#174e42;line-height:1.4}
+main{max-width:640px;margin:0 auto;padding:16px}
+a{color:#176a55}
+.back{display:inline-block;margin:4px 0 12px;font-weight:700}
+h1{margin:0 0 6px;font-size:28px}
+.intro{margin:0 0 14px;color:#3d6a5d}
+.bar{background:#fff;border:1px solid #c4d8cc;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:700}
+.track{height:10px;background:#dcebe2;border-radius:6px;margin-top:8px;overflow:hidden}
+.fill{height:100%;width:0;background:#176a55;transition:width .3s}
+ol{list-style:none;margin:0;padding:0}
+.step{background:#fff;border:1px solid #c4d8cc;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.step.next{border:2px solid #176a55}
+.step h2{margin:0 0 10px;font-size:18px;display:flex;gap:10px;align-items:center}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:#176a55;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.step.later .num{background:#8aa89c}
+.links{display:grid;gap:8px}
+.links a,.links .soon{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;border:1px solid #c4d8cc;background:#f6faf7;text-decoration:none;font-weight:700;min-height:48px}
+.links a.done{background:#e1f2e8}
+.links a .tick{opacity:0;font-size:18px}
+.links a.done .tick{opacity:1}
+.links .soon{color:#6b8a7e;font-weight:600;background:#f1f1ee;border-style:dashed}
+.badge{font-size:13px;font-weight:600;color:#6b8a7e}
+.note{margin-top:16px;color:#3d6a5d;font-size:14px}
+@media (prefers-color-scheme:dark){
+body{background:#101a16;color:#d6eadf}
+a{color:#7fd1b4}
+.bar,.step{background:#17251f;border-color:#2c453a}
+.links a,.links .soon{background:#1d2e27;border-color:#2c453a}
+.links a.done{background:#22402f}
+.links .soon{background:#1a211e;color:#8fa89d}
+.track{background:#2c453a}
+.intro,.note{color:#a9c7ba}
+.step.next{border-color:#7fd1b4}
+}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">← Paolo’s City</a>
+<h1>🧭 Grammar Route</h1>
+<p class="intro">Follow the steps in order. A ✓ shows the activities you have opened.</p>
+<div class="bar"><span id="count">0 of 0 opened</span><div class="track"><div class="fill" id="fill"></div></div></div>
+<ol id="route">
+<li class="step"><h2><span class="num">1</span>Meet the Stick Man</h2><div class="links">
+<a href="grammar_comic.html?v=2" data-id="grammar_comic">Grammar Comic Book<span class="tick">✓</span></a>
+<a href="sentence_analyser.html?v=20261206" data-id="sentence_analyser">Grammar Machine<span class="tick">✓</span></a>
+<a href="wake_up_the_elbow_v2.html" data-id="wake_up_the_elbow">Wake Up the Elbow<span class="tick">✓</span></a>
+</div></li>
+<li class="step"><h2><span class="num">2</span>Build sentences</h2><div class="links">
+<a href="sentence_factory_v2.html" data-id="sentence_factory">Sentence Factory<span class="tick">✓</span></a>
+</div></li>
+<li class="step"><h2><span class="num">3</span>Short answers</h2><div class="links">
+<a href="short_answers.html" data-id="short_answers">Short Answers<span class="tick">✓</span></a>
+</div></li>
+<li class="step"><h2><span class="num">4</span>Whose is it?</h2><div class="links">
+<a href="whose_is_it.html" data-id="whose_is_it">Whose Is It?<span class="tick">✓</span></a>
+</div></li>
+<li class="step"><h2><span class="num">5</span>Make me say YES</h2><div class="links">
+<a href="make_me_say_yes.html" data-id="make_me_say_yes">Make Me Say YES<span class="tick">✓</span></a>
+</div></li>
+<li class="step"><h2><span class="num">6</span>Guess my profile</h2><div class="links">
+<a href="guess_my_profile_v5.html" data-id="guess_my_profile">Guess My Profile<span class="tick">✓</span></a>
+</div></li>
+<li class="step"><h2><span class="num">7</span>Modal machine</h2><div class="links">
+<a href="modal_machine_v3.html" data-id="modal_machine">Modal Machine<span class="tick">✓</span></a>
+</div></li>
+<li class="step later"><h2><span class="num">8</span>How are you feeling?</h2><div class="links">
+<div class="soon">How Are You Feeling?<span class="badge">Coming soon</span></div>
+</div></li>
+<li class="step"><h2><span class="num">9</span>Time travel (past)</h2><div class="links">
+<a href="time_machine_v2.html" data-id="time_machine">Time Machine<span class="tick">✓</span></a>
+<a href="broken_time_machine.html" data-id="broken_time_machine">Broken Time Machine<span class="tick">✓</span></a>
+<a href="time_detective.html" data-id="time_detective">Time Detective<span class="tick">✓</span></a>
+</div></li>
+<li class="step"><h2><span class="num">10</span>Question master</h2><div class="links">
+<a href="question_master_v3.html" data-id="question_master">Question Master<span class="tick">✓</span></a>
+<a href="question_master_grand_challenge.html" data-id="question_master_gc">Grand Challenge<span class="tick">✓</span></a>
+</div></li>
+<li class="step later"><h2><span class="num">11</span>Weekend plans and the future</h2><div class="links">
+<div class="soon">Weekend Plans<span class="badge">Coming soon</span></div>
+<div class="soon">Future Detectives<span class="badge">Coming soon</span></div>
+</div></li>
+<li class="step"><h2><span class="num">12</span>What if?</h2><div class="links">
+<a href="what_if_workshop_v3.html" data-id="what_if_workshop">What If? Workshop<span class="tick">✓</span></a>
+</div></li>
+<li class="step later"><h2><span class="num">13</span>Paolo’s Week</h2><div class="links">
+<div class="soon">Paolo’s Week<span class="badge">Coming soon</span></div>
+</div></li>
+</ol>
+<p class="note">More grammar steps will be added here as new activities are made.</p>
+</main>
+<script>
+(function(){
+var KEY="paoloRouteV1",seen={};
+try{seen=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){seen={}}
+var links=[].slice.call(document.querySelectorAll("a[data-id]"));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
+function render(){
+var n=0,steps=[].slice.call(document.querySelectorAll("#route .step")),nextSet=false;
+links.forEach(function(a){var d=!!seen[a.dataset.id];a.classList.toggle("done",d);if(d)n++});
+steps.forEach(function(st){
+st.classList.remove("next");
+var ls=st.querySelectorAll("a[data-id]");
+if(!nextSet&&ls.length&&[].some.call(ls,function(a){return !seen[a.dataset.id]})){st.classList.add("next");nextSet=true}
+});
+document.getElementById("count").textContent=n+" of "+links.length+" opened";
+document.getElementById("fill").style.width=(links.length?Math.round(100*n/links.length):0)+"%";
+}
+links.forEach(function(a){a.addEventListener("click",function(){seen[a.dataset.id]=1;save()})});
+render();
+window.addEventListener("pageshow",function(){try{seen=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}render()});
+})();
+</script>
+</body>
+</html>
