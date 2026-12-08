@@ -39,6 +39,7 @@ input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-r
 .fb.ok{background:var(--ok)}.fb.no{background:var(--no)}
 .back{color:var(--g);font-weight:700}
 .big{font-size:48px;text-align:center;letter-spacing:6px;color:#d99a00}
+.voice{display:grid;gap:8px;margin-top:4px}.voice small{color:var(--mut)}#vn{color:#a33;text-align:center}
 .stats{display:flex;justify-content:center;gap:24px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -114,7 +115,16 @@ const CHECKS=[
 const app=document.getElementById('app'),KEY='paoloChecksV1';
 let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
-const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+/* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
+   Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
+const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ukVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang))}catch(e){return[]}};
+const pickVoice=()=>{const v=ukVoices();return v.find(x=>x.voiceURI===rd(VK))||v[0]||null};
+const noVoiceMsg='No British English voice found. On iPhone: Settings > Accessibility > Spoken Content > Voices > English, then download a United Kingdom voice.';
+function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name:'⚠️ '+noVoiceMsg}
+const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getElementById('vn');if(m)m.textContent=noVoiceMsg;return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;speechSynthesis.speak(u)}catch(e){}};
+try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
 const $=s=>document.querySelector(s);
@@ -124,8 +134,9 @@ function home(){
   app.innerHTML=`<h1>✅ Progress Checks</h1><p>Short checks. You have 3 hearts. Mistakes come back at the end.</p>`+
   CHECKS.map(c=>{const r=store[c.id]||{stars:0};
     return `<button class="card" data-id="${c.id}"><b>${c.icon} ${c.title}</b><small>${c.level} · ${c.items.length} questions</small><span aria-label="${r.stars} of 3 stars">${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</span></button>`}).join('')+
-  `<a class="back" href="index.html">Back to Paolo's City</a>`;
+  `<div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div><a class="back" href="index.html">Back to Paolo's City</a>`;
   app.querySelectorAll('.card').forEach(b=>b.onclick=()=>start(CHECKS.find(c=>c.id===b.dataset.id)));
+  $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
 }
 
 function start(c){S={c,q:[...c.items],n:c.items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
@@ -139,7 +150,7 @@ function next(){
   const b=$('#body');
   const head=(pic)=>`${pic?`<div class="pic">${pic}</div>`:''}<p class="q">${it.prompt}</p>`;
   if(it.type==='choose'||it.type==='listen'){
-    b.innerHTML=(it.type==='listen'?`<button class="primary" id="spk">🔊 Listen again</button><p class="q">${it.prompt}</p>`:head(it.pic))+`<div class="opts">${shuffle(it.options).map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
+    b.innerHTML=(it.type==='listen'?`<button class="primary" id="spk">🔊 Listen again</button><small id="vn"></small><p class="q">${it.prompt}</p>`:head(it.pic))+`<div class="opts">${shuffle(it.options).map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
     if(it.type==='listen'){$('#spk').onclick=()=>say(it.say);setTimeout(()=>say(it.say),300)}
     b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if(S.locked)return;
       b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===it.answer)x.classList.add('right')});
