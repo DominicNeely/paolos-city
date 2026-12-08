@@ -172,6 +172,8 @@ function end(){
 }
 
 home();
+/* Open a check directly: progress_checks.html?check=a1-articles */
+{const id=new URLSearchParams(location.search).get('check'),c=id&&CHECKS.find(x=>x.id===id);if(c)start(c)}
 </script>
 </body>
 </html>
