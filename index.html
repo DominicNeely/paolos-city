@@ -13,6 +13,7 @@ var stamps=rd('paoloPassportV1'),checks=rd('paoloChecksV1');
 function done(t){
  if(stamps[t[0]])return true;
  if(t[3]&&checks[t[3]]&&checks[t[3]].stars>0)return true;
+ if(R.autoDone&&R.autoDone(t[0]))return true;
  return Object.keys(R.legacy).some(function(k){return R.legacy[k]===t[0]&&stamps[k]});
 }
 var next=null;

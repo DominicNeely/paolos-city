@@ -11,3 +11,18 @@ legacy:{'0-0':'article-detective','0-1':'classroom-words','0-2':'my-bag','0-3':'
 var PLACES={'classroom-words':'School','my-bag':'School','everyday-conversations':'School','sentence-factory':'Grammar Workshop','wake-up-elbow':'Grammar Workshop','short-answers':'Grammar Workshop','make-me-say-yes':'Grammar Workshop','chk-feelings':'Grammar Workshop','time-machine':'Time Laboratory','chk-future':'Time Laboratory','chk-weekend':'Paolo\u2019s House','supermarket':'Supermarket','restaurant':'Restaurant','city-directions':'City Centre'};
 PAOLO_ROUTE.stages.forEach(function(s){s[1].forEach(function(t){if(PLACES[t[0]])t[4]=PLACES[t[0]]})});
 })();
+
+/* Activities whose completion is read automatically from the page's own saved progress.
+   'article-detective' is lesson 1 in Beginner Adventure (saved in the english-adventure-connected-vNN key). */
+PAOLO_ROUTE.AUTO={'article-detective':{lesson:1}};
+PAOLO_ROUTE.autoDone=function(id){
+  var a=PAOLO_ROUTE.AUTO[id];if(!a)return false;
+  try{
+    var keys=['english-adventure-connected-v12','english-adventure-connected-v11','english-adventure-connected-v10','english-adventure-connected-v9','english-adventure-connected-v8','english-adventure-connected-v7','english-adventure-connected-v6','english-adventure-connected-v5','english-adventure-connected-v4','english-adventure-connected-v3','english-adventure-connected-v2','english-adventure-connected-v1'];
+    for(var i=0;i<keys.length;i++){
+      var raw=localStorage.getItem(keys[i]);
+      if(raw){var d=JSON.parse(raw);if(d)return !!(d.done&&d.done.indexOf(a.lesson)>-1)}
+    }
+  }catch(e){}
+  return false;
+};
