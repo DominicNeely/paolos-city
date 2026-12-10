@@ -93,10 +93,9 @@ function whForm(r,kind,negative,contract){
   }else{
    if(!t[2])return null;
    const whole=new RegExp('^(?:'+adv+')$','i'),head=new RegExp('^(?:'+way+')$','i'),tail=new RegExp('\\s(?:'+adv+'|'+way+')$','i');
-   if(whole.test(t[3])||head.test(t[3]))t[3]='';
-   else if(tail.test(t[3]))t[3]=t[3].replace(tail,'');
-   else return null;
-   note='HOW asks about the way something is done. It replaces the manner or transport words.';
+   if(whole.test(t[3])||head.test(t[3])){t[3]='';note='HOW asks about the way something is done. It replaces the manner or transport words.';}
+   else if(tail.test(t[3])){t[3]=t[3].replace(tail,'');note='HOW asks about the way something is done. It replaces the manner or transport words.';}
+   else note='HOW asks about the way or means of the action. The rest of the sentence stays. Check that the question makes sense in context.';
   }
  }
  if(kind==='how often'){t[6]='';if(/^(every|once|twice|daily|weekly)\b/i.test(t[3]))t[3]='';}
@@ -104,7 +103,7 @@ function whForm(r,kind,negative,contract){
  if(kind==='where'&&/^(in|at|on|near|under|behind|beside|to)\b/i.test(t[3]))t[3]='';
  let f=form(t,true,negative,contract);if(!f)return null;f.full=cap(kind)+' '+f.full.charAt(0).toLowerCase()+f.full.slice(1);return {f,subject:false,note:note||'WH word comes before the auxiliary. Check that the question makes sense in context.'};
 }
-function showWH(){let kind=$('wh').value; $('W').textContent='';$('whnote').textContent='';if(!current||!kind)return;let result=whForm(current,kind,n,c);if(!result){$('whnote').textContent='This transformation is not supported for this sentence. Try a simple sentence with a clear subject and object.';return;}let {f,subject,note,front}=result;let x=subject?165:75,h=x+115;let words=[f.v,f.o].filter(Boolean).join(' '),first=words.split(' ')[0]||'',rest=words.slice(first.length).trim();$('arm').setAttribute('d',`M125 92L${x} 120H${h}`);$('dot').setAttribute('cx',x);for(let [id,val,px,py] of [['S',f.s,125,52],['A',f.a,x,subject?140:99],['N',f.after,(x+h)/2,112],['F',f.freq,x+115*.68,f.after?98:112],['V',first,h,112],['R',rest+'?',h+Math.max(12,first.length*4+7),112],['W',subject?'':(front||cap(kind)),5,99]]){let e=$(id);e.textContent=val;e.setAttribute('x',px);e.setAttribute('y',py);if(id==='S')e.setAttribute('font-size',Math.min(13,115/Math.max(1,val.length)));if(id==='F')e.setAttribute('font-size',Math.min(13,75/Math.max(1,val.length)));if(id==='W')e.setAttribute('font-size',Math.min(13,160/Math.max(1,val.length)));} $('full').textContent=f.full;$('whnote').textContent=note+' The editable fields above retain the source sentence.';}
+function showWH(){let kind=$('wh').value; $('W').textContent='';$('whnote').textContent='';if(!current||!kind)return;let result=whForm(current,kind,n,c);if(!result){$('whnote').textContent=kind==='how'?'HOW needs a verb (She runs quickly. He knew the time.) or a feeling or state (I am happy.). Try one of those.':'This transformation is not supported for this sentence. Try a simple sentence with a clear subject and object.';return;}let {f,subject,note,front}=result;let x=subject?165:75,h=x+115;let words=[f.v,f.o].filter(Boolean).join(' '),first=words.split(' ')[0]||'',rest=words.slice(first.length).trim();$('arm').setAttribute('d',`M125 92L${x} 120H${h}`);$('dot').setAttribute('cx',x);for(let [id,val,px,py] of [['S',f.s,125,52],['A',f.a,x,subject?140:99],['N',f.after,(x+h)/2,112],['F',f.freq,x+115*.68,f.after?98:112],['V',first,h,112],['R',rest+'?',h+Math.max(12,first.length*4+7),112],['W',subject?'':(front||cap(kind)),5,99]]){let e=$(id);e.textContent=val;e.setAttribute('x',px);e.setAttribute('y',py);if(id==='S')e.setAttribute('font-size',Math.min(13,115/Math.max(1,val.length)));if(id==='F')e.setAttribute('font-size',Math.min(13,75/Math.max(1,val.length)));if(id==='W')e.setAttribute('font-size',Math.min(13,160/Math.max(1,val.length)));} $('full').textContent=f.full;$('whnote').textContent=note+' The editable fields above retain the source sentence.';}
 $('wh').onchange=()=>{normalRender();showWH()};
 for(let id of ['analyse','draw','push','pull','not','contract']){let old=$(id).onclick;$(id).onclick=()=>{$('wh').value='';$('W').textContent='';$('whnote').textContent='';old();};}
 const previousAnalyse=analyse;
