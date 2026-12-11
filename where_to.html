@@ -59,11 +59,11 @@ const P={
  to:svg(fig(26,90)+shop(122)+arrow(46,76,114,76),'Paolo walks to the shop'),
  into:svg(fig(26,90)+shop(92)+arrow(46,76,118,76),'Paolo goes into the shop'),
  out:svg(fig(26,90)+shop(92)+arrow(118,76,52,76),'Paolo comes out of the shop'),
- across:svg(`<rect x="76" y="82" width="48" height="8" fill="#9aa3a8" stroke="#6b747a" stroke-width="2"/><line x1="82" y1="86" x2="118" y2="86" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>`+fig(36,82)+arrow(56,56,150,56),'Paolo walks across the road'),
+ across:svg(`<rect x="74" y="88" width="52" height="8" fill="#9aa3a8" stroke="#6b747a" stroke-width="2"/><line x1="80" y1="92" x2="120" y2="92" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>`+fig(38,90)+`<rect x="158" y="72" width="6" height="18" fill="#8a5a2a"/><circle cx="161" cy="64" r="13" fill="#6fae5a" stroke="#3f7a2e" stroke-width="3"/>`+arrow(58,64,138,64),'Paolo walks across the road'),
  through:svg(`<rect x="64" y="34" width="72" height="56" rx="6" fill="#8fbf7a" stroke="#4d7a3a" stroke-width="3"/><rect x="86" y="58" width="28" height="32" rx="12" fill="#2f3a35"/>`+fig(26,90)+arrow(46,78,164,78),'Paolo goes through the tunnel'),
- along:svg(`<rect x="4" y="92" width="192" height="14" fill="#7cc4ec" stroke="#3f8fbf" stroke-width="2"/>`+fig(30,88)+arrow(52,70,172,70),'Paolo walks along the river'),
- up:svg(`<polygon points="10,90 150,36 190,90" fill="#8fbf7a" stroke="#4d7a3a" stroke-width="3"/>`+fig(44,82)+arrow(60,70,124,46),'Paolo walks up the hill'),
- down:svg(`<polygon points="10,90 50,36 190,90" fill="#8fbf7a" stroke="#4d7a3a" stroke-width="3"/>`+fig(54,42)+arrow(76,48,150,76),'Paolo walks down the hill')};
+ along:svg(`<rect x="4" y="92" width="192" height="14" fill="#7cc4ec" stroke="#3f8fbf" stroke-width="2"/>`+fig(30,90)+arrow(52,70,172,70),'Paolo walks along the river'),
+ up:svg(`<polygon points="10,90 150,36 190,90" fill="#8fbf7a" stroke="#4d7a3a" stroke-width="3"/>`+fig(40,78)+arrow(58,58,126,32),'Paolo walks up the hill'),
+ down:svg(`<polygon points="10,90 50,36 190,90" fill="#8fbf7a" stroke="#4d7a3a" stroke-width="3"/>`+fig(50,38)+arrow(74,38,148,66),'Paolo walks down the hill')};
 const PREPS=[['to','to',"Paolo walks to the shop."],['into','into',"Paolo goes into the shop."],['out','out of',"Paolo comes out of the shop."],['across','across',"Paolo walks across the road."],['through','through',"Paolo goes through the tunnel."],['along','along',"Paolo walks along the river."],['up','up',"Paolo walks up the hill."],['down','down',"Paolo walks down the hill."]];
 const M={level:'A2',skill:'grammar',topic:'prepositions-movement'};
 const CHECKS=[{id:'a2-movement',icon:'🚶',title:'Where To?',level:'A2',items:[
