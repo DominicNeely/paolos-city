@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where To? · Paolo’s City</title>
+<style>
+:root{--bg:#f7f1e3;--ink:#203e39;--g:#226957;--gl:#e7f0e5;--ok:#d7f0d2;--no:#fbdcd5;--mut:#52645d;--line:#d9e2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+h1{font-size:28px;margin:8px 0 0}
+p,small{color:var(--mut);margin:0}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:14px;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+button:disabled{cursor:default}
+.card{display:grid;gap:2px}
+.card span{color:#d99a00;letter-spacing:2px}
+.primary{background:var(--g);border-color:var(--g);color:#fff;font-weight:700;text-align:center}
+.top{display:flex;align-items:center;gap:12px}
+.top .x{padding:6px 12px}
+.bar{flex:1;height:14px;background:#e2e9e2;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.pic{font-size:54px;text-align:center;line-height:1.1;padding:8px 0}
+.q{font-size:21px;font-weight:700;text-align:center;margin:0}
+.opts{display:grid;gap:10px}
+.opt.right{background:var(--ok);border-color:#5aa65a}
+.opt.wrong{background:var(--no);border-color:#d9665a}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:8px 0}
+.line{border-bottom:3px solid var(--line);min-height:58px}
+.tile{padding:10px 14px;text-align:center}
+input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-radius:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{text-align:center}
+.sel{border-color:var(--g);background:var(--gl)}
+.done{opacity:.4}
+.fb{border-radius:16px;padding:0;overflow:hidden}
+.fb.ok,.fb.no{padding:14px;display:grid;gap:8px}
+.fb.ok{background:var(--ok)}.fb.no{background:var(--no)}
+.back{color:var(--g);font-weight:700}
+.big{font-size:48px;text-align:center;letter-spacing:6px;color:#d99a00}
+.voice{display:grid;gap:8px;margin-top:4px}.voice small{color:var(--mut)}#vn{color:#a33;text-align:center}
+.stats{display:flex;justify-content:center;gap:24px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.preps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.prep{text-align:center;padding:8px 6px;display:grid;gap:2px;justify-items:center}.prep svg{width:100%;max-width:150px;height:auto}.prep b{font-size:18px}
+.sent{font-size:21px;font-weight:700;text-align:center;min-height:30px;color:var(--g)}.bigpic{display:flex;justify-content:center}.bigpic svg{width:100%;max-width:300px;height:auto}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* ============ DATA ============ */
+const INK='#174e42',ARW='#d1480f';
+const svg=(inner,label)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 110" role="img" aria-label="${label}"><line x1="4" y1="90" x2="196" y2="90" stroke="#8aa89c" stroke-width="3"/>${inner}</svg>`;
+const fig=(x,y)=>`<circle cx="${x}" cy="${y-25}" r="6" fill="#fff" stroke="${INK}" stroke-width="3"/><line x1="${x}" y1="${y-19}" x2="${x}" y2="${y-7}" stroke="${INK}" stroke-width="3"/><line x1="${x-7}" y1="${y-14}" x2="${x+7}" y2="${y-14}" stroke="${INK}" stroke-width="3"/><line x1="${x}" y1="${y-7}" x2="${x-5}" y2="${y}" stroke="${INK}" stroke-width="3"/><line x1="${x}" y1="${y-7}" x2="${x+5}" y2="${y}" stroke="${INK}" stroke-width="3"/>`;
+const arrow=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),s=10,p1=[x2-s*Math.cos(a-.45),y2-s*Math.sin(a-.45)],p2=[x2-s*Math.cos(a+.45),y2-s*Math.sin(a+.45)];return `<line x1="${x1}" y1="${y1}" x2="${(x2-4*Math.cos(a)).toFixed(1)}" y2="${(y2-4*Math.sin(a)).toFixed(1)}" stroke="${ARW}" stroke-width="4" stroke-dasharray="7 4"/><polygon points="${x2},${y2} ${p1[0].toFixed(1)},${p1[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}" fill="${ARW}"/>`};
+const shop=(x,w=56)=>`<rect x="${x}" y="46" width="${w}" height="44" rx="3" fill="#e8b25a" stroke="#8a5a00" stroke-width="3"/><polygon points="${x-4},46 ${x+w/2},28 ${x+w+4},46" fill="#c9533d" stroke="#7a2a1d" stroke-width="3"/><rect x="${x+w/2-9}" y="62" width="18" height="28" fill="#5a3a1a" stroke="#3a2410" stroke-width="2"/>`;
+const P={
+ to:svg(fig(26,90)+shop(122)+arrow(46,76,114,76),'Paolo walks to the shop'),
+ into:svg(fig(26,90)+shop(92)+arrow(46,76,118,76),'Paolo goes into the shop'),
+ out:svg(fig(26,90)+shop(92)+arrow(118,76,52,76),'Paolo comes out of the shop'),
+ across:svg(`<rect x="76" y="82" width="48" height="8" fill="#9aa3a8" stroke="#6b747a" stroke-width="2"/><line x1="82" y1="86" x2="118" y2="86" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>`+fig(36,82)+arrow(56,56,150,56),'Paolo walks across the road'),
+ through:svg(`<rect x="64" y="34" width="72" height="56" rx="6" fill="#8fbf7a" stroke="#4d7a3a" stroke-width="3"/><rect x="86" y="58" width="28" height="32" rx="12" fill="#2f3a35"/>`+fig(26,90)+arrow(46,78,164,78),'Paolo goes through the tunnel'),
+ along:svg(`<rect x="4" y="92" width="192" height="14" fill="#7cc4ec" stroke="#3f8fbf" stroke-width="2"/>`+fig(30,88)+arrow(52,70,172,70),'Paolo walks along the river'),
+ up:svg(`<polygon points="10,90 150,36 190,90" fill="#8fbf7a" stroke="#4d7a3a" stroke-width="3"/>`+fig(44,82)+arrow(60,70,124,46),'Paolo walks up the hill'),
+ down:svg(`<polygon points="10,90 50,36 190,90" fill="#8fbf7a" stroke="#4d7a3a" stroke-width="3"/>`+fig(54,42)+arrow(76,48,150,76),'Paolo walks down the hill')};
+const PREPS=[['to','to',"Paolo walks to the shop."],['into','into',"Paolo goes into the shop."],['out','out of',"Paolo comes out of the shop."],['across','across',"Paolo walks across the road."],['through','through',"Paolo goes through the tunnel."],['along','along',"Paolo walks along the river."],['up','up',"Paolo walks up the hill."],['down','down',"Paolo walks down the hill."]];
+const M={level:'A2',skill:'grammar',topic:'prepositions-movement'};
+const CHECKS=[{id:'a2-movement',icon:'🚶',title:'Where To?',level:'A2',items:[
+ {type:'choose',pic:P.into,prompt:'What is Paolo doing?',options:['He goes into the shop.','He comes out of the shop.','He walks to the shop.'],answer:'He goes into the shop.',why:'INTO means moving to the inside.',...M},
+ {type:'choose',pic:P.out,prompt:'What is Paolo doing?',options:['He comes out of the shop.','He goes into the shop.','He walks to the shop.'],answer:'He comes out of the shop.',why:'OUT OF means moving from the inside to the outside.',...M},
+ {type:'choose',pic:P.across,prompt:'Where is Paolo going?',options:['across the road','along the road','under the road'],answer:'across the road',why:'ACROSS means from one side to the other.',...M},
+ {type:'listen',say:'Paolo walks along the river.',prompt:'Listen and choose.',options:['Paolo walks along the river.','Paolo walks across the river.','Paolo walks through the river.'],answer:'Paolo walks along the river.',why:'ALONG means in the same direction as the river.',...M},
+ {type:'tiles',pic:P.through,prompt:'Build the sentence.',words:['Paolo','goes','through','the','tunnel'],answer:'Paolo goes through the tunnel',why:'THROUGH means in at one end and out at the other.',...M},
+ {type:'choose',pic:P.up,prompt:'Where is Paolo going?',options:['up the hill','down the hill','across the hill'],answer:'up the hill',why:'UP means to a higher place.',...M},
+ {type:'choose',pic:P.down,prompt:'Where is Paolo going?',options:['down the hill','up the hill','into the hill'],answer:'down the hill',why:'DOWN means to a lower place.',...M},
+ {type:'type',pic:P.across,prompt:'Paolo walks ___ the road. Type the word.',answer:'across',why:'Paolo walks across the road.',...M},
+ {type:'choose',pic:P.to,prompt:'Paolo walks ___ the shop.',options:['to','in','at'],answer:'to',why:'TO shows the place we are going towards.',...M},
+ {type:'choose',prompt:'Paolo is ___ the shop now. (He is inside.)',options:['in','into','to'],answer:'in',why:'IN shows where he is. INTO shows movement to the inside.',...M},
+ {type:'choose',prompt:'Paolo walks ___ the shop. (He goes inside.)',options:['into','in','at'],answer:'into',why:'INTO shows movement to the inside.',...M}]}];
+
+/* ============ ENGINE ============ */
+const app=document.getElementById('app'),KEY='paoloChecksV1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+/* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
+   Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
+const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ukVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang))}catch(e){return[]}};
+const pickVoice=()=>{const v=ukVoices();return v.find(x=>x.voiceURI===rd(VK))||v[0]||null};
+const noVoiceMsg='No British English voice found. On iPhone: Settings > Accessibility > Spoken Content > Voices > English, then download a United Kingdom voice.';
+function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name:'⚠️ '+noVoiceMsg}
+const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getElementById('vn');if(m)m.textContent=noVoiceMsg;return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;speechSynthesis.speak(u)}catch(e){}};
+try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+const $=s=>document.querySelector(s);
+let S;
+
+function home(){
+  const r=store[CHECKS[0].id]||{stars:0};
+  app.innerHTML=`<h1>🚶 Where To?</h1><p>Where is Paolo going? Tap a word to see and hear it.</p>
+  <div class="preps">${PREPS.map((p,i)=>`<button class="prep" data-i="${i}">${P[p[0]]}<b>${p[1]}</b></button>`).join('')}</div>
+  <div class="bigpic" id="big"></div><div id="sent" class="sent" aria-live="polite">Where is Paolo going?</div>
+  <button class="primary" id="go">Start the check ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</button>
+  <div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div>
+  <a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  app.querySelectorAll('.prep').forEach(b=>b.onclick=()=>{const p=PREPS[b.dataset.i];$('#big').innerHTML=P[p[0]];$('#sent').textContent=p[2];say(p[2])});
+  $('#go').onclick=()=>start(CHECKS[0]);
+  $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
+}
+function start(c){S={c,q:[...c.items],n:c.items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
+
+function next(){
+  if(!S.q.length)return end();
+  const it=S.q[0];S.locked=false;
+  app.innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${S.done/S.n*100}%"></i></div><b id="hp" aria-label="${S.hearts} hearts left">${'❤️'.repeat(S.hearts)}</b></div>
+  <div id="body" style="display:grid;gap:12px"></div><div id="fb" class="fb" aria-live="polite"></div>`;
+  $('#quit').onclick=home;
+  const b=$('#body');
+  const head=(pic)=>`${pic?`<div class="pic">${pic}</div>`:''}<p class="q">${it.prompt}</p>`;
+  if(it.type==='choose'||it.type==='listen'){
+    b.innerHTML=(it.type==='listen'?`<button class="primary" id="spk">🔊 Listen again</button><small id="vn"></small><p class="q">${it.prompt}</p>`:head(it.pic))+`<div class="opts">${shuffle(it.options).map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
+    if(it.type==='listen'){$('#spk').onclick=()=>say(it.say);setTimeout(()=>say(it.say),300)}
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if(S.locked)return;
+      b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===it.answer)x.classList.add('right')});
+      const ok=btn.textContent===it.answer;if(!ok)btn.classList.add('wrong');grade(ok,it)});
+  }
+  if(it.type==='type'){
+    b.innerHTML=head(it.pic)+`<input id="inp" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="primary" id="chk">Check</button>`;
+    const go=()=>{if(S.locked)return;const v=norm($('#inp').value);if(!v)return;
+      grade([it.answer,...(it.accept||[])].some(a=>norm(a)===v),it)};
+    $('#chk').onclick=go;$('#inp').onkeydown=e=>{if(e.key==='Enter')go()};$('#inp').focus();
+  }
+  if(it.type==='tiles'){
+    let built=[];const bank=shuffle(it.words.map((w,i)=>({w,i})));
+    b.innerHTML=head(it.pic)+`<div class="tiles line" id="ln"></div><div class="tiles" id="bk"></div><button class="primary" id="chk">Check</button>`;
+    const draw=()=>{
+      $('#ln').innerHTML=built.map(t=>`<button class="tile" data-i="${t.i}">${t.w}</button>`).join('');
+      $('#bk').innerHTML=bank.map(t=>`<button class="tile${built.includes(t)?' done':''}" data-i="${t.i}" ${built.includes(t)?'disabled':''}>${t.w}</button>`).join('');
+      $('#ln').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built=built.filter(t=>t.i!=x.dataset.i);draw()});
+      $('#bk').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built.push(bank.find(t=>t.i==x.dataset.i));draw()});
+    };draw();
+    $('#chk').onclick=()=>{if(S.locked||!built.length)return;grade(norm(built.map(t=>t.w).join(' '))===norm(it.answer),it)};
+  }
+  if(it.type==='match'){
+    let sel=null,found=0,slip=false;
+    const L=shuffle(it.pairs.map((p,i)=>({t:p[0],i}))),R=shuffle(it.pairs.map((p,i)=>({t:p[1],i})));
+    b.innerHTML=`<p class="q">${it.prompt}</p><div class="cols"><div class="opts" id="L">${L.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div><div class="opts" id="R">${R.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div></div>`;
+    $('#L').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||x.classList.contains('done'))return;
+      $('#L').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));sel=x;x.classList.add('sel')});
+    $('#R').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||!sel||x.classList.contains('done'))return;
+      if(sel.dataset.i===x.dataset.i){sel.classList.remove('sel');sel.classList.add('done');x.classList.add('done');sel=null;
+        if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
+      else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
+  }
+}
+
+function grade(ok,it){
+  S.locked=true;
+  if(ok){S.xp+=10;if(!it.retry)S.first++;S.q.shift();S.done++}
+  else{S.hearts--;S.q.shift();S.q.push({...it,retry:1});const k=it.level+'/'+it.skill+'/'+it.topic;S.missed[k]=(S.missed[k]||0)+1}
+  $('#hp').textContent='❤️'.repeat(Math.max(S.hearts,0));
+  const f=$('#fb');f.className='fb '+(ok?'ok':'no');
+  f.innerHTML=`<b>${ok?'Correct!':'Not quite.'}</b><span>${it.why||''}${ok?'':' Answer: '+(it.answer==='all the pairs'?'all the pairs':it.answer)}</span><button class="primary" id="go">Continue</button>`;
+  $('#go').focus();$('#go').onclick=()=>S.hearts<=0?fail():next();
+}
+
+function fail(){
+  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+function end(){
+  const acc=S.first/S.n,stars=acc>=.9?3:acc>=.7?2:1,prev=store[S.c.id]||{};
+  store[S.c.id]={stars:Math.max(stars,prev.stars||0),best:Math.max(Math.round(acc*100),prev.best||0),at:Date.now()};
+  const rev=store.review||{};Object.keys(S.missed).forEach(k=>rev[k]=(rev[k]||0)+S.missed[k]);store.review=rev;persist();
+  app.innerHTML=`<h1>${S.c.icon} ${S.c.title}: complete!</h1><div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <div class="stats"><span>${S.xp} XP</span><span>${Math.round(acc*100)}% first time</span></div>
+  <button class="primary" id="again">Play again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+home();
+</script>
+</body>
+</html>
