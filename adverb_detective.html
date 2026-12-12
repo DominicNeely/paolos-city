@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adverb Detective · Paolo’s City</title>
+<style>
+:root{--bg:#f7f1e3;--ink:#203e39;--g:#226957;--gl:#e7f0e5;--ok:#d7f0d2;--no:#fbdcd5;--mut:#52645d;--line:#d9e2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+h1{font-size:28px;margin:8px 0 0}
+p,small{color:var(--mut);margin:0}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:14px;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+button:disabled{cursor:default}
+.card{display:grid;gap:2px}
+.card span{color:#d99a00;letter-spacing:2px}
+.primary{background:var(--g);border-color:var(--g);color:#fff;font-weight:700;text-align:center}
+.top{display:flex;align-items:center;gap:12px}
+.top .x{padding:6px 12px}
+.bar{flex:1;height:14px;background:#e2e9e2;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.pic{font-size:54px;text-align:center;line-height:1.1;padding:8px 0}
+.q{font-size:21px;font-weight:700;text-align:center;margin:0}
+.opts{display:grid;gap:10px}
+.opt.right{background:var(--ok);border-color:#5aa65a}
+.opt.wrong{background:var(--no);border-color:#d9665a}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:8px 0}
+.line{border-bottom:3px solid var(--line);min-height:58px}
+.tile{padding:10px 14px;text-align:center}
+input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-radius:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{text-align:center}
+.sel{border-color:var(--g);background:var(--gl)}
+.done{opacity:.4}
+.fb{border-radius:16px;padding:0;overflow:hidden}
+.fb.ok,.fb.no{padding:14px;display:grid;gap:8px}
+.fb.ok{background:var(--ok)}.fb.no{background:var(--no)}
+.back{color:var(--g);font-weight:700}
+.big{font-size:48px;text-align:center;letter-spacing:6px;color:#d99a00}
+.voice{display:grid;gap:8px;margin-top:4px}.voice small{color:var(--mut)}#vn{color:#a33;text-align:center}
+.stats{display:flex;justify-content:center;gap:24px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.kinds,.advs{display:grid;gap:8px}.kinds{grid-template-columns:repeat(3,1fr)}.advs{grid-template-columns:repeat(3,1fr)}
+.kinds button.on,.advs button.on{background:var(--g);color:#fff}.stickbox svg{width:100%;height:auto}.stickbox{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px}
+.sent{font-size:21px;font-weight:700;text-align:center;min-height:30px;color:var(--g)}.rule{text-align:center;color:#8a5a00;font-weight:700;min-height:22px}
+.tip{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* ============ DATA ============ */
+/* The Stick Man below uses exactly the same geometry and text positions as the Grammar Machine (sentence_analyser.html):
+   head = subject, elbow = auxiliary or finite BE, hand = main verb / complement, forearm = frequency adverb. */
+const stick=(p,o={})=>{
+  const x=165,h=x+115,words=[p.v,p.o].filter(Boolean).join(' '),first=words.split(' ')[0]||'',rest=words.slice(first.length).trim();
+  const px=h+Math.max(12,first.length*4+7);
+  const sz=(len,max,w)=>Math.min(13,w/Math.max(1,len));
+  const rs=Math.min(13,Math.max(8,(510-px)/Math.max(1,rest.length)*1.7));
+  const endX=Math.min(425,px+rest.length*Math.max(5,rs*.55)+18);
+  /* Same place as the Grammar Machine (x+115*.68). Only if the adverb would touch the main verb or complement, slide it left along the forearm. */
+  const fFs=Math.max(10,sz((p.f||'').length,13,75)),tw=(s,f)=>s.length*0.6*f;
+  let fx=x+115*.68;const need=tw(p.f||'',fFs)/2+tw(first,13)/2+8;if(p.f&&first&&h-fx<need)fx=Math.max(x+12,h-need);
+  const mk=(n,cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="12" fill="#fff3c4" stroke="#d49a29" stroke-width="3"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" font-weight="bold" fill="#7a4f00">${n}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 0 470 220" role="img" aria-label="${o.label||'Stick Man'}"><g stroke="#183c35" stroke-width="4" fill="none" stroke-linecap="round"><circle cx="125" cy="48" r="35"/><path d="M125 83V155L100 205 M125 155L150 205"/><path d="M125 92L${x} 120H${h}"/></g><circle cx="${x}" cy="120" r="5" fill="#d49a29"/><g font-size="13" font-weight="bold" text-anchor="middle"><text x="125" y="52" font-size="${sz(p.s.length,13,115)}">${p.s}</text><text x="${x}" y="140" fill="#965b00">${p.a||''}</text><text x="${fx}" y="112" fill="#7851a9" font-size="${fFs}">${p.f||''}</text><text x="${h}" y="112" fill="#176b60">${first}</text><text x="${px}" y="112" text-anchor="start" font-size="${rs}">${rest}</text></g>${o.markers?mk(1,38,52)+mk(2,fx,86)+mk(3,endX,96):''}</svg>`;
+};
+const TYPES=[
+ {k:'verb',name:'plays',p:{s:'Paolo',a:'',v:'plays',o:'football'},sent:a=>`Paolo ${a} plays football.`},
+ {k:'be',name:'is',p:{s:'Paolo',a:'is',v:'',o:'happy'},sent:a=>`Paolo is ${a} happy.`},
+ {k:'modal',name:'can',p:{s:'Paolo',a:'can',v:'swim',o:''},sent:a=>`Paolo can ${a} swim.`}];
+const ADVS=['always','usually','often','sometimes','never'];
+const M={level:'A2',skill:'grammar',topic:'frequency-adverb-position'};
+const Q=(parts,adv,why)=>({type:'choose',pic:stick(parts,{markers:true,label:'Stick Man with three numbered places'}),prompt:`Where does "${adv}" go? Tap the number.`,options:['1','2','3'],answer:'2',why,...M});
+const CHECKS=[{id:'a2-adverbs',icon:'🕵️',title:'Adverb Detective',level:'A2',items:[
+ Q({s:'Paolo',a:'',v:'plays',o:'football'},'always','The adverb goes on the forearm: Paolo always plays football.'),
+ Q({s:'Dogs',a:'',v:'eat',o:'meat'},'never','The adverb goes on the forearm, before the main verb: Dogs never eat meat.'),
+ Q({s:'Paolo',a:'is',v:'',o:'happy'},'always','After is, am and are the adverb goes on the forearm: Paolo is always happy.'),
+ Q({s:'She',a:'can',v:'swim',o:''},'never','After can the adverb goes on the forearm: She can never swim.'),
+ Q({s:'He',a:'has',v:'played',o:'tennis'},'never','After has or have the adverb goes on the forearm: He has never played tennis.'),
+ Q({s:'Paolo',a:'',v:'walks',o:'to school'},'usually','The adverb goes on the forearm: Paolo usually walks to school.'),
+ {type:'choose',prompt:'Which part of the Stick Man holds the frequency adverb?',options:['the head','the forearm','the leg'],answer:'the forearm',why:'The frequency adverb sits on the forearm.',...M},
+ {type:'type',pic:stick({s:'Paolo',a:'',v:'walks',o:'to school',f:'usually'},{label:'Stick Man with an adverb on the forearm'}),prompt:'Which word is on the forearm? Type it.',answer:'usually',why:'The word on the forearm is usually.',...M},
+ {type:'listen',say:'Paolo always plays football.',prompt:'Listen and choose.',options:['Paolo always plays football.','Paolo plays always football.','Always plays Paolo football.'],answer:'Paolo always plays football.',why:'The adverb goes before the main verb: always plays.',...M},
+ {type:'tiles',prompt:'Build the sentence.',words:['Paolo','never','eats','fish'],answer:'Paolo never eats fish',why:'Paolo never eats fish.',...M},
+ {type:'tiles',prompt:'Build the sentence.',words:['She','is','always','late'],answer:'She is always late',why:'After is, the adverb comes next: She is always late.',...M},
+ {type:'choose',prompt:'Which sentence is correct?',options:['He can never swim.','He never can swim.','He can swim never.'],answer:'He can never swim.',why:'The adverb goes after can: He can never swim.',...M},
+ {type:'match',prompt:'Match the Stick Man part to its job.',pairs:[['head','subject'],['elbow','am / is / are / can'],['hand','main verb'],['forearm','frequency adverb']],why:'Head = subject. Elbow = auxiliary or finite BE. Hand = main verb. Forearm = frequency adverb.',...M}]}];
+
+/* ============ ENGINE ============ */
+const app=document.getElementById('app'),KEY='paoloChecksV1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+/* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
+   Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
+const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ukVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang))}catch(e){return[]}};
+const pickVoice=()=>{const v=ukVoices();return v.find(x=>x.voiceURI===rd(VK))||v[0]||null};
+const noVoiceMsg='No British English voice found. On iPhone: Settings > Accessibility > Spoken Content > Voices > English, then download a United Kingdom voice.';
+function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name:'⚠️ '+noVoiceMsg}
+const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getElementById('vn');if(m)m.textContent=noVoiceMsg;return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;speechSynthesis.speak(u)}catch(e){}};
+try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+const $=s=>document.querySelector(s);
+let S;
+
+function home(){
+  const r=store[CHECKS[0].id]||{stars:0};let ti=0,adv=null;
+  app.innerHTML=`<h1>🕵️ Adverb Detective</h1><p>The frequency adverb sits on the Stick Man's forearm. Pick a sentence and an adverb.</p>
+  <div class="kinds">${TYPES.map((t,i)=>`<button data-t="${i}" class="${i?'':'on'}">${t.p.s} ${t.p.a||t.p.v}</button>`).join('')}</div>
+  <div class="stickbox" id="fig"></div>
+  <div class="advs">${ADVS.map(a=>`<button data-a="${a}">${a}</button>`).join('')}</div>
+  <div id="sent" class="sent" aria-live="polite">Choose an adverb.</div>
+  <div class="tip"><b>Forearm rule:</b> the adverb goes <u>before</u> the main verb, but <u>after</u> am / is / are / can.</div>
+  <button class="primary" id="go">Start the check ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</button>
+  <div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div>
+  <a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  const draw=()=>{const t=TYPES[ti];$('#fig').innerHTML=stick({...t.p,f:adv||''},{label:'Stick Man'+(adv?' with '+adv+' on the forearm':'')});$('#sent').textContent=adv?t.sent(adv):'Choose an adverb.'};
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ti=+b.dataset.t;app.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));draw();if(adv)say(TYPES[ti].sent(adv))});
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{adv=b.dataset.a;app.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('on',x===b));draw();say(TYPES[ti].sent(adv))});
+  draw();
+  $('#go').onclick=()=>start(CHECKS[0]);
+  $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
+}
+function start(c){S={c,q:[...c.items],n:c.items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
+
+function next(){
+  if(!S.q.length)return end();
+  const it=S.q[0];S.locked=false;
+  app.innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${S.done/S.n*100}%"></i></div><b id="hp" aria-label="${S.hearts} hearts left">${'❤️'.repeat(S.hearts)}</b></div>
+  <div id="body" style="display:grid;gap:12px"></div><div id="fb" class="fb" aria-live="polite"></div>`;
+  $('#quit').onclick=home;
+  const b=$('#body');
+  const head=(pic)=>`${pic?`<div class="pic">${pic}</div>`:''}<p class="q">${it.prompt}</p>`;
+  if(it.type==='choose'||it.type==='listen'){
+    b.innerHTML=(it.type==='listen'?`<button class="primary" id="spk">🔊 Listen again</button><small id="vn"></small><p class="q">${it.prompt}</p>`:head(it.pic))+`<div class="opts">${shuffle(it.options).map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
+    if(it.type==='listen'){$('#spk').onclick=()=>say(it.say);setTimeout(()=>say(it.say),300)}
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if(S.locked)return;
+      b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===it.answer)x.classList.add('right')});
+      const ok=btn.textContent===it.answer;if(!ok)btn.classList.add('wrong');grade(ok,it)});
+  }
+  if(it.type==='type'){
+    b.innerHTML=head(it.pic)+`<input id="inp" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="primary" id="chk">Check</button>`;
+    const go=()=>{if(S.locked)return;const v=norm($('#inp').value);if(!v)return;
+      grade([it.answer,...(it.accept||[])].some(a=>norm(a)===v),it)};
+    $('#chk').onclick=go;$('#inp').onkeydown=e=>{if(e.key==='Enter')go()};$('#inp').focus();
+  }
+  if(it.type==='tiles'){
+    let built=[];const bank=shuffle(it.words.map((w,i)=>({w,i})));
+    b.innerHTML=head(it.pic)+`<div class="tiles line" id="ln"></div><div class="tiles" id="bk"></div><button class="primary" id="chk">Check</button>`;
+    const draw=()=>{
+      $('#ln').innerHTML=built.map(t=>`<button class="tile" data-i="${t.i}">${t.w}</button>`).join('');
+      $('#bk').innerHTML=bank.map(t=>`<button class="tile${built.includes(t)?' done':''}" data-i="${t.i}" ${built.includes(t)?'disabled':''}>${t.w}</button>`).join('');
+      $('#ln').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built=built.filter(t=>t.i!=x.dataset.i);draw()});
+      $('#bk').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built.push(bank.find(t=>t.i==x.dataset.i));draw()});
+    };draw();
+    $('#chk').onclick=()=>{if(S.locked||!built.length)return;grade(norm(built.map(t=>t.w).join(' '))===norm(it.answer),it)};
+  }
+  if(it.type==='match'){
+    let sel=null,found=0,slip=false;
+    const L=shuffle(it.pairs.map((p,i)=>({t:p[0],i}))),R=shuffle(it.pairs.map((p,i)=>({t:p[1],i})));
+    b.innerHTML=`<p class="q">${it.prompt}</p><div class="cols"><div class="opts" id="L">${L.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div><div class="opts" id="R">${R.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div></div>`;
+    $('#L').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||x.classList.contains('done'))return;
+      $('#L').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));sel=x;x.classList.add('sel')});
+    $('#R').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||!sel||x.classList.contains('done'))return;
+      if(sel.dataset.i===x.dataset.i){sel.classList.remove('sel');sel.classList.add('done');x.classList.add('done');sel=null;
+        if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
+      else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
+  }
+}
+
+function grade(ok,it){
+  S.locked=true;
+  if(ok){S.xp+=10;if(!it.retry)S.first++;S.q.shift();S.done++}
+  else{S.hearts--;S.q.shift();S.q.push({...it,retry:1});const k=it.level+'/'+it.skill+'/'+it.topic;S.missed[k]=(S.missed[k]||0)+1}
+  $('#hp').textContent='❤️'.repeat(Math.max(S.hearts,0));
+  const f=$('#fb');f.className='fb '+(ok?'ok':'no');
+  f.innerHTML=`<b>${ok?'Correct!':'Not quite.'}</b><span>${it.why||''}${ok?'':' Answer: '+(it.answer==='all the pairs'?'all the pairs':it.answer)}</span><button class="primary" id="go">Continue</button>`;
+  $('#go').focus();$('#go').onclick=()=>S.hearts<=0?fail():next();
+}
+
+function fail(){
+  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+function end(){
+  const acc=S.first/S.n,stars=acc>=.9?3:acc>=.7?2:1,prev=store[S.c.id]||{};
+  store[S.c.id]={stars:Math.max(stars,prev.stars||0),best:Math.max(Math.round(acc*100),prev.best||0),at:Date.now()};
+  const rev=store.review||{};Object.keys(S.missed).forEach(k=>rev[k]=(rev[k]||0)+S.missed[k]);store.review=rev;persist();
+  app.innerHTML=`<h1>${S.c.icon} ${S.c.title}: complete!</h1><div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <div class="stats"><span>${S.xp} XP</span><span>${Math.round(acc*100)}% first time</span></div>
+  <button class="primary" id="again">Play again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+home();
+</script>
+</body>
+</html>
