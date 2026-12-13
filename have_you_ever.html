@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Have You Ever? · Paolo’s City</title>
+<style>
+:root{--bg:#f7f1e3;--ink:#203e39;--g:#226957;--gl:#e7f0e5;--ok:#d7f0d2;--no:#fbdcd5;--mut:#52645d;--line:#d9e2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+h1{font-size:28px;margin:8px 0 0}
+p,small{color:var(--mut);margin:0}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:14px;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+button:disabled{cursor:default}
+.card{display:grid;gap:2px}
+.card span{color:#d99a00;letter-spacing:2px}
+.primary{background:var(--g);border-color:var(--g);color:#fff;font-weight:700;text-align:center}
+.top{display:flex;align-items:center;gap:12px}
+.top .x{padding:6px 12px}
+.bar{flex:1;height:14px;background:#e2e9e2;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.pic{font-size:54px;text-align:center;line-height:1.1;padding:8px 0}
+.q{font-size:21px;font-weight:700;text-align:center;margin:0}
+.opts{display:grid;gap:10px}
+.opt.right{background:var(--ok);border-color:#5aa65a}
+.opt.wrong{background:var(--no);border-color:#d9665a}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:8px 0}
+.line{border-bottom:3px solid var(--line);min-height:58px}
+.tile{padding:10px 14px;text-align:center}
+input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-radius:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{text-align:center}
+.sel{border-color:var(--g);background:var(--gl)}
+.done{opacity:.4}
+.fb{border-radius:16px;padding:0;overflow:hidden}
+.fb.ok,.fb.no{padding:14px;display:grid;gap:8px}
+.fb.ok{background:var(--ok)}.fb.no{background:var(--no)}
+.back{color:var(--g);font-weight:700}
+.big{font-size:48px;text-align:center;letter-spacing:6px;color:#d99a00}
+.voice{display:grid;gap:8px;margin-top:4px}.voice small{color:var(--mut)}#vn{color:#a33;text-align:center}
+.stats{display:flex;justify-content:center;gap:24px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button.on{background:var(--g);color:#fff}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.cd{text-align:center;padding:10px 4px;display:grid;gap:2px;justify-items:center}.cd span{font-size:30px;line-height:1.1}.cd b{font-size:15px}
+.sent{font-size:20px;font-weight:700;text-align:center;min-height:28px;color:var(--g)}.sent2{font-size:17px;text-align:center;color:var(--mut);min-height:24px}
+.tip{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px}.stickbox svg{width:100%;height:auto}.stickbox{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px}
+table.pp{width:100%;border-collapse:collapse;font-size:16px}table.pp td,table.pp th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* ============ DATA ============ */
+const stick=(p,o={})=>{
+  const x=165,h=x+115,words=[p.v,p.o].filter(Boolean).join(' '),first=words.split(' ')[0]||'',rest=words.slice(first.length).trim();
+  const px=h+Math.max(12,first.length*4+7);
+  const sz=(len,max,w)=>Math.min(13,w/Math.max(1,len));
+  const rs=Math.min(13,Math.max(8,(510-px)/Math.max(1,rest.length)*1.7));
+  const endX=Math.min(425,px+rest.length*Math.max(5,rs*.55)+18);
+  /* Same place as the Grammar Machine (x+115*.68). Only if the adverb would touch the main verb or complement, slide it left along the forearm. */
+  const fFs=Math.max(10,sz((p.f||'').length,13,75)),tw=(s,f)=>s.length*0.6*f;
+  let fx=x+115*.68;const need=tw(p.f||'',fFs)/2+tw(first,13)/2+8;if(p.f&&first&&h-fx<need)fx=Math.max(x+12,h-need);
+  const mk=(n,cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="12" fill="#fff3c4" stroke="#d49a29" stroke-width="3"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" font-weight="bold" fill="#7a4f00">${n}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 0 470 220" role="img" aria-label="${o.label||'Stick Man'}"><g stroke="#183c35" stroke-width="4" fill="none" stroke-linecap="round"><circle cx="125" cy="48" r="35"/><path d="M125 83V155L100 205 M125 155L150 205"/><path d="M125 92L${x} 120H${h}"/></g><circle cx="${x}" cy="120" r="5" fill="#d49a29"/><g font-size="13" font-weight="bold" text-anchor="middle"><text x="125" y="52" font-size="${sz(p.s.length,13,115)}">${p.s}</text><text x="${x}" y="140" fill="#965b00">${p.a||''}</text><text x="${fx}" y="112" fill="#7851a9" font-size="${fFs}">${p.f||''}</text><text x="${h}" y="112" fill="#176b60">${first}</text><text x="${px}" y="112" text-anchor="start" font-size="${rs}">${rest}</text></g>${o.markers?mk(1,38,52)+mk(2,fx,86)+mk(3,endX,96):''}</svg>`;
+};
+
+const EXP=[['🍣','eat','eaten','sushi'],['⛰️','climb','climbed','a mountain'],['✈️','fly','flown','in a plane'],['🐎','ride','ridden','a horse'],['🎸','play','played','the guitar'],['🐳','see','seen','a whale']];
+const M={level:'B1',skill:'grammar',topic:'present-perfect-experience'};
+const CHECKS=[{id:'b1-perfect',icon:'🌍',title:'Have You Ever?',level:'B1',items:[
+ {type:'choose',pic:'🍣',prompt:'Have you ever ___ sushi?',options:['eaten','ate','eat'],answer:'eaten',why:'We use have/has + the past participle: eaten.',...M},
+ {type:'choose',pic:'🇬🇧',prompt:'Paolo ___ never been to London.',options:['has','have','is'],answer:'has',why:'With he, she and it we use has.',...M},
+ {type:'listen',say:'I have never flown in a plane.',prompt:'Listen and choose.',options:['I have never flown in a plane.','I have never fly in a plane.','I never have flown in a plane.'],answer:'I have never flown in a plane.',why:'I have never flown: have + never + past participle.',...M},
+ {type:'tiles',pic:'🐎',prompt:'Build the question.',words:['Have','you','ever','ridden','a','horse'],answer:'Have you ever ridden a horse',why:'Have you ever ridden a horse?',...M},
+ {type:'tiles',pic:'⛰️',prompt:'Build the sentence.',words:['She','has','never','climbed','a','mountain'],answer:'She has never climbed a mountain',why:'The adverb goes after has: She has never climbed a mountain.',...M},
+ {type:'type',pic:'🐳',prompt:'I have never ___ a whale. (see) Type the verb.',answer:'seen',why:'The past participle of see is seen.',...M},
+ {type:'type',pic:'📖',prompt:'He has ___ a book. (write) Type the verb.',answer:'written',why:'The past participle of write is written.',...M},
+ {type:'choose',pic:'✈️',prompt:'Have you ever flown in a plane? (Yes)',options:['Yes, I have.','Yes, I did.','Yes, I am.'],answer:'Yes, I have.',why:'We answer with the helper word: Yes, I have.',...M},
+ {type:'choose',pic:'🐳',prompt:"Have you ever seen a whale? (No)",options:["No, I haven't.","No, I didn't.","No, I don't."],answer:"No, I haven't.",why:"We answer with the helper word: No, I haven't.",...M},
+ {type:'choose',prompt:'Which sentence is correct?',options:['He has never played tennis.','He have never played tennis.','He has never play tennis.'],answer:'He has never played tennis.',why:'He has never played tennis. Has + past participle.',...M},
+ {type:'match',prompt:'Match the verb to its past participle.',pairs:[['eat','eaten'],['see','seen'],['fly','flown'],['ride','ridden'],['write','written']],why:'eat-eaten, see-seen, fly-flown, ride-ridden, write-written.',...M},
+ {type:'choose',prompt:'Choose the correct sentence.',options:['I visited Rome last year.','I have visited Rome last year.','I have visit Rome last year.'],answer:'I visited Rome last year.',why:'With a finished time like last year we use the past simple.',...M},
+ {type:'choose',prompt:'Which sentence is about an experience in life, up to now?',options:['I have visited Rome.','I visited Rome in 2019.','I am visiting Rome.'],answer:'I have visited Rome.',why:'The present perfect talks about experiences up to now, with no finished time.',...M},
+ {type:'choose',prompt:'Have you ___ been to Spain?',options:['ever','last year','yesterday'],answer:'ever',why:'We ask Have you ever...? about life experiences.',...M}]}];
+
+/* ============ ENGINE ============ */
+const app=document.getElementById('app'),KEY='paoloChecksV1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+/* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
+   Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
+const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ukVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang))}catch(e){return[]}};
+const pickVoice=()=>{const v=ukVoices();return v.find(x=>x.voiceURI===rd(VK))||v[0]||null};
+const noVoiceMsg='No British English voice found. On iPhone: Settings > Accessibility > Spoken Content > Voices > English, then download a United Kingdom voice.';
+function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name:'⚠️ '+noVoiceMsg}
+const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getElementById('vn');if(m)m.textContent=noVoiceMsg;return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;speechSynthesis.speak(u)}catch(e){}};
+try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+const $=s=>document.querySelector(s);
+let S;
+
+function home(){
+  const r=store[CHECKS[0].id]||{stars:0};let cur=null,never=false;
+  app.innerHTML=`<h1>🌍 Have You Ever?</h1><p>Life experiences: things we have done up to now. Tap a card.</p>
+  <div class="tabs"><button id="t1" class="on">Experiences</button><button id="t2">Stick Man</button></div>
+  <div id="p1"><div class="cards">${EXP.map((e,i)=>`<button class="cd" data-i="${i}"><span>${e[0]}</span><b>${e[2]}</b></button>`).join('')}</div>
+   <div class="tip"><table class="pp"><tr><th>verb</th><th>past participle</th></tr>${EXP.map(e=>`<tr><td>${e[1]}</td><td><b>${e[2]}</b></td></tr>`).join('')}</table></div></div>
+  <div id="p2" hidden><div class="stickbox" id="fig"></div><div class="tabs"><button id="nv">Add never</button><button id="pk">Next card</button></div>
+   <div class="tip"><b>Elbow</b> = has / have · <b>Hand</b> = past participle · <b>Forearm</b> = never</div></div>
+  <div id="sent" class="sent" aria-live="polite">Tap a card.</div><div id="sent2" class="sent2"></div>
+  <button id="lq" hidden>🔊 Listen to the question</button>
+  <button class="primary" id="go">Start the check ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</button>
+  <div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div>
+  <a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  const parts=()=>({s:'Paolo',a:'has',v:cur[2],o:cur[3],f:never?'never':''});
+  const stm=()=>`Paolo has ${never?'never ':''}${cur[2]} ${cur[3]}.`,qst=()=>`Have you ever ${cur[2]} ${cur[3]}?`;
+  const show=()=>{if(!cur)return;$('#sent').textContent=stm();$('#sent2').textContent=qst()+'  Yes, I have. / No, I haven\'t.';$('#lq').hidden=false;if(!$('#p2').hidden)$('#fig').innerHTML=stick(parts(),{label:'Stick Man: '+stm()})};
+  const tab=n=>{$('#p1').hidden=n!==1;$('#p2').hidden=n!==2;$('#t1').classList.toggle('on',n===1);$('#t2').classList.toggle('on',n===2);if(n===2&&!cur)cur=EXP[0];show()};
+  $('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
+  app.querySelectorAll('.cd').forEach(b=>b.onclick=()=>{cur=EXP[b.dataset.i];show();say(stm())});
+  $('#nv').onclick=()=>{never=!never;$('#nv').textContent=never?'Remove never':'Add never';show();say(stm())};
+  $('#pk').onclick=()=>{cur=EXP[(EXP.indexOf(cur)+1)%EXP.length];show();say(stm())};
+  $('#lq').onclick=()=>{if(cur)say(qst())};
+  $('#go').onclick=()=>start(CHECKS[0]);
+  $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
+}
+function start(c){S={c,q:[...c.items],n:c.items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
+
+function next(){
+  if(!S.q.length)return end();
+  const it=S.q[0];S.locked=false;
+  app.innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${S.done/S.n*100}%"></i></div><b id="hp" aria-label="${S.hearts} hearts left">${'❤️'.repeat(S.hearts)}</b></div>
+  <div id="body" style="display:grid;gap:12px"></div><div id="fb" class="fb" aria-live="polite"></div>`;
+  $('#quit').onclick=home;
+  const b=$('#body');
+  const head=(pic)=>`${pic?`<div class="pic">${pic}</div>`:''}<p class="q">${it.prompt}</p>`;
+  if(it.type==='choose'||it.type==='listen'){
+    b.innerHTML=(it.type==='listen'?`<button class="primary" id="spk">🔊 Listen again</button><small id="vn"></small><p class="q">${it.prompt}</p>`:head(it.pic))+`<div class="opts">${shuffle(it.options).map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
+    if(it.type==='listen'){$('#spk').onclick=()=>say(it.say);setTimeout(()=>say(it.say),300)}
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if(S.locked)return;
+      b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===it.answer)x.classList.add('right')});
+      const ok=btn.textContent===it.answer;if(!ok)btn.classList.add('wrong');grade(ok,it)});
+  }
+  if(it.type==='type'){
+    b.innerHTML=head(it.pic)+`<input id="inp" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="primary" id="chk">Check</button>`;
+    const go=()=>{if(S.locked)return;const v=norm($('#inp').value);if(!v)return;
+      grade([it.answer,...(it.accept||[])].some(a=>norm(a)===v),it)};
+    $('#chk').onclick=go;$('#inp').onkeydown=e=>{if(e.key==='Enter')go()};$('#inp').focus();
+  }
+  if(it.type==='tiles'){
+    let built=[];const bank=shuffle(it.words.map((w,i)=>({w,i})));
+    b.innerHTML=head(it.pic)+`<div class="tiles line" id="ln"></div><div class="tiles" id="bk"></div><button class="primary" id="chk">Check</button>`;
+    const draw=()=>{
+      $('#ln').innerHTML=built.map(t=>`<button class="tile" data-i="${t.i}">${t.w}</button>`).join('');
+      $('#bk').innerHTML=bank.map(t=>`<button class="tile${built.includes(t)?' done':''}" data-i="${t.i}" ${built.includes(t)?'disabled':''}>${t.w}</button>`).join('');
+      $('#ln').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built=built.filter(t=>t.i!=x.dataset.i);draw()});
+      $('#bk').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built.push(bank.find(t=>t.i==x.dataset.i));draw()});
+    };draw();
+    $('#chk').onclick=()=>{if(S.locked||!built.length)return;grade(norm(built.map(t=>t.w).join(' '))===norm(it.answer),it)};
+  }
+  if(it.type==='match'){
+    let sel=null,found=0,slip=false;
+    const L=shuffle(it.pairs.map((p,i)=>({t:p[0],i}))),R=shuffle(it.pairs.map((p,i)=>({t:p[1],i})));
+    b.innerHTML=`<p class="q">${it.prompt}</p><div class="cols"><div class="opts" id="L">${L.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div><div class="opts" id="R">${R.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div></div>`;
+    $('#L').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||x.classList.contains('done'))return;
+      $('#L').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));sel=x;x.classList.add('sel')});
+    $('#R').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||!sel||x.classList.contains('done'))return;
+      if(sel.dataset.i===x.dataset.i){sel.classList.remove('sel');sel.classList.add('done');x.classList.add('done');sel=null;
+        if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
+      else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
+  }
+}
+
+function grade(ok,it){
+  S.locked=true;
+  if(ok){S.xp+=10;if(!it.retry)S.first++;S.q.shift();S.done++}
+  else{S.hearts--;S.q.shift();S.q.push({...it,retry:1});const k=it.level+'/'+it.skill+'/'+it.topic;S.missed[k]=(S.missed[k]||0)+1}
+  $('#hp').textContent='❤️'.repeat(Math.max(S.hearts,0));
+  const f=$('#fb');f.className='fb '+(ok?'ok':'no');
+  f.innerHTML=`<b>${ok?'Correct!':'Not quite.'}</b><span>${it.why||''}${ok?'':' Answer: '+(it.answer==='all the pairs'?'all the pairs':it.answer)}</span><button class="primary" id="go">Continue</button>`;
+  $('#go').focus();$('#go').onclick=()=>S.hearts<=0?fail():next();
+}
+
+function fail(){
+  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+function end(){
+  const acc=S.first/S.n,stars=acc>=.9?3:acc>=.7?2:1,prev=store[S.c.id]||{};
+  store[S.c.id]={stars:Math.max(stars,prev.stars||0),best:Math.max(Math.round(acc*100),prev.best||0),at:Date.now()};
+  const rev=store.review||{};Object.keys(S.missed).forEach(k=>rev[k]=(rev[k]||0)+S.missed[k]);store.review=rev;persist();
+  app.innerHTML=`<h1>${S.c.icon} ${S.c.title}: complete!</h1><div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <div class="stats"><span>${S.xp} XP</span><span>${Math.round(acc*100)}% first time</span></div>
+  <button class="primary" id="again">Play again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+home();
+</script>
+</body>
+</html>
