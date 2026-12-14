@@ -75,15 +75,24 @@ const CHECKS=[{id:'a2-future',icon:'🕵️',title:'Future Detectives',level:'A2
 const app=document.getElementById('app'),KEY='paoloChecksV1';
 let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}try{window.PAOLO_STREAK&&PAOLO_STREAK.mark()}catch(e){}};
+/* Missed questions are remembered so the learner can practise them later (review.html). A first-time correct answer clears the question. */
+const hashQ=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'q'+(h>>>0).toString(36)};
+const qKey=it=>hashQ([it.type,it.prompt,it.answer||'',it.say||'',JSON.stringify(it.pairs||it.words||it.options||'')].join('|'));
+function mem(ok,it){try{const m=store.mistakes=store.mistakes||{},k=qKey(it);
+  if(ok){if(!it.retry)delete m[k];return}
+  const o={...it};delete o.retry;const old=m[k];m[k]={item:o,c:old?old.c:S.c.id,t:old?old.t:S.c.title,n:(old?old.n:0)+1,at:Date.now()};
+  const ks=Object.keys(m);if(ks.length>60){ks.sort((a,b)=>m[a].at-m[b].at).slice(0,ks.length-60).forEach(x=>delete m[x])}}catch(e){}}
+function silentHint(){let d=document.getElementById('silenthint');if(!d){d=document.createElement('div');d.id='silenthint';d.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;background:#183c35;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;text-align:center;z-index:99';document.body.appendChild(d)}
+  d.textContent='🔇 No sound? Check the silent switch on the side of your phone and turn the volume up.';d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},7000)}
 /* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
    Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
 const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const ukVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang))}catch(e){return[]}};
 const pickVoice=()=>{const v=ukVoices();return v.find(x=>x.voiceURI===rd(VK))||v[0]||null};
 const noVoiceMsg='No British English voice found. On iPhone: Settings > Accessibility > Spoken Content > Voices > English, then download a United Kingdom voice.';
-function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name:'⚠️ '+noVoiceMsg}
+function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name+' · No sound? Check the silent switch and the volume.':'⚠️ '+noVoiceMsg}
 const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getElementById('vn');if(m)m.textContent=noVoiceMsg;return}
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;speechSynthesis.speak(u)}catch(e){}};
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;let st=false;u.onstart=()=>{st=true};u.onerror=()=>{st=true;silentHint()};speechSynthesis.speak(u);setTimeout(()=>{if(!st)silentHint()},2500)}catch(e){}};
 try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
@@ -151,6 +160,7 @@ function next(){
 
 function grade(ok,it){
   S.locked=true;
+  mem(ok,it);
   if(ok){S.xp+=10;if(!it.retry)S.first++;S.q.shift();S.done++}
   else{S.hearts--;S.q.shift();S.q.push({...it,retry:1});const k=it.level+'/'+it.skill+'/'+it.topic;S.missed[k]=(S.missed[k]||0)+1}
   $('#hp').textContent='❤️'.repeat(Math.max(S.hearts,0));
@@ -160,6 +170,7 @@ function grade(ok,it){
 }
 
 function fail(){
+  try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
   app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
   $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
 }

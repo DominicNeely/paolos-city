@@ -26,7 +26,9 @@ function render(el,next,today){
  var sub=i.doneToday?'Today’s goal is done. Come back tomorrow to keep it going!':(i.streak>0?'Finish one activity today to keep your streak.':'Finish one activity to light the flame.');
  var best=i.best>1?'<div style="font-size:13px;color:#52685e">Best streak: '+i.best+' days</div>':'';
  var btn=next?'<a href="'+next[2]+'" style="display:block;box-sizing:border-box;width:100%;height:auto;min-height:0;aspect-ratio:auto;margin:10px 0 0;background:#176b60;color:#fff;text-decoration:none;font-weight:700;text-align:center;padding:14px;border-radius:14px;font-size:19px;line-height:1.3">▶ Today’s lesson: '+next[1]+'</a>':'<div style="margin-top:10px;font-weight:700">🎉 You have every stamp. Explore anywhere you like!</div>';
- el.innerHTML='<div style="background:#fff;border:2px solid #dfe6dc;border-radius:16px;padding:14px;margin:10px 0;text-align:center"><div style="font-size:22px;font-weight:800">'+head+'</div><div style="margin:8px 0 2px">'+dots+'</div><div style="font-size:15px">'+sub+'</div>'+best+btn+'</div>';
+ var mc=0;try{mc=Object.keys((JSON.parse(localStorage.getItem('paoloChecksV1')||'{}')||{}).mistakes||{}).length}catch(e){}
+ var rv=mc?'<a href="review.html" style="display:block;box-sizing:border-box;width:100%;height:auto;min-height:0;margin:8px 0 0;background:#fff3cf;color:#183c35;border:2px solid #e6c34a;text-decoration:none;font-weight:700;text-align:center;padding:12px;border-radius:14px;font-size:17px;line-height:1.3">🔁 Practise what you missed ('+mc+')</a>':'';
+ el.innerHTML='<div style="background:#fff;border:2px solid #dfe6dc;border-radius:16px;padding:14px;margin:10px 0;text-align:center"><div style="font-size:22px;font-weight:800">'+head+'</div><div style="margin:8px 0 2px">'+dots+'</div><div style="font-size:15px">'+sub+'</div>'+best+btn+rv+'</div>';
 }
 window.PAOLO_STREAK={mark:mark,info:info,render:render,_streak:streak,_ds:ds};
 })();
