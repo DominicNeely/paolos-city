@@ -47,6 +47,7 @@ input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-r
 </head>
 <body>
 <main id="app"></main>
+<script src="paolo_streak.js"></script>
 <script>
 /* ============ DATA ============ */
 const TR=[['🤝','kind','Sam shares his lunch. He is kind.'],['😂','funny','Lola tells jokes. She is funny.'],['🙈','shy','Ben does not talk to new people. He is shy.'],['🦥','lazy','Mia does not want to get up. She is lazy.'],['🧠','clever','Ana knows the answer. She is clever.'],['🦁','brave','Tom is not afraid of the dark. He is brave.'],['👋','friendly','Eva says hello to everybody. She is friendly.'],['🤫','quiet','Leo does not make a noise. He is quiet.'],['📢','noisy','The boys shout in class. They are noisy.'],['🙏','polite','Zoe says please and thank you. She is polite.']];
@@ -80,7 +81,7 @@ const CHECKS=[{id:'a1-traits',icon:'🙂',title:'Character Traits',level:'A1',it
 /* ============ ENGINE ============ */
 const app=document.getElementById('app'),KEY='paoloChecksV1';
 let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}try{window.PAOLO_STREAK&&PAOLO_STREAK.mark()}catch(e){}};
 /* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
    Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
 const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};

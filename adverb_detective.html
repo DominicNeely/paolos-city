@@ -50,6 +50,7 @@ input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-r
 </head>
 <body>
 <main id="app"></main>
+<script src="paolo_streak.js"></script>
 <script>
 /* ============ DATA ============ */
 /* The Stick Man below uses exactly the same geometry and text positions as the Grammar Machine (sentence_analyser.html):
@@ -91,7 +92,7 @@ const CHECKS=[{id:'a2-adverbs',icon:'🕵️',title:'Adverb Detective',level:'A2
 /* ============ ENGINE ============ */
 const app=document.getElementById('app'),KEY='paoloChecksV1';
 let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}try{window.PAOLO_STREAK&&PAOLO_STREAK.mark()}catch(e){}};
 /* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
    Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
 const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
