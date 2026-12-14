@@ -77,13 +77,17 @@ const $=s=>document.querySelector(s);
 let S;
 
 
-const MAXQ=8;
+const QP_=new URLSearchParams(location.search),DAILY=!!QP_.get('daily'),MAXQ=DAILY?5:8;
+/* Today's lesson: after the review, carry on to the next stop. Only same-site page names are accepted. */
+const NEXT=(()=>{const n=QP_.get('next')||'';return /^[A-Za-z0-9_.\-]+\.html(\?[A-Za-z0-9_=&.\-]*)?$/.test(n)?n:''})(),NEXTNAME=(QP_.get('nn')||'').replace(/[<>&"]/g,'').slice(0,60);
+const goOn=()=>NEXT?`<button class="primary" id="goon">▶ Now: ${NEXTNAME||'your next stop'}</button>`:'';
+const wireOn=()=>{const b=document.getElementById('goon');if(b)b.onclick=()=>{location.href=NEXT}};
 const pending=()=>{const m=store.mistakes||{};return Object.keys(m).map(k=>({k,...m[k]})).sort((a,b)=>b.n-a.n||a.at-b.at)};
 function home(){
   const list=pending();
-  if(!list.length){app.innerHTML=`<h1>🔁 Practise what you missed</h1><div class="big" aria-hidden="true">🎉</div><p>Nothing to practise right now. When you get a question wrong in an activity, it will appear here.</p><a class="back" href="progress_checks.html">Do a Progress Check</a><a class="back" href="grammar_route.html">Back to the Grammar Route</a><a class="back" href="index.html">Back to Paolo’s City</a>`;return}
+  if(!list.length){app.innerHTML=`<h1>🔁 Practise what you missed</h1><div class="big" aria-hidden="true">🎉</div><p>Nothing to practise right now. When you get a question wrong in an activity, it will appear here.</p>${goOn()}<a class="back" href="progress_checks.html">Do a Progress Check</a><a class="back" href="grammar_route.html">Back to the Grammar Route</a><a class="back" href="index.html">Back to Paolo’s City</a>`;wireOn();return}
   const topics=[...new Set(list.map(x=>x.t))];
-  app.innerHTML=`<h1>🔁 Practise what you missed</h1><p>You have <b>${list.length}</b> question${list.length===1?'':'s'} to practise. Get one right the first time and it goes away.</p>
+  app.innerHTML=`<h1>${DAILY?'☀️ Today’s lesson':'🔁 Practise what you missed'}</h1>${DAILY?'<p><b>Step 1:</b> a quick review. <b>Step 2:</b> '+(NEXTNAME||'your next stop')+'.</p>':''}<p>You have <b>${list.length}</b> question${list.length===1?'':'s'} to practise. Get one right the first time and it goes away.</p>
   <p class="muted">From: ${topics.join(', ')}</p>
   <button class="primary" id="go">Start (${Math.min(MAXQ,list.length)} question${Math.min(MAXQ,list.length)===1?'':'s'})</button>
   <div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div>
@@ -192,16 +196,16 @@ function grade(ok,it){
 
 function fail(){
   try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
-  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! The questions you missed stay here for next time.</p><button class="primary" id="again">Try again</button><a class="back" href="index.html">Back to Paolo’s City</a>`;
-  $('#again').onclick=home;
+  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! The questions you missed stay here for next time.</p><button class="primary" id="again">Try again</button>${NEXT?goOn():''}<a class="back" href="index.html">Back to Paolo’s City</a>`;
+  $('#again').onclick=home;wireOn();
 }
 function end(){
   persist();const left=pending().length,fixed=S.first;
   app.innerHTML=`<h1>🔁 Review complete!</h1><div class="big" aria-hidden="true">${fixed===S.n?'🌟':'👍'}</div>
   <div class="stats"><span>${fixed} of ${S.n} right first time</span><span>${left} still to practise</span></div>
-  ${left?'<button class="primary" id="again">Practise more</button>':'<p>🎉 All clear!</p>'}
+  ${NEXT?goOn():left?'<button class="primary" id="again">Practise more</button>':'<p>🎉 All clear!</p>'}
   <a class="back" href="index.html">Back to Paolo’s City</a><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
-  if(left)$('#again').onclick=home;
+  if(NEXT)wireOn();else if(left)$('#again').onclick=home;
 }
 home();
 
