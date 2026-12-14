@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relative Clause Detective · Paolo’s City</title>
+<style>
+:root{--bg:#f7f1e3;--ink:#203e39;--g:#226957;--gl:#e7f0e5;--ok:#d7f0d2;--no:#fbdcd5;--mut:#52645d;--line:#d9e2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+h1{font-size:28px;margin:8px 0 0}
+p,small{color:var(--mut);margin:0}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:14px;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+button:disabled{cursor:default}
+.card{display:grid;gap:2px}
+.card span{color:#d99a00;letter-spacing:2px}
+.primary{background:var(--g);border-color:var(--g);color:#fff;font-weight:700;text-align:center}
+.top{display:flex;align-items:center;gap:12px}
+.top .x{padding:6px 12px}
+.bar{flex:1;height:14px;background:#e2e9e2;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.pic{font-size:54px;text-align:center;line-height:1.1;padding:8px 0}
+.q{font-size:21px;font-weight:700;text-align:center;margin:0}
+.opts{display:grid;gap:10px}
+.opt.right{background:var(--ok);border-color:#5aa65a}
+.opt.wrong{background:var(--no);border-color:#d9665a}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:8px 0}
+.line{border-bottom:3px solid var(--line);min-height:58px}
+.tile{padding:10px 14px;text-align:center}
+input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-radius:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{text-align:center}
+.sel{border-color:var(--g);background:var(--gl)}
+.done{opacity:.4}
+.fb{border-radius:16px;padding:0;overflow:hidden}
+.fb.ok,.fb.no{padding:14px;display:grid;gap:8px}
+.fb.ok{background:var(--ok)}.fb.no{background:var(--no)}
+.back{color:var(--g);font-weight:700}
+.big{font-size:48px;text-align:center;letter-spacing:6px;color:#d99a00}
+.voice{display:grid;gap:8px;margin-top:4px}.voice small{color:var(--mut)}#vn{color:#a33;text-align:center}
+.stats{display:flex;justify-content:center;gap:24px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kinds button.on{background:var(--g);color:#fff}
+.stickbox{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px}.stickbox svg{width:100%;height:auto;display:block}
+.sent{font-size:20px;font-weight:700;text-align:center;min-height:28px}.sent .cl{color:#7851a9}.tip{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px}
+.cl{color:#7851a9;font-weight:700}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* ============ DATA ============ */
+const stick=(p,o={})=>{
+  const x=165,h=x+115,words=[p.v,p.o].filter(Boolean).join(' '),first=words.split(' ')[0]||'',rest=words.slice(first.length).trim();
+  const px=h+Math.max(12,first.length*4+7);
+  const sz=(len,max,w)=>Math.min(13,w/Math.max(1,len));
+  const rs=Math.min(13,Math.max(8,(510-px)/Math.max(1,rest.length)*1.7));
+  const endX=Math.min(425,px+rest.length*Math.max(5,rs*.55)+18);
+  /* Same place as the Grammar Machine (x+115*.68). Only if the adverb would touch the main verb or complement, slide it left along the forearm. */
+  const fFs=Math.max(10,sz((p.f||'').length,13,75)),tw=(s,f)=>s.length*0.6*f;
+  let fx=x+115*.68;const need=tw(p.f||'',fFs)/2+tw(first,13)/2+8;if(p.f&&first&&h-fx<need)fx=Math.max(x+12,h-need);
+  const mk=(n,cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="12" fill="#fff3c4" stroke="#d49a29" stroke-width="3"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" font-weight="bold" fill="#7a4f00">${n}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 0 470 220" role="img" aria-label="${o.label||'Stick Man'}"><g stroke="#183c35" stroke-width="4" fill="none" stroke-linecap="round"><circle cx="125" cy="48" r="35"/><path d="M125 83V155L100 205 M125 155L150 205"/><path d="M125 92L${x} 120H${h}"/></g><circle cx="${x}" cy="120" r="5" fill="#d49a29"/><g font-size="13" font-weight="bold" text-anchor="middle"><text x="125" y="52" font-size="${sz(p.s.length,13,115)}">${p.s}</text><text x="${x}" y="140" fill="#965b00">${p.a||''}</text><text x="${fx}" y="112" fill="#7851a9" font-size="${fFs}">${p.f||''}</text><text x="${h}" y="112" fill="#176b60">${first}</text><text x="${px}" y="112" text-anchor="start" font-size="${rs}">${rest}</text></g>${o.markers?mk(1,38,52)+mk(2,fx,86)+mk(3,endX,96):''}</svg>`;
+};
+
+const PURPLE='#7851a9';
+/* inner drawing of a Stick Man (no <svg> wrapper) */
+const inner=svg=>svg.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+/* main view: the standard Stick Man; a dashed ring on the head shows there is a clause inside */
+const mainView=(S)=>stick(S.main,{label:'Stick Man: '+S.noun}).replace('</svg>',`<circle cx="125" cy="48" r="42" fill="none" stroke="${PURPLE}" stroke-width="3" stroke-dasharray="6 5"/></svg>`);
+/* zoom view: inside the head. A scaled copy of the SAME Stick Man, drawn in purple, sits inside an oval under the noun */
+const zoomView=(S)=>{
+  const g=inner(stick(S.clause,{label:'small Stick Man'})).replace(/#183c35/g,PURPLE).replace(/#176b60/g,PURPLE).replace('<g font-size="13" font-weight="bold" text-anchor="middle">',`<g font-size="13" font-weight="bold" text-anchor="middle" fill="${PURPLE}">`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 280" role="img" aria-label="Inside the head: ${S.noun} ${S.clauseText}"><ellipse cx="235" cy="140" rx="215" ry="125" fill="#fff" stroke="#183c35" stroke-width="4"/><text x="235" y="50" text-anchor="middle" font-size="20" font-weight="bold" fill="#183c35">${S.noun}</text><g transform="translate(45,58) scale(.8)">${g}</g></svg>`;
+};
+const SENT=[
+ {noun:'The boy',who:'who',clauseText:'who lives next door',main:{s:'The boy',a:'',v:'plays',o:'football'},clause:{s:'who',a:'',v:'lives',o:'next door'},full:['The boy ','who lives next door',' plays football.']},
+ {noun:'The girl',who:'who',clauseText:'who sits behind me',main:{s:'The girl',a:'',v:'speaks',o:'Italian'},clause:{s:'who',a:'',v:'sits',o:'behind me'},full:['The girl ','who sits behind me',' speaks Italian.']},
+ {noun:'The dog',who:'that',clauseText:'that barks at night',main:{s:'The dog',a:'',v:'belongs',o:'to Tom'},clause:{s:'that',a:'',v:'barks',o:'at night'},full:['The dog ','that barks at night',' belongs to Tom.']},
+ {noun:'The bag',who:'which',clauseText:'which is on the table',main:{s:'The bag',a:'is',v:'',o:'mine'},clause:{s:'which',a:'is',v:'',o:'on the table'},full:['The bag ','which is on the table',' is mine.']}];
+const plain=S=>S.full.join('');
+const M={level:'B1',skill:'grammar',topic:'relative-clauses-subject'};
+const CHECKS=[{id:'b1-relatives',icon:'🔬',title:'Relative Clause Detective',level:'B1',items:[
+ {type:'choose',pic:mainView(SENT[0]),prompt:'The dashed ring shows a small Stick Man inside the head. What is its head?',options:['who','football','plays'],answer:'who',why:'The small subject is who. It replaces the boy inside the clause.',...M},
+ {type:'choose',pic:zoomView(SENT[1]),prompt:'Which word starts the clause about the girl?',options:['who','speaks','Italian'],answer:'who',why:'Who starts the clause: who sits behind me.',...M},
+ {type:'choose',prompt:'The girl ___ sits behind me speaks Italian.',options:['who','which','what'],answer:'who',why:'We use who for people.',...M},
+ {type:'choose',prompt:'The bag ___ is on the table is mine.',options:['which','who','whose'],answer:'which',why:'We use which for things.',...M},
+ {type:'choose',prompt:'The dog ___ barks at night belongs to Tom.',options:['that','what','where'],answer:'that',why:'For animals and things we can use that or which.',...M},
+ {type:'tiles',pic:mainView(SENT[0]),prompt:'Build the sentence.',words:['The','boy','who','lives','next','door','plays','football'],answer:'The boy who lives next door plays football',why:'The clause stays inside the subject: The boy who lives next door.',...M},
+ {type:'tiles',prompt:'Build the sentence.',words:['The','girl','who','sits','behind','me','speaks','Italian'],answer:'The girl who sits behind me speaks Italian',why:'The girl who sits behind me speaks Italian.',...M},
+ {type:'type',prompt:'The man ___ lives next door is a doctor. (who / which) Type the word.',answer:'who',why:'We use who for people.',...M},
+ {type:'choose',pic:mainView(SENT[0]),prompt:'What is the MAIN verb, in the hand of the big Stick Man?',options:['plays','lives','who'],answer:'plays',why:'The main verb is plays. Lives belongs to the small Stick Man.',...M},
+ {type:'choose',prompt:'The girl who sits behind me speaks Italian. Who speaks Italian?',options:['the girl','me','the boy'],answer:'the girl',why:'The girl speaks Italian. The clause only tells us which girl.',...M},
+ {type:'listen',say:'The dog that lives next door likes bones.',prompt:'Listen and choose.',options:['The dog that lives next door likes bones.','The dog that lives next door like bones.','The dog who lives next door likes bone.'],answer:'The dog that lives next door likes bones.',why:'The dog that lives next door likes bones.',...M},
+ {type:'choose',prompt:'Which sentence is correct?',options:['The boy who lives next door plays football.','The boy who live next door plays football.','The boy who lives next door play football.'],answer:'The boy who lives next door plays football.',why:'Both verbs agree with a singular subject: lives and plays.',...M},
+ {type:'match',prompt:'Match the word to its use.',pairs:[['who','a person'],['which','a thing'],['that','a thing or a person']],why:'Who is for people, which is for things, that can be used for both.',...M},
+ {type:'choose',prompt:'Where does the whole subject, including the clause, go on the Stick Man?',options:['in the head','on the forearm','on the leg'],answer:'in the head',why:'The head holds the whole subject, even when it contains a small Stick Man.',...M}]}];
+
+/* ============ ENGINE ============ */
+const app=document.getElementById('app'),KEY='paoloChecksV1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+/* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
+   Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
+const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ukVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang))}catch(e){return[]}};
+const pickVoice=()=>{const v=ukVoices();return v.find(x=>x.voiceURI===rd(VK))||v[0]||null};
+const noVoiceMsg='No British English voice found. On iPhone: Settings > Accessibility > Spoken Content > Voices > English, then download a United Kingdom voice.';
+function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name:'⚠️ '+noVoiceMsg}
+const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getElementById('vn');if(m)m.textContent=noVoiceMsg;return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;speechSynthesis.speak(u)}catch(e){}};
+try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+const $=s=>document.querySelector(s);
+let S;
+
+function home(){
+  const r=store[CHECKS[0].id]||{stars:0};let si=0,zoom=false;
+  app.innerHTML=`<h1>🔬 Relative Clause Detective</h1><p>A subject can hold a whole clause. Zoom into the head to meet the small Stick Man.</p>
+  <div class="kinds">${SENT.map((s,i)=>`<button data-s="${i}" class="${i?'':'on'}">${s.noun}</button>`).join('')}</div>
+  <div class="stickbox" id="fig"></div>
+  <div id="sent" class="sent" aria-live="polite"></div>
+  <div class="kinds"><button id="zm">🔍 Zoom into the head</button><button id="ls">🔊 Listen</button></div>
+  <div class="tip" id="tip"></div>
+  <button class="primary" id="go">Start the check ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</button>
+  <div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div>
+  <a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  const draw=()=>{const S=SENT[si];$('#fig').innerHTML=zoom?zoomView(S):mainView(S);$('#sent').innerHTML=`${S.full[0]}<span class="cl">${S.full[1]}</span>${S.full[2]}`;
+   $('#zm').textContent=zoom?'↩ Back to the big Stick Man':'🔍 Zoom into the head';
+   $('#tip').innerHTML=zoom?`<b>Inside the head:</b> a small Stick Man for the clause. <span class="cl">${S.clause.s}</span> is its head and replaces ${S.noun.toLowerCase()}.`:`<b>Head</b> = the whole subject: ${S.noun} <span class="cl">${S.clauseText}</span>.<br><b>Hand</b> = the main verb${S.main.v?': '+S.main.v:' (is at the elbow)'}.`};
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{si=+b.dataset.s;app.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));draw();say(plain(SENT[si]))});
+  $('#zm').onclick=()=>{zoom=!zoom;draw()};$('#ls').onclick=()=>say(plain(SENT[si]));
+  draw();
+  $('#go').onclick=()=>start(CHECKS[0]);
+  $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
+}
+function start(c){S={c,q:[...c.items],n:c.items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
+
+function next(){
+  if(!S.q.length)return end();
+  const it=S.q[0];S.locked=false;
+  app.innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${S.done/S.n*100}%"></i></div><b id="hp" aria-label="${S.hearts} hearts left">${'❤️'.repeat(S.hearts)}</b></div>
+  <div id="body" style="display:grid;gap:12px"></div><div id="fb" class="fb" aria-live="polite"></div>`;
+  $('#quit').onclick=home;
+  const b=$('#body');
+  const head=(pic)=>`${pic?`<div class="pic">${pic}</div>`:''}<p class="q">${it.prompt}</p>`;
+  if(it.type==='choose'||it.type==='listen'){
+    b.innerHTML=(it.type==='listen'?`<button class="primary" id="spk">🔊 Listen again</button><small id="vn"></small><p class="q">${it.prompt}</p>`:head(it.pic))+`<div class="opts">${shuffle(it.options).map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
+    if(it.type==='listen'){$('#spk').onclick=()=>say(it.say);setTimeout(()=>say(it.say),300)}
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if(S.locked)return;
+      b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===it.answer)x.classList.add('right')});
+      const ok=btn.textContent===it.answer;if(!ok)btn.classList.add('wrong');grade(ok,it)});
+  }
+  if(it.type==='type'){
+    b.innerHTML=head(it.pic)+`<input id="inp" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="primary" id="chk">Check</button>`;
+    const go=()=>{if(S.locked)return;const v=norm($('#inp').value);if(!v)return;
+      grade([it.answer,...(it.accept||[])].some(a=>norm(a)===v),it)};
+    $('#chk').onclick=go;$('#inp').onkeydown=e=>{if(e.key==='Enter')go()};$('#inp').focus();
+  }
+  if(it.type==='tiles'){
+    let built=[];const bank=shuffle(it.words.map((w,i)=>({w,i})));
+    b.innerHTML=head(it.pic)+`<div class="tiles line" id="ln"></div><div class="tiles" id="bk"></div><button class="primary" id="chk">Check</button>`;
+    const draw=()=>{
+      $('#ln').innerHTML=built.map(t=>`<button class="tile" data-i="${t.i}">${t.w}</button>`).join('');
+      $('#bk').innerHTML=bank.map(t=>`<button class="tile${built.includes(t)?' done':''}" data-i="${t.i}" ${built.includes(t)?'disabled':''}>${t.w}</button>`).join('');
+      $('#ln').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built=built.filter(t=>t.i!=x.dataset.i);draw()});
+      $('#bk').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built.push(bank.find(t=>t.i==x.dataset.i));draw()});
+    };draw();
+    $('#chk').onclick=()=>{if(S.locked||!built.length)return;grade(norm(built.map(t=>t.w).join(' '))===norm(it.answer),it)};
+  }
+  if(it.type==='match'){
+    let sel=null,found=0,slip=false;
+    const L=shuffle(it.pairs.map((p,i)=>({t:p[0],i}))),R=shuffle(it.pairs.map((p,i)=>({t:p[1],i})));
+    b.innerHTML=`<p class="q">${it.prompt}</p><div class="cols"><div class="opts" id="L">${L.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div><div class="opts" id="R">${R.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div></div>`;
+    $('#L').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||x.classList.contains('done'))return;
+      $('#L').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));sel=x;x.classList.add('sel')});
+    $('#R').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||!sel||x.classList.contains('done'))return;
+      if(sel.dataset.i===x.dataset.i){sel.classList.remove('sel');sel.classList.add('done');x.classList.add('done');sel=null;
+        if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
+      else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
+  }
+}
+
+function grade(ok,it){
+  S.locked=true;
+  if(ok){S.xp+=10;if(!it.retry)S.first++;S.q.shift();S.done++}
+  else{S.hearts--;S.q.shift();S.q.push({...it,retry:1});const k=it.level+'/'+it.skill+'/'+it.topic;S.missed[k]=(S.missed[k]||0)+1}
+  $('#hp').textContent='❤️'.repeat(Math.max(S.hearts,0));
+  const f=$('#fb');f.className='fb '+(ok?'ok':'no');
+  f.innerHTML=`<b>${ok?'Correct!':'Not quite.'}</b><span>${it.why||''}${ok?'':' Answer: '+(it.answer==='all the pairs'?'all the pairs':it.answer)}</span><button class="primary" id="go">Continue</button>`;
+  $('#go').focus();$('#go').onclick=()=>S.hearts<=0?fail():next();
+}
+
+function fail(){
+  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+function end(){
+  const acc=S.first/S.n,stars=acc>=.9?3:acc>=.7?2:1,prev=store[S.c.id]||{};
+  store[S.c.id]={stars:Math.max(stars,prev.stars||0),best:Math.max(Math.round(acc*100),prev.best||0),at:Date.now()};
+  const rev=store.review||{};Object.keys(S.missed).forEach(k=>rev[k]=(rev[k]||0)+S.missed[k]);store.review=rev;persist();
+  app.innerHTML=`<h1>${S.c.icon} ${S.c.title}: complete!</h1><div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <div class="stats"><span>${S.xp} XP</span><span>${Math.round(acc*100)}% first time</span></div>
+  <button class="primary" id="again">Play again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+home();
+</script>
+</body>
+</html>
