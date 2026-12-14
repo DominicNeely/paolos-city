@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stick Man Now · Paolo’s City</title>
+<style>
+:root{--bg:#f7f1e3;--ink:#203e39;--g:#226957;--gl:#e7f0e5;--ok:#d7f0d2;--no:#fbdcd5;--mut:#52645d;--line:#d9e2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+h1{font-size:28px;margin:8px 0 0}
+p,small{color:var(--mut);margin:0}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:14px;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+button:disabled{cursor:default}
+.card{display:grid;gap:2px}
+.card span{color:#d99a00;letter-spacing:2px}
+.primary{background:var(--g);border-color:var(--g);color:#fff;font-weight:700;text-align:center}
+.top{display:flex;align-items:center;gap:12px}
+.top .x{padding:6px 12px}
+.bar{flex:1;height:14px;background:#e2e9e2;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.pic{font-size:54px;text-align:center;line-height:1.1;padding:8px 0}
+.q{font-size:21px;font-weight:700;text-align:center;margin:0}
+.opts{display:grid;gap:10px}
+.opt.right{background:var(--ok);border-color:#5aa65a}
+.opt.wrong{background:var(--no);border-color:#d9665a}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:8px 0}
+.line{border-bottom:3px solid var(--line);min-height:58px}
+.tile{padding:10px 14px;text-align:center}
+input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-radius:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{text-align:center}
+.sel{border-color:var(--g);background:var(--gl)}
+.done{opacity:.4}
+.fb{border-radius:16px;padding:0;overflow:hidden}
+.fb.ok,.fb.no{padding:14px;display:grid;gap:8px}
+.fb.ok{background:var(--ok)}.fb.no{background:var(--no)}
+.back{color:var(--g);font-weight:700}
+.big{font-size:48px;text-align:center;letter-spacing:6px;color:#d99a00}
+.voice{display:grid;gap:8px;margin-top:4px}.voice small{color:var(--mut)}#vn{color:#a33;text-align:center}
+.stats{display:flex;justify-content:center;gap:24px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.face{text-align:center;padding:10px 2px;display:grid;gap:2px;justify-items:center}.face span{font-size:34px;line-height:1.1}.sent{font-size:24px;font-weight:700;text-align:center;min-height:36px;color:var(--g)}
+.pic svg{width:100%;max-width:440px;height:auto}.stickbox svg{width:100%;height:auto;display:block}</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const stick=(p,o={})=>{
+  const x=165,h=x+115,words=[p.v,p.o].filter(Boolean).join(' '),first=words.split(' ')[0]||'',rest=words.slice(first.length).trim();
+  const px=h+Math.max(12,first.length*4+7);
+  const sz=(len,max,w)=>Math.min(13,w/Math.max(1,len));
+  const rs=Math.min(13,Math.max(8,(510-px)/Math.max(1,rest.length)*1.7));
+  const endX=Math.min(425,px+rest.length*Math.max(5,rs*.55)+18);
+  /* Same place as the Grammar Machine (x+115*.68). Only if the adverb would touch the main verb or complement, slide it left along the forearm. */
+  const fFs=Math.max(10,sz((p.f||'').length,13,75)),tw=(s,f)=>s.length*0.6*f;
+  let fx=x+115*.68;const need=tw(p.f||'',fFs)/2+tw(first,13)/2+8;if(p.f&&first&&h-fx<need)fx=Math.max(x+12,h-need);
+  const mk=(n,cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="12" fill="#fff3c4" stroke="#d49a29" stroke-width="3"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" font-weight="bold" fill="#7a4f00">${n}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 0 470 220" role="img" aria-label="${o.label||'Stick Man'}"><g stroke="#183c35" stroke-width="4" fill="none" stroke-linecap="round"><circle cx="125" cy="48" r="35"/><path d="M125 83V155L100 205 M125 155L150 205"/><path d="M125 92L${x} 120H${h}"/></g><circle cx="${x}" cy="120" r="5" fill="#d49a29"/><g font-size="13" font-weight="bold" text-anchor="middle"><text x="125" y="52" font-size="${sz(p.s.length,13,115)}">${p.s}</text><text x="${x}" y="140" fill="#965b00">${p.a||''}</text><text x="${fx}" y="112" fill="#7851a9" font-size="${fFs}">${p.f||''}</text><text x="${h}" y="112" fill="#176b60">${first}</text><text x="${px}" y="112" text-anchor="start" font-size="${rs}">${rest}</text></g>${o.markers?mk(1,38,52)+mk(2,fx,86)+mk(3,endX,96):''}</svg>`;
+};
+
+/* Animated scene: statement -> question. p = 0 statement, 1 question. Verb sits on the hand, elbow word jumps to the front. */
+const QW=400,QH=400,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function qScene(c,p,pulse,ang){
+ /* Elbow travels across the body to the left in a question (same pose as the Grammar Machine); forearm stays the same length */
+ const ee=ease(p),ex=158-84*ee,hx=ex+78,hy=244,fx2=ex+70;
+ const subj=c.subj,be=c.be,verb=c.verb;
+ const wd={S:Math.max(38,subj.length*16+18),B:Math.max(50,be.length*16+18),V:verb.length*15+22,P:20},g=8;
+ const pos=o=>{let x=0,m={};o.forEach(k=>{m[k]=x;x+=wd[k]+g});return [m,x-g]};
+ const [mA,tA]=pos(['S','B','V','P']),[mB,tB]=pos(['B','S','V','P']);
+ const tot=tA+(tB-tA)*p,x0=(QW-tot)/2,e=ease(p),isQ=p>=.5;
+ const tile=(k,label,fill,stroke)=>{const x=x0+mA[k]+(mB[k]-mA[k])*e,w=wd[k];return `<rect x="${x}" y="338" width="${w}" height="40" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text x="${x+w/2}" y="366" text-anchor="middle" font-size="22" font-weight="900" fill="#111">${label}</text>`};
+ const title=isQ?`A question: ${be} ${subj} ${verb}?`:`A statement: ${subj} ${be} ${verb}.`;
+ const pill=(cx,cy,w,tx,fill,stroke,s=1,fs=24)=>`<g transform="translate(${cx} ${cy}) scale(${s})"><rect x="${-w/2}" y="-18" width="${w}" height="36" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text y="9" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${tx}</text></g>`;
+ const brain=[[92,112],[110,100],[130,98],[148,104],[160,118]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="16" fill="#f6a9c6" stroke="#d9709b" stroke-width="2.5"/>`).join('');
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QW} ${QH}" role="img" aria-label="${title}" font-family="Arial Black,Arial,Helvetica,sans-serif" style="width:100%;max-width:400px;display:block;margin:auto">
+ <defs><linearGradient id="qbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ee"/><stop offset="1" stop-color="#b9e2ff"/></linearGradient></defs>
+ <rect width="${QW}" height="${QH}" rx="14" fill="url(#qbg)"/>
+ <rect x="10" y="12" width="380" height="50" rx="22" fill="#1d4f9c" stroke="#123a78" stroke-width="3"/>
+ <circle cx="38" cy="37" r="20" fill="#ffd23f" stroke="#123a78" stroke-width="3"/><text x="38" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#123a78">${isQ?'?':'1'}</text>
+ <text x="222" y="45" text-anchor="middle" font-size="${title.length>27?17:title.length>24?19:22}" font-weight="900" fill="#fff">${title}</text>
+ <g stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 196V282L92 340M120 282L150 340"/><path d="M120 212L${ex} 244H${fx2}"/></g>
+ ${brain}<circle cx="120" cy="148" r="46" fill="#e9f6ff" stroke="#111" stroke-width="6"/>
+ <path d="M138 168Q150 176 160 164" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <g stroke="#e8382e" stroke-width="5" stroke-linecap="round"><path d="M178 88l10 10M194 82l6 12M200 104l14 4"/></g>
+ ${subj.length>2?pill(120,134,subj.length*14+20,subj,'#fff','#111',.8):pill(112,134,44,subj,'#fff','#111')}
+ ${pill(hx+10+(wd.V+8)/2,hy,wd.V+8,verb,'#fff','#111')}
+ <circle cx="${hx}" cy="${hy}" r="14" fill="#fff" stroke="#111" stroke-width="4"/>
+ ${pill(176+(48-176)*ee,284+(208-284)*ee,Math.max(60,be.length*22+22),be,'#ffd23f','#e08a00',1+pulse*.12)}
+ <circle cx="${ex}" cy="244" r="7" fill="#ffd23f" stroke="#e08a00" stroke-width="3"/>
+ <rect x="14" y="326" width="372" height="64" rx="26" fill="#fff6cf" stroke="#e6c34a" stroke-width="3"/>
+ ${tile('S',subj,'#fff','#111')}${tile('B',be,'#ffd23f','#e08a00')}${tile('V',verb,'#fff','#111')}
+ <text x="${x0+mA.P+(mB.P-mA.P)*e+wd.P/2}" y="368" text-anchor="middle" font-size="32" font-weight="900" fill="#111">${isQ?'?':'.'}</text></svg>`}
+const SUBJ=[['I','am'],['You','are'],['He','is'],['She','is'],['It','is'],['We','are'],['They','are']];
+const VERBS=[['🏃','run','running'],['⚽','play','playing'],['🍎','eat','eating'],['📖','read','reading'],['🏊','swim','swimming'],['✍️','write','writing'],['🪑','sit','sitting'],['💃','dance','dancing']];
+const NEG={am:'am not',is:"isn't",are:"aren't"};
+const M={level:'A1',skill:'grammar',topic:'present-continuous'};
+const QP=(s,b,v)=>qScene({subj:s,be:b,verb:v},0,0).replace('max-width:400px','max-width:260px');
+const S1=(s,a,v,o)=>stick({s,a,v,o:o||''},{label:'Stick Man: '+s+' '+a+' '+v});
+const CHECKS=[{id:'a2-continuous',icon:'🏃',title:'Stick Man Now',level:'A1',items:[
+ {type:'choose',pic:S1('He','is','running'),prompt:'Look at the elbow. Which word is there?',options:['is','am','are'],answer:'is',why:'The elbow shows is. He is running.',...M},
+ {type:'choose',prompt:'I ___ eating.',options:['am','is','are'],answer:'am',why:'I am eating.',...M},
+ {type:'choose',prompt:'They ___ playing football.',options:['are','is','am'],answer:'are',why:'They are playing football.',...M},
+ {type:'choose',prompt:'She ___ reading a book.',options:['is','are','am'],answer:'is',why:'She is reading a book.',...M},
+ {type:'choose',pic:S1('Paolo','is','dancing'),prompt:'What is on the hand?',options:['dancing','dance','is'],answer:'dancing',why:'The hand holds the verb with -ing: dancing.',...M},
+ {type:'choose',pic:S1('We','are','swimming'),prompt:'Which sentence matches the Stick Man?',options:['We are swimming.','We is swimming.','We swim.'],answer:'We are swimming.',why:'We are swimming.',...M},
+ {type:'choose',prompt:'He is ___. (run)',options:['running','runing','runs'],answer:'running',why:'run → running. We double the n.',...M},
+ {type:'choose',prompt:'She is ___. (write)',options:['writing','writeing','writting'],answer:'writing',why:'write → writing. We take off the e.',...M},
+ {type:'type',pic:'🏊',prompt:'I am ___. (swim) Type the word.',answer:'swimming',why:'swim → swimming. We double the m.',...M},
+ {type:'tiles',pic:S1('He','is','running'),prompt:'Build the sentence.',words:['He','is','running'],answer:'He is running',why:'He is running.',...M},
+ {type:'tiles',prompt:'Build the sentence.',words:['They','are','not','playing'],answer:'They are not playing',why:'They are not playing.',...M},
+ {type:'tiles',prompt:'Build the question.',words:['Is','she','reading'],answer:'Is she reading',why:'In a question, is comes before she: Is she reading?',...M},
+ {type:'listen',say:'I am eating an apple.',prompt:'Listen and choose.',options:['I am eating an apple.','I am eat an apple.','I eating an apple.'],answer:'I am eating an apple.',why:'I am eating an apple.',...M},
+ {type:'choose',prompt:'He ___ sleeping. (not)',options:["isn't","aren't","am not"],answer:"isn't",why:"He isn't sleeping.",...M},
+ {type:'choose',prompt:'Are you reading? (Yes)',options:['Yes, I am.','Yes, I reading.','Yes, I do.'],answer:'Yes, I am.',why:'Yes, I am.',...M},
+ {type:'match',prompt:'Match the pairs.',pairs:[['I','am'],['she','is'],['they','are']],why:'I am, she is, they are.',...M},
+ {type:'tiles',pic:QP('THEY','ARE','PLAYING'),prompt:'Make a question. Move the elbow word to the front.',words:['Are','they','playing'],answer:'Are they playing',why:'They are playing → Are they playing? The elbow word moves to the front.',...M},
+ {type:'tiles',pic:QP('HE','IS','EATING'),prompt:'Make a question. Move the elbow word to the front.',words:['Is','he','eating'],answer:'Is he eating',why:'He is eating → Is he eating?',...M},
+ {type:'tiles',pic:QP('YOU','ARE','READING'),prompt:'Make a question. Move the elbow word to the front.',words:['Are','you','reading'],answer:'Are you reading',why:'You are reading → Are you reading?',...M},
+ {type:'tiles',pic:QP('I','AM','RUNNING'),prompt:'Make a question. Move the elbow word to the front.',words:['Am','I','running'],answer:'Am I running',why:'I am running → Am I running?',...M},
+ {type:'choose',prompt:'Which question is correct?',options:['Is he swimming?','He is swimming?','Does he swimming?'],answer:'Is he swimming?',why:'The elbow word comes first: Is he swimming?',...M},
+ {type:'choose',prompt:'Look! Tom ___ football now.',options:['is playing','plays','play'],answer:'is playing',why:'Now, at this moment: is playing.',...M},
+ {type:'choose',prompt:'Tom ___ football every Saturday.',options:['plays','is playing','are playing'],answer:'plays',why:'Every Saturday is a habit: plays.',...M}]}];
+
+/* ============ ENGINE ============ */
+const app=document.getElementById('app'),KEY='paoloChecksV1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+/* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
+   Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
+const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ukVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang))}catch(e){return[]}};
+const pickVoice=()=>{const v=ukVoices();return v.find(x=>x.voiceURI===rd(VK))||v[0]||null};
+const noVoiceMsg='No British English voice found. On iPhone: Settings > Accessibility > Spoken Content > Voices > English, then download a United Kingdom voice.';
+function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name:'⚠️ '+noVoiceMsg}
+const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getElementById('vn');if(m)m.textContent=noVoiceMsg;return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;speechSynthesis.speak(u)}catch(e){}};
+try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+const $=s=>document.querySelector(s);
+let S;
+
+function home(){
+  const r=store[CHECKS[0].id]||{stars:0};let si=2,vi=0,neg=false;
+  app.innerHTML=`<h1>🏃 Stick Man Now</h1><p>What is happening now? The elbow shows <b>am, is, are</b>. The hand ends in <b>-ing</b>.</p>
+  <div class="stickbox" id="fig" style="background:#fff;border:2px solid #dfe6dc;border-radius:14px;padding:6px"></div>
+  <div id="sent" class="sent" aria-live="polite"></div>
+  <p><b>Who?</b></p><div class="faces" id="sj">${SUBJ.map(([w],i)=>`<button class="face" data-s="${i}"><b>${w}</b></button>`).join('')}</div>
+  <p><b>What?</b></p><div class="faces" id="vb">${VERBS.map(([e,b,g],i)=>`<button class="face" data-v="${i}"><span>${e}</span><b>${g}</b></button>`).join('')}</div>
+  <div class="faces"><button class="face" id="ng"><b>➖ not</b></button><button class="face" id="ls"><b>🔊 Listen</b></button></div>
+  <h2 style="margin:18px 0 4px">❓ Turn it into a question</h2>
+  <p>Choose who and what above. Then watch the elbow word jump to the front.</p>
+  <div id="qa" class="stickbox" style="background:#fff;border:2px solid #dfe6dc;border-radius:14px;padding:6px"></div>
+  <div class="faces"><button class="face" id="qp"><b>⏸ Pause</b></button><button class="face" id="qs"><b>🔊 Listen to both</b></button></div>
+  <button class="primary" id="go">Start the check ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</button>
+  <div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div>
+  <a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  const text=()=>{const [s,b]=SUBJ[si],g=VERBS[vi][2];return s+' '+(neg?NEG[b]:b)+' '+g+'.'};
+  const draw=()=>{const [s,b]=SUBJ[si];$('#fig').innerHTML=stick({s,a:neg?NEG[b]:b,v:VERBS[vi][2],o:''},{label:'Stick Man'});$('#sent').textContent=text();
+   app.querySelectorAll('[data-s]').forEach(x=>x.style.outline=+x.dataset.s===si?'3px solid #176b60':'none');
+   app.querySelectorAll('[data-v]').forEach(x=>x.style.outline=+x.dataset.v===vi?'3px solid #176b60':'none');
+   $('#ng').style.outline=neg?'3px solid #176b60':'none'};
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{si=+b.dataset.s;draw();say(text())});
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{vi=+b.dataset.v;draw();say(text())});
+  $('#ng').onclick=()=>{neg=!neg;draw();say(text())};$('#ls').onclick=()=>say(text());
+  /* live animation: statement -> question -> statement, using the sentence chosen above */
+  let qOn=true,qt0=performance.now(),qraf=0;
+  const qc=()=>{const [s,b]=SUBJ[si];return {subj:s.toUpperCase(),be:b.toUpperCase(),verb:VERBS[vi][2].toUpperCase()}};
+  const qpos=ms=>{const T=[1600,700,2000,700],tot=T.reduce((a,b)=>a+b);let m=ms%tot;if(m<T[0])return [0,0];m-=T[0];if(m<T[1])return [m/T[1],0];m-=T[1];if(m<T[2])return [1,Math.abs(Math.sin(m/250))];m-=T[2];return [1-m/T[3],0]};
+  let qlast=0,qfreeze=0;
+  const qloop=now=>{if(!document.getElementById('qa'))return;if(qOn&&now-qlast>33){qlast=now;const [p,pu]=qpos(now-qt0);$('#qa').innerHTML=qScene(qc(),p,pu,-0.95*ease(p))}qraf=requestAnimationFrame(qloop)};
+  const qshow=()=>{qt0=performance.now();qlast=0;$('#qa').innerHTML=qScene(qc(),0,0)};
+  qshow();qraf=requestAnimationFrame(qloop);
+  $('#qp').onclick=()=>{qOn=!qOn;$('#qp').innerHTML='<b>'+(qOn?'⏸ Pause':'▶ Play')+'</b>';if(qOn)qt0=performance.now()};
+  $('#qs').onclick=()=>{const c=qc(),[s,b]=SUBJ[si],g=VERBS[vi][2];say(s+' '+b+' '+g+'.');setTimeout(()=>{if(document.getElementById('qa'))say(b[0].toUpperCase()+b.slice(1)+' '+s.toLowerCase().replace(/^i$/,'I')+' '+g+'?')},2200)};
+  app.querySelectorAll('[data-s],[data-v]').forEach(b=>b.addEventListener('click',qshow));
+  draw();$('#go').onclick=()=>start(CHECKS[0]);
+  $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
+}
+function start(c){S={c,q:[...c.items],n:c.items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
+
+function next(){
+  if(!S.q.length)return end();
+  const it=S.q[0];S.locked=false;
+  app.innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${S.done/S.n*100}%"></i></div><b id="hp" aria-label="${S.hearts} hearts left">${'❤️'.repeat(S.hearts)}</b></div>
+  <div id="body" style="display:grid;gap:12px"></div><div id="fb" class="fb" aria-live="polite"></div>`;
+  $('#quit').onclick=home;
+  const b=$('#body');
+  const head=(pic)=>`${pic?`<div class="pic">${pic}</div>`:''}<p class="q">${it.prompt}</p>`;
+  if(it.type==='choose'||it.type==='listen'){
+    b.innerHTML=(it.type==='listen'?`<button class="primary" id="spk">🔊 Listen again</button><small id="vn"></small><p class="q">${it.prompt}</p>`:head(it.pic))+`<div class="opts">${shuffle(it.options).map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
+    if(it.type==='listen'){$('#spk').onclick=()=>say(it.say);setTimeout(()=>say(it.say),300)}
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if(S.locked)return;
+      b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===it.answer)x.classList.add('right')});
+      const ok=btn.textContent===it.answer;if(!ok)btn.classList.add('wrong');grade(ok,it)});
+  }
+  if(it.type==='type'){
+    b.innerHTML=head(it.pic)+`<input id="inp" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="primary" id="chk">Check</button>`;
+    const go=()=>{if(S.locked)return;const v=norm($('#inp').value);if(!v)return;
+      grade([it.answer,...(it.accept||[])].some(a=>norm(a)===v),it)};
+    $('#chk').onclick=go;$('#inp').onkeydown=e=>{if(e.key==='Enter')go()};$('#inp').focus();
+  }
+  if(it.type==='tiles'){
+    let built=[];const bank=shuffle(it.words.map((w,i)=>({w,i})));
+    b.innerHTML=head(it.pic)+`<div class="tiles line" id="ln"></div><div class="tiles" id="bk"></div><button class="primary" id="chk">Check</button>`;
+    const draw=()=>{
+      $('#ln').innerHTML=built.map(t=>`<button class="tile" data-i="${t.i}">${t.w}</button>`).join('');
+      $('#bk').innerHTML=bank.map(t=>`<button class="tile${built.includes(t)?' done':''}" data-i="${t.i}" ${built.includes(t)?'disabled':''}>${t.w}</button>`).join('');
+      $('#ln').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built=built.filter(t=>t.i!=x.dataset.i);draw()});
+      $('#bk').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built.push(bank.find(t=>t.i==x.dataset.i));draw()});
+    };draw();
+    $('#chk').onclick=()=>{if(S.locked||!built.length)return;grade(norm(built.map(t=>t.w).join(' '))===norm(it.answer),it)};
+  }
+  if(it.type==='match'){
+    let sel=null,found=0,slip=false;
+    const L=shuffle(it.pairs.map((p,i)=>({t:p[0],i}))),R=shuffle(it.pairs.map((p,i)=>({t:p[1],i})));
+    b.innerHTML=`<p class="q">${it.prompt}</p><div class="cols"><div class="opts" id="L">${L.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div><div class="opts" id="R">${R.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div></div>`;
+    $('#L').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||x.classList.contains('done'))return;
+      $('#L').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));sel=x;x.classList.add('sel')});
+    $('#R').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||!sel||x.classList.contains('done'))return;
+      if(sel.dataset.i===x.dataset.i){sel.classList.remove('sel');sel.classList.add('done');x.classList.add('done');sel=null;
+        if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
+      else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
+  }
+}
+
+function grade(ok,it){
+  S.locked=true;
+  if(ok){S.xp+=10;if(!it.retry)S.first++;S.q.shift();S.done++}
+  else{S.hearts--;S.q.shift();S.q.push({...it,retry:1});const k=it.level+'/'+it.skill+'/'+it.topic;S.missed[k]=(S.missed[k]||0)+1}
+  $('#hp').textContent='❤️'.repeat(Math.max(S.hearts,0));
+  const f=$('#fb');f.className='fb '+(ok?'ok':'no');
+  f.innerHTML=`<b>${ok?'Correct!':'Not quite.'}</b><span>${it.why||''}${ok?'':' Answer: '+(it.answer==='all the pairs'?'all the pairs':it.answer)}</span><button class="primary" id="go">Continue</button>`;
+  $('#go').focus();$('#go').onclick=()=>S.hearts<=0?fail():next();
+}
+
+function fail(){
+  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+function end(){
+  const acc=S.first/S.n,stars=acc>=.9?3:acc>=.7?2:1,prev=store[S.c.id]||{};
+  store[S.c.id]={stars:Math.max(stars,prev.stars||0),best:Math.max(Math.round(acc*100),prev.best||0),at:Date.now()};
+  const rev=store.review||{};Object.keys(S.missed).forEach(k=>rev[k]=(rev[k]||0)+S.missed[k]);store.review=rev;persist();
+  app.innerHTML=`<h1>${S.c.icon} ${S.c.title}: complete!</h1><div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <div class="stats"><span>${S.xp} XP</span><span>${Math.round(acc*100)}% first time</span></div>
+  <button class="primary" id="again">Play again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+home();
+
+</script>
+</body>
+</html>
