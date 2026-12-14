@@ -117,10 +117,10 @@ const CHECKS=[{id:'a2-continuous',icon:'🏃',title:'Stick Man Now',level:'A1',i
  {type:'choose',prompt:'He ___ sleeping. (not)',options:["isn't","aren't","am not"],answer:"isn't",why:"He isn't sleeping.",...M},
  {type:'choose',prompt:'Are you reading? (Yes)',options:['Yes, I am.','Yes, I reading.','Yes, I do.'],answer:'Yes, I am.',why:'Yes, I am.',...M},
  {type:'match',prompt:'Match the pairs.',pairs:[['I','am'],['she','is'],['they','are']],why:'I am, she is, they are.',...M},
- {type:'tiles',pic:QP('THEY','ARE','PLAYING'),prompt:'Make a question. Move the elbow word to the front.',words:['Are','they','playing'],answer:'Are they playing',why:'They are playing → Are they playing? The elbow word moves to the front.',...M},
- {type:'tiles',pic:QP('HE','IS','EATING'),prompt:'Make a question. Move the elbow word to the front.',words:['Is','he','eating'],answer:'Is he eating',why:'He is eating → Is he eating?',...M},
- {type:'tiles',pic:QP('YOU','ARE','READING'),prompt:'Make a question. Move the elbow word to the front.',words:['Are','you','reading'],answer:'Are you reading',why:'You are reading → Are you reading?',...M},
- {type:'tiles',pic:QP('I','AM','RUNNING'),prompt:'Make a question. Move the elbow word to the front.',words:['Am','I','running'],answer:'Am I running',why:'I am running → Am I running?',...M},
+ {type:'tiles',pic:QP('THEY','ARE','PLAYING'),anim:{subj:'THEY',be:'ARE',verb:'PLAYING'},prompt:'Make a question. Move the elbow word to the front.',words:['Are','they','playing'],answer:'Are they playing',why:'They are playing → Are they playing? The elbow word moves to the front.',...M},
+ {type:'tiles',pic:QP('HE','IS','EATING'),anim:{subj:'HE',be:'IS',verb:'EATING'},prompt:'Make a question. Move the elbow word to the front.',words:['Is','he','eating'],answer:'Is he eating',why:'He is eating → Is he eating?',...M},
+ {type:'tiles',pic:QP('YOU','ARE','READING'),anim:{subj:'YOU',be:'ARE',verb:'READING'},prompt:'Make a question. Move the elbow word to the front.',words:['Are','you','reading'],answer:'Are you reading',why:'You are reading → Are you reading?',...M},
+ {type:'tiles',pic:QP('I','AM','RUNNING'),anim:{subj:'I',be:'AM',verb:'RUNNING'},prompt:'Make a question. Move the elbow word to the front.',words:['Am','I','running'],answer:'Am I running',why:'I am running → Am I running?',...M},
  {type:'choose',prompt:'Which question is correct?',options:['Is he swimming?','He is swimming?','Does he swimming?'],answer:'Is he swimming?',why:'The elbow word comes first: Is he swimming?',...M},
  {type:'choose',prompt:'Look! Tom ___ football now.',options:['is playing','plays','play'],answer:'is playing',why:'Now, at this moment: is playing.',...M},
  {type:'choose',prompt:'Tom ___ football every Saturday.',options:['plays','is playing','are playing'],answer:'plays',why:'Every Saturday is a habit: plays.',...M}]}];
@@ -192,6 +192,11 @@ function home(){
 }
 function start(c){S={c,q:[...c.items],n:c.items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
 
+
+/* Looping demo used inside question pictures: statement, then the elbow crosses the body and the elbow word jumps to the front. */
+const qposG=ms=>{const T=[1600,700,2000,700],tot=T.reduce((a,b)=>a+b);let m=ms%tot;if(m<T[0])return [0,0];m-=T[0];if(m<T[1])return [m/T[1],0];m-=T[1];if(m<T[2])return [1,Math.abs(Math.sin(m/250))];m-=T[2];return [1-m/T[3],0]};
+function animPic(a){const el=document.querySelector('#body .pic');if(!el)return;const t0=performance.now();let last=0;
+ const loop=now=>{if(!el.isConnected)return;if(now-last>33){last=now;const [p,pu]=qposG(now-t0);el.innerHTML=qScene(a,p,pu,0).replace('max-width:400px','max-width:260px')}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function next(){
   if(!S.q.length)return end();
   const it=S.q[0];S.locked=false;
@@ -235,6 +240,7 @@ function next(){
         if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
       else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
   }
+  if(it.anim&&typeof animPic==='function')animPic(it.anim);
 }
 
 function grade(ok,it){

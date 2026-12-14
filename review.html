@@ -94,6 +94,43 @@ function home(){
 const REVIEW={id:'review',icon:'🔁',title:'Practise what you missed'};
 function start(){const items=pending().slice(0,MAXQ).map(x=>({...x.item,review:1}));
   S={c:REVIEW,q:items,n:items.length,done:0,hearts:3,xp:0,first:0,missed:{},total:pending().length};next()}
+/* Animated scene: statement -> question. p = 0 statement, 1 question. Verb sits on the hand, elbow word jumps to the front. */
+const QW=400,QH=400,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function qScene(c,p,pulse,ang){
+ /* Elbow travels across the body to the left in a question (same pose as the Grammar Machine); forearm stays the same length */
+ const ee=ease(p),ex=158-84*ee,hx=ex+78,hy=244,fx2=ex+70;
+ const subj=c.subj,be=c.be,verb=c.verb;
+ const wd={S:Math.max(38,subj.length*16+18),B:Math.max(50,be.length*16+18),V:verb.length*15+22,P:20},g=8;
+ const pos=o=>{let x=0,m={};o.forEach(k=>{m[k]=x;x+=wd[k]+g});return [m,x-g]};
+ const [mA,tA]=pos(['S','B','V','P']),[mB,tB]=pos(['B','S','V','P']);
+ const tot=tA+(tB-tA)*p,x0=(QW-tot)/2,e=ease(p),isQ=p>=.5;
+ const tile=(k,label,fill,stroke)=>{const x=x0+mA[k]+(mB[k]-mA[k])*e,w=wd[k];return `<rect x="${x}" y="338" width="${w}" height="40" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text x="${x+w/2}" y="366" text-anchor="middle" font-size="22" font-weight="900" fill="#111">${label}</text>`};
+ const title=isQ?`A question: ${be} ${subj} ${verb}?`:`A statement: ${subj} ${be} ${verb}.`;
+ const pill=(cx,cy,w,tx,fill,stroke,s=1,fs=24)=>`<g transform="translate(${cx} ${cy}) scale(${s})"><rect x="${-w/2}" y="-18" width="${w}" height="36" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text y="9" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${tx}</text></g>`;
+ const brain=[[92,112],[110,100],[130,98],[148,104],[160,118]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="16" fill="#f6a9c6" stroke="#d9709b" stroke-width="2.5"/>`).join('');
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QW} ${QH}" role="img" aria-label="${title}" font-family="Arial Black,Arial,Helvetica,sans-serif" style="width:100%;max-width:400px;display:block;margin:auto">
+ <defs><linearGradient id="qbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ee"/><stop offset="1" stop-color="#b9e2ff"/></linearGradient></defs>
+ <rect width="${QW}" height="${QH}" rx="14" fill="url(#qbg)"/>
+ <rect x="10" y="12" width="380" height="50" rx="22" fill="#1d4f9c" stroke="#123a78" stroke-width="3"/>
+ <circle cx="38" cy="37" r="20" fill="#ffd23f" stroke="#123a78" stroke-width="3"/><text x="38" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#123a78">${isQ?'?':'1'}</text>
+ <text x="222" y="45" text-anchor="middle" font-size="${title.length>27?17:title.length>24?19:22}" font-weight="900" fill="#fff">${title}</text>
+ <g stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 196V282L92 340M120 282L150 340"/><path d="M120 212L${ex} 244H${fx2}"/></g>
+ ${brain}<circle cx="120" cy="148" r="46" fill="#e9f6ff" stroke="#111" stroke-width="6"/>
+ <path d="M138 168Q150 176 160 164" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <g stroke="#e8382e" stroke-width="5" stroke-linecap="round"><path d="M178 88l10 10M194 82l6 12M200 104l14 4"/></g>
+ ${subj.length>2?pill(120,134,subj.length*14+20,subj,'#fff','#111',.8):pill(112,134,44,subj,'#fff','#111')}
+ ${pill(hx+10+(wd.V+8)/2,hy,wd.V+8,verb,'#fff','#111')}
+ <circle cx="${hx}" cy="${hy}" r="14" fill="#fff" stroke="#111" stroke-width="4"/>
+ ${pill(176+(48-176)*ee,284+(208-284)*ee,Math.max(60,be.length*22+22),be,'#ffd23f','#e08a00',1+pulse*.12)}
+ <circle cx="${ex}" cy="244" r="7" fill="#ffd23f" stroke="#e08a00" stroke-width="3"/>
+ <rect x="14" y="326" width="372" height="64" rx="26" fill="#fff6cf" stroke="#e6c34a" stroke-width="3"/>
+ ${tile('S',subj,'#fff','#111')}${tile('B',be,'#ffd23f','#e08a00')}${tile('V',verb,'#fff','#111')}
+ <text x="${x0+mA.P+(mB.P-mA.P)*e+wd.P/2}" y="368" text-anchor="middle" font-size="32" font-weight="900" fill="#111">${isQ?'?':'.'}</text></svg>`}
+
+/* Looping demo used inside question pictures: statement, then the elbow crosses the body and the elbow word jumps to the front. */
+const qposG=ms=>{const T=[1600,700,2000,700],tot=T.reduce((a,b)=>a+b);let m=ms%tot;if(m<T[0])return [0,0];m-=T[0];if(m<T[1])return [m/T[1],0];m-=T[1];if(m<T[2])return [1,Math.abs(Math.sin(m/250))];m-=T[2];return [1-m/T[3],0]};
+function animPic(a){const el=document.querySelector('#body .pic');if(!el)return;const t0=performance.now();let last=0;
+ const loop=now=>{if(!el.isConnected)return;if(now-last>33){last=now;const [p,pu]=qposG(now-t0);el.innerHTML=qScene(a,p,pu,0).replace('max-width:400px','max-width:260px')}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function next(){
   if(!S.q.length)return end();
   const it=S.q[0];S.locked=false;
@@ -137,6 +174,7 @@ function next(){
         if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
       else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
   }
+  if(it.anim&&typeof animPic==='function')animPic(it.anim);
 }
 
 function grade(ok,it){
