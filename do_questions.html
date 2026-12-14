@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do I Move? · Paolo’s City</title>
+<style>
+:root{--bg:#f7f1e3;--ink:#203e39;--g:#226957;--gl:#e7f0e5;--ok:#d7f0d2;--no:#fbdcd5;--mut:#52645d;--line:#d9e2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+h1{font-size:28px;margin:8px 0 0}
+p,small{color:var(--mut);margin:0}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:14px;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+button:disabled{cursor:default}
+.card{display:grid;gap:2px}
+.card span{color:#d99a00;letter-spacing:2px}
+.primary{background:var(--g);border-color:var(--g);color:#fff;font-weight:700;text-align:center}
+.top{display:flex;align-items:center;gap:12px}
+.top .x{padding:6px 12px}
+.bar{flex:1;height:14px;background:#e2e9e2;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.pic{font-size:54px;text-align:center;line-height:1.1;padding:8px 0}
+.q{font-size:21px;font-weight:700;text-align:center;margin:0}
+.opts{display:grid;gap:10px}
+.opt.right{background:var(--ok);border-color:#5aa65a}
+.opt.wrong{background:var(--no);border-color:#d9665a}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:8px 0}
+.line{border-bottom:3px solid var(--line);min-height:58px}
+.tile{padding:10px 14px;text-align:center}
+input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-radius:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{text-align:center}
+.sel{border-color:var(--g);background:var(--gl)}
+.done{opacity:.4}
+.fb{border-radius:16px;padding:0;overflow:hidden}
+.fb.ok,.fb.no{padding:14px;display:grid;gap:8px}
+.fb.ok{background:var(--ok)}.fb.no{background:var(--no)}
+.back{color:var(--g);font-weight:700}
+.big{font-size:48px;text-align:center;letter-spacing:6px;color:#d99a00}
+.voice{display:grid;gap:8px;margin-top:4px}.voice small{color:var(--mut)}#vn{color:#a33;text-align:center}
+.stats{display:flex;justify-content:center;gap:24px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.face{text-align:center;padding:10px 2px;display:grid;gap:2px;justify-items:center}.face span{font-size:34px;line-height:1.1}.sent{font-size:24px;font-weight:700;text-align:center;min-height:36px;color:var(--g)}
+.pic svg{width:100%;max-width:440px;height:auto}.stickbox svg{width:100%;height:auto;display:block}</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="paolo_streak.js"></script>
+<script>/* ============ DATA ============ */
+const QW=400,QH=400,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+/* Statement (no auxiliary) -> question (DO/DOES appears at the elbow, the verb loses its -s). p: 0 = statement, 1 = question. */
+function dScene(c,p,pulse){
+ const e=ease(p),isQ=p>=.5,subj=c.subj,aux=c.aux,verb=isQ?c.verbQ:c.verbS;
+ const g=8,wS=Math.max(38,subj.length*16+18),wB=Math.max(50,aux.length*16+18),wV=Math.max(c.verbS.length,c.verbQ.length)*15+22,wP=20;
+ const mA={S:0,V:wS+g,P:wS+g+wV+g},mB={B:0,S:wB+g,V:wB+g+wS+g,P:wB+g+wS+g+wV+g};
+ const tA=mA.P+wP,tB=mB.P+wP,tot=tA+(tB-tA)*e,x0=(QW-tot)/2;
+ const lerp=(k)=>x0+mA[k]+(mB[k]-mA[k])*e;
+ const tile=(x,w,label,fill,stroke,op=1)=>`<g opacity="${op}"><rect x="${x}" y="338" width="${w}" height="40" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text x="${x+w/2}" y="366" text-anchor="middle" font-size="22" font-weight="900" fill="#111">${label}</text></g>`;
+ const title=isQ?`A question: ${aux} ${subj} ${c.verbQ}?`:`A statement: ${subj} ${c.verbS}.`;
+ const pill=(cx,cy,w,tx,fill,stroke,s=1,op=1,fs=24)=>`<g opacity="${op}" transform="translate(${cx} ${cy}) scale(${s})"><rect x="${-w/2}" y="-18" width="${w}" height="36" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text y="9" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${tx}</text></g>`;
+ const brain=[[92,112],[110,100],[130,98],[148,104],[160,118]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="16" fill="#f6a9c6" stroke="#d9709b" stroke-width="2.5"/>`).join('');
+ const ex=158-84*e,hx=ex+78,fx2=ex+70,wVp=wV+8;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QW} ${QH}" role="img" aria-label="${title}" font-family="Arial Black,Arial,Helvetica,sans-serif" style="width:100%;max-width:400px;display:block;margin:auto">
+ <defs><linearGradient id="dbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ee"/><stop offset="1" stop-color="#b9e2ff"/></linearGradient></defs>
+ <rect width="${QW}" height="${QH}" rx="14" fill="url(#dbg)"/>
+ <rect x="10" y="12" width="380" height="50" rx="22" fill="#1d4f9c" stroke="#123a78" stroke-width="3"/>
+ <circle cx="38" cy="37" r="20" fill="#ffd23f" stroke="#123a78" stroke-width="3"/><text x="38" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#123a78">${isQ?'?':'1'}</text>
+ <text x="222" y="45" text-anchor="middle" font-size="${title.length>27?17:title.length>24?19:22}" font-weight="900" fill="#fff">${title}</text>
+ <g stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 196V282L92 340M120 282L150 340"/><path d="M120 212L${ex} 244H${fx2}"/></g>
+ ${brain}<circle cx="120" cy="148" r="46" fill="#e9f6ff" stroke="#111" stroke-width="6"/>
+ <path d="M138 168Q150 176 160 164" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <g stroke="#e8382e" stroke-width="5" stroke-linecap="round"><path d="M178 88l10 10M194 82l6 12M200 104l14 4"/></g>
+ ${subj.length>2?pill(120,134,subj.length*14+20,subj,'#fff','#111',.8):pill(112,134,44,subj,'#fff','#111')}
+ ${pill(hx+10+wVp/2,244,wVp,verb,'#fff','#111')}
+ <circle cx="${hx}" cy="244" r="14" fill="#fff" stroke="#111" stroke-width="4"/>
+ ${pill(176+(54-176)*e,284+(276-284)*e,Math.max(56,aux.length*17+24),aux,'#ffd23f','#e08a00',1+pulse*.1,Math.min(1,e*1.6),22)}
+ <circle cx="${ex}" cy="244" r="7" fill="#ffd23f" stroke="#e08a00" stroke-width="3"/>
+ <rect x="14" y="326" width="372" height="64" rx="26" fill="#fff6cf" stroke="#e6c34a" stroke-width="3"/>
+ ${tile(lerp('S'),wS,subj,'#fff','#111')}${tile(lerp('V'),wV,verb,'#fff','#111')}${tile(x0+mB.B,wB,aux,'#ffd23f','#e08a00',Math.min(1,e*1.6))}
+ <text x="${lerp('P')+wP/2}" y="368" text-anchor="middle" font-size="32" font-weight="900" fill="#111">${isQ?'?':'.'}</text></svg>`}
+const DP=(s,a,vs,vq)=>dScene({subj:s,aux:a,verbS:vs,verbQ:vq},0,0).replace('max-width:400px','max-width:260px');
+const SUBJ=[['I','DO'],['You','DO'],['He','DOES'],['She','DOES'],['It','DOES'],['We','DO'],['They','DO']];
+const VERBS=[['🚶','move','moves'],['🙋','run','runs'],['⚽','play','plays'],['🍎','eat','eats'],['📖','read','reads'],['🏊','swim','swims'],['💃','dance','dances'],['🪑','sit','sits']];
+const M={level:'A1',skill:'grammar',topic:'present-simple-questions'};
+const A=(s,a,vs,vq)=>({pic:DP(s.toUpperCase(),a,vs.toUpperCase(),vq.toUpperCase()),anim:{subj:s.toUpperCase(),aux:a,verbS:vs.toUpperCase(),verbQ:vq.toUpperCase()}});
+const CHECKS=[{id:'a1-doquestions',icon:'🙋',title:'Do I Move?',level:'A1',items:[
+ {type:'choose',prompt:'___ you play football?',options:['Do','Does','Is'],answer:'Do',why:'Do you play football?',...M},
+ {type:'choose',prompt:'___ he run every day?',options:['Does','Do','Is'],answer:'Does',why:'He, she and it use does: Does he run?',...M},
+ {type:'choose',prompt:'___ they eat lunch at school?',options:['Do','Does','Are'],answer:'Do',why:'They uses do: Do they eat lunch?',...M},
+ {type:'choose',prompt:'___ I move?',options:['Do','Does','Am'],answer:'Do',why:'I uses do: Do I move?',...M},
+ {type:'choose',...A('He','DOES','PLAYS','PLAY'),prompt:'Which question matches the Stick Man?',options:['Does he play?','Do he play?','Does he plays?'],answer:'Does he play?',why:'He → Does he play? The -s goes away.',...M},
+ {type:'choose',prompt:'Does he ___?',options:['play','plays','playing'],answer:'play',why:'After does, the verb has no -s: Does he play?',...M},
+ {type:'choose',prompt:'Does she ___ books?',options:['read','reads','reading'],answer:'read',why:'Does she read books?',...M},
+ {type:'tiles',...A('He','DOES','PLAYS','PLAY'),prompt:'Make a question. Add does or do at the elbow.',words:['Does','he','play'],answer:'Does he play',why:'He plays → Does he play? The elbow gets does and the -s goes away.',...M},
+ {type:'tiles',...A('They','DO','RUN','RUN'),prompt:'Make a question. Add does or do at the elbow.',words:['Do','they','run'],answer:'Do they run',why:'They run → Do they run?',...M},
+ {type:'tiles',...A('She','DOES','READS','READ'),prompt:'Make a question. Add does or do at the elbow.',words:['Does','she','read'],answer:'Does she read',why:'She reads → Does she read?',...M},
+ {type:'tiles',...A('I','DO','SWIM','SWIM'),prompt:'Make a question. Add does or do at the elbow.',words:['Do','I','swim'],answer:'Do I swim',why:'I swim → Do I swim?',...M},
+ {type:'type',prompt:'___ we dance? (do / does) Type the word.',answer:'do',why:'We uses do: Do we dance?',...M},
+ {type:'type',prompt:'He eats. → Does he ___? Type the verb.',answer:'eat',why:'Does he eat? No -s after does.',...M},
+ {type:'listen',say:'Does he play?',prompt:'Listen and choose.',options:['Does he play?','Do he play?','Does he plays?'],answer:'Does he play?',why:'Does he play?',...M},
+ {type:'choose',prompt:'Do you play football? (Yes)',options:['Yes, I do.','Yes, I play.','Yes, I am.'],answer:'Yes, I do.',why:'Yes, I do.',...M},
+ {type:'choose',prompt:'Does she run? (No)',options:["No, she doesn't.","No, she isn't.","No, she don't."],answer:"No, she doesn't.",why:"No, she doesn't.",...M},
+ {type:'match',prompt:'Match the question to the answer.',pairs:[['Do you play?','Yes, I do.'],['Does he run?',"No, he doesn't."],['Do they swim?','Yes, they do.']],why:'Short answers use do or does.',...M},
+ {type:'choose',prompt:'Look! ___ he running now?',options:['Is','Does','Do'],answer:'Is',why:'Now: Is he running?',...M},
+ {type:'choose',prompt:'___ he run every day?',options:['Does','Is','Are'],answer:'Does',why:'Every day: Does he run?',...M}]}];
+
+/* ============ ENGINE ============ */
+const app=document.getElementById('app'),KEY='paoloChecksV1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}try{window.PAOLO_STREAK&&PAOLO_STREAK.mark()}catch(e){}};
+/* Missed questions are remembered so the learner can practise them later (review.html). A first-time correct answer clears the question. */
+const hashQ=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'q'+(h>>>0).toString(36)};
+const qKey=it=>hashQ([it.type,it.prompt,it.answer||'',it.say||'',JSON.stringify(it.pairs||it.words||it.options||'')].join('|'));
+function mem(ok,it){try{const m=store.mistakes=store.mistakes||{},k=qKey(it);
+  if(ok){if(!it.retry)delete m[k];return}
+  const o={...it};delete o.retry;const old=m[k];m[k]={item:o,c:old?old.c:S.c.id,t:old?old.t:S.c.title,n:(old?old.n:0)+1,at:Date.now()};
+  const ks=Object.keys(m);if(ks.length>60){ks.sort((a,b)=>m[a].at-m[b].at).slice(0,ks.length-60).forEach(x=>delete m[x])}}catch(e){}}
+function silentHint(){let d=document.getElementById('silenthint');if(!d){d=document.createElement('div');d.id='silenthint';d.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;background:#183c35;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;text-align:center;z-index:99';document.body.appendChild(d)}
+  d.textContent='🔇 No sound? Check the silent switch on the side of your phone and turn the volume up.';d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},7000)}
+/* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
+   Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
+const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ukVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang))}catch(e){return[]}};
+const pickVoice=()=>{const v=ukVoices();return v.find(x=>x.voiceURI===rd(VK))||v[0]||null};
+const noVoiceMsg='No British English voice found. On iPhone: Settings > Accessibility > Spoken Content > Voices > English, then download a United Kingdom voice.';
+function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name+' · No sound? Check the silent switch and the volume.':'⚠️ '+noVoiceMsg}
+const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getElementById('vn');if(m)m.textContent=noVoiceMsg;return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;let st=false;u.onstart=()=>{st=true};u.onerror=()=>{st=true;silentHint()};speechSynthesis.speak(u);setTimeout(()=>{if(!st)silentHint()},2500)}catch(e){}};
+try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+const $=s=>document.querySelector(s);
+let S;
+
+function home(){
+  const r=store[CHECKS[0].id]||{stars:0};let si=0,vi=0,on=true;
+  app.innerHTML=`<h1>🙋 Do I Move?</h1><p>A question needs <b>do</b> or <b>does</b> at the elbow. The verb has no -s after <b>does</b>.</p>
+  <div class="stickbox" id="fig" style="background:#fff;border:2px solid #dfe6dc;border-radius:14px;padding:6px"></div>
+  <div id="sent" class="sent" aria-live="polite"></div>
+  <p><b>Who?</b></p><div class="faces">${SUBJ.map(([w],i)=>`<button class="face" data-s="${i}"><b>${w}</b></button>`).join('')}</div>
+  <p><b>What?</b></p><div class="faces">${VERBS.map(([e,b],i)=>`<button class="face" data-v="${i}"><span>${e}</span><b>${b}</b></button>`).join('')}</div>
+  <div class="faces"><button class="face" id="qp"><b>⏸ Pause</b></button><button class="face" id="qs"><b>🔊 Listen to both</b></button></div>
+  <button class="primary" id="go">Start the check ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</button>
+  <div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div>
+  <a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  const cur=()=>{const [s,a]=SUBJ[si],[,b,bs]=VERBS[vi],th=a==='DOES';return {subj:s.toUpperCase(),aux:a,verbS:(th?bs:b).toUpperCase(),verbQ:b.toUpperCase()}};
+  const cap=w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+  const stmt=()=>{const c=cur();return (SUBJ[si][0])+' '+c.verbS.toLowerCase()+'.'};
+  const quest=()=>{const c=cur();return cap(c.aux)+' '+SUBJ[si][0].toLowerCase().replace(/^i$/,'I')+' '+c.verbQ.toLowerCase()+'?'};
+  const pos=ms=>{const T=[1600,700,2000,700],tot=T.reduce((a,b)=>a+b);let m=ms%tot;if(m<T[0])return [0,0];m-=T[0];if(m<T[1])return [m/T[1],0];m-=T[1];if(m<T[2])return [1,Math.abs(Math.sin(m/250))];m-=T[2];return [1-m/T[3],0]};
+  let t0=performance.now(),last=0;
+  const mark=()=>{app.querySelectorAll('[data-s]').forEach(x=>x.style.outline=+x.dataset.s===si?'3px solid #176b60':'none');app.querySelectorAll('[data-v]').forEach(x=>x.style.outline=+x.dataset.v===vi?'3px solid #176b60':'none');$('#sent').textContent=stmt()+'  →  '+quest()};
+  const loop=now=>{if(!document.getElementById('fig'))return;if(on&&now-last>33){last=now;const [p,pu]=pos(now-t0);$('#fig').innerHTML=dScene(cur(),p,pu)}requestAnimationFrame(loop)};
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{si=+b.dataset.s;t0=performance.now();mark();say(stmt())});
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{vi=+b.dataset.v;t0=performance.now();mark();say(stmt())});
+  $('#qp').onclick=()=>{on=!on;$('#qp').innerHTML='<b>'+(on?'⏸ Pause':'▶ Play')+'</b>';if(on)t0=performance.now()};
+  $('#qs').onclick=()=>{say(stmt());setTimeout(()=>{if(document.getElementById('fig'))say(quest())},2200)};
+  mark();$('#fig').innerHTML=dScene(cur(),0,0);requestAnimationFrame(loop);
+  $('#go').onclick=()=>start(CHECKS[0]);
+  $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
+}
+function start(c){S={c,q:[...c.items],n:c.items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
+
+
+/* After a question-building item is checked, the picture shows the move once and stays in question position. */
+function animPlay(a){const el=document.querySelector('#body .pic');if(!el)return;const t0=performance.now(),D=900;let last=0;
+ const loop=now=>{if(!el.isConnected)return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;
+  if(now-last>33||t>=1){last=now;el.innerHTML=dScene(a,t,pu).replace('max-width:400px','max-width:260px')}
+  if(t<1||now-t0<D+1500)requestAnimationFrame(loop);else el.innerHTML=dScene(a,1,0).replace('max-width:400px','max-width:260px')};requestAnimationFrame(loop)}
+function next(){
+  if(!S.q.length)return end();
+  const it=S.q[0];S.locked=false;
+  app.innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${S.done/S.n*100}%"></i></div><b id="hp" aria-label="${S.hearts} hearts left">${'❤️'.repeat(S.hearts)}</b></div>
+  <div id="body" style="display:grid;gap:12px"></div><div id="fb" class="fb" aria-live="polite"></div>`;
+  $('#quit').onclick=home;
+  const b=$('#body');
+  const head=(pic)=>`${pic?`<div class="pic">${pic}</div>`:''}<p class="q">${it.prompt}</p>`;
+  if(it.type==='choose'||it.type==='listen'){
+    b.innerHTML=(it.type==='listen'?`<button class="primary" id="spk">🔊 Listen again</button><small id="vn"></small><p class="q">${it.prompt}</p>`:head(it.pic))+`<div class="opts">${shuffle(it.options).map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
+    if(it.type==='listen'){$('#spk').onclick=()=>say(it.say);setTimeout(()=>say(it.say),300)}
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if(S.locked)return;
+      b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===it.answer)x.classList.add('right')});
+      const ok=btn.textContent===it.answer;if(!ok)btn.classList.add('wrong');grade(ok,it)});
+  }
+  if(it.type==='type'){
+    b.innerHTML=head(it.pic)+`<input id="inp" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="primary" id="chk">Check</button>`;
+    const go=()=>{if(S.locked)return;const v=norm($('#inp').value);if(!v)return;
+      grade([it.answer,...(it.accept||[])].some(a=>norm(a)===v),it)};
+    $('#chk').onclick=go;$('#inp').onkeydown=e=>{if(e.key==='Enter')go()};$('#inp').focus();
+  }
+  if(it.type==='tiles'){
+    let built=[];const bank=shuffle(it.words.map((w,i)=>({w,i})));
+    b.innerHTML=head(it.pic)+`<div class="tiles line" id="ln"></div><div class="tiles" id="bk"></div><button class="primary" id="chk">Check</button>`;
+    const draw=()=>{
+      $('#ln').innerHTML=built.map(t=>`<button class="tile" data-i="${t.i}">${t.w}</button>`).join('');
+      $('#bk').innerHTML=bank.map(t=>`<button class="tile${built.includes(t)?' done':''}" data-i="${t.i}" ${built.includes(t)?'disabled':''}>${t.w}</button>`).join('');
+      $('#ln').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built=built.filter(t=>t.i!=x.dataset.i);draw()});
+      $('#bk').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built.push(bank.find(t=>t.i==x.dataset.i));draw()});
+    };draw();
+    $('#chk').onclick=()=>{if(S.locked||!built.length)return;grade(norm(built.map(t=>t.w).join(' '))===norm(it.answer),it)};
+  }
+  if(it.type==='match'){
+    let sel=null,found=0,slip=false;
+    const L=shuffle(it.pairs.map((p,i)=>({t:p[0],i}))),R=shuffle(it.pairs.map((p,i)=>({t:p[1],i})));
+    b.innerHTML=`<p class="q">${it.prompt}</p><div class="cols"><div class="opts" id="L">${L.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div><div class="opts" id="R">${R.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div></div>`;
+    $('#L').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||x.classList.contains('done'))return;
+      $('#L').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));sel=x;x.classList.add('sel')});
+    $('#R').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||!sel||x.classList.contains('done'))return;
+      if(sel.dataset.i===x.dataset.i){sel.classList.remove('sel');sel.classList.add('done');x.classList.add('done');sel=null;
+        if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
+      else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
+  }
+}
+
+function grade(ok,it){
+  S.locked=true;
+  if(it.anim&&typeof animPlay==='function')animPlay(it.anim);
+  mem(ok,it);
+  if(ok){S.xp+=10;if(!it.retry)S.first++;S.q.shift();S.done++}
+  else{S.hearts--;S.q.shift();S.q.push({...it,retry:1});const k=it.level+'/'+it.skill+'/'+it.topic;S.missed[k]=(S.missed[k]||0)+1}
+  $('#hp').textContent='❤️'.repeat(Math.max(S.hearts,0));
+  const f=$('#fb');f.className='fb '+(ok?'ok':'no');
+  f.innerHTML=`<b>${ok?'Correct!':'Not quite.'}</b><span>${it.why||''}${ok?'':' Answer: '+(it.answer==='all the pairs'?'all the pairs':it.answer)}</span><button class="primary" id="go">Continue</button>`;
+  $('#go').focus();$('#go').onclick=()=>S.hearts<=0?fail():next();
+}
+
+function fail(){
+  try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
+  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+function end(){
+  const acc=S.first/S.n,stars=acc>=.9?3:acc>=.7?2:1,prev=store[S.c.id]||{};
+  store[S.c.id]={stars:Math.max(stars,prev.stars||0),best:Math.max(Math.round(acc*100),prev.best||0),at:Date.now()};
+  const rev=store.review||{};Object.keys(S.missed).forEach(k=>rev[k]=(rev[k]||0)+S.missed[k]);store.review=rev;persist();
+  app.innerHTML=`<h1>${S.c.icon} ${S.c.title}: complete!</h1><div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <div class="stats"><span>${S.xp} XP</span><span>${Math.round(acc*100)}% first time</span></div>
+  <button class="primary" id="again">Play again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+home();
+
+</script>
+</body>
+</html>
