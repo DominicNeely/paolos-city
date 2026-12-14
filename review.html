@@ -127,10 +127,11 @@ function qScene(c,p,pulse,ang){
  ${tile('S',subj,'#fff','#111')}${tile('B',be,'#ffd23f','#e08a00')}${tile('V',verb,'#fff','#111')}
  <text x="${x0+mA.P+(mB.P-mA.P)*e+wd.P/2}" y="368" text-anchor="middle" font-size="32" font-weight="900" fill="#111">${isQ?'?':'.'}</text></svg>`}
 
-/* Looping demo used inside question pictures: statement, then the elbow crosses the body and the elbow word jumps to the front. */
-const qposG=ms=>{const T=[1600,700,2000,700],tot=T.reduce((a,b)=>a+b);let m=ms%tot;if(m<T[0])return [0,0];m-=T[0];if(m<T[1])return [m/T[1],0];m-=T[1];if(m<T[2])return [1,Math.abs(Math.sin(m/250))];m-=T[2];return [1-m/T[3],0]};
-function animPic(a){const el=document.querySelector('#body .pic');if(!el)return;const t0=performance.now();let last=0;
- const loop=now=>{if(!el.isConnected)return;if(now-last>33){last=now;const [p,pu]=qposG(now-t0);el.innerHTML=qScene(a,p,pu,0).replace('max-width:400px','max-width:260px')}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+/* Demo used after a question-building item is checked: the Stick Man moves from statement to question once and stays there. */
+function animPlay(a){const el=document.querySelector('#body .pic');if(!el)return;const t0=performance.now(),D=900;let last=0;
+ const loop=now=>{if(!el.isConnected)return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;
+  if(now-last>33||t>=1){last=now;el.innerHTML=qScene(a,t,pu,0).replace('max-width:400px','max-width:260px')}
+  if(t<1||now-t0<D+1500)requestAnimationFrame(loop);else el.innerHTML=qScene(a,1,0,0).replace('max-width:400px','max-width:260px')};requestAnimationFrame(loop)}
 function next(){
   if(!S.q.length)return end();
   const it=S.q[0];S.locked=false;
@@ -174,11 +175,11 @@ function next(){
         if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
       else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
   }
-  if(it.anim&&typeof animPic==='function')animPic(it.anim);
 }
 
 function grade(ok,it){
   S.locked=true;
+  if(it.anim&&typeof animPlay==='function')animPlay(it.anim);
   mem(ok,it);
   if(ok){S.xp+=10;if(!it.retry)S.first++;S.q.shift();S.done++}
   else{S.hearts--;S.q.shift();S.q.push({...it,retry:1});const k=it.level+'/'+it.skill+'/'+it.topic;S.missed[k]=(S.missed[k]||0)+1}
