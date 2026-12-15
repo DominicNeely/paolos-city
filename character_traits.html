@@ -122,7 +122,7 @@ function home(){
   $('#go').onclick=()=>start(CHECKS[0]);
   $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
 }
-function start(c){S={c,q:[...c.items],n:c.items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
+let FULLRUN=false;function start(c){const QK=!FULLRUN&&/[?&]quick=1/.test(location.search),n0=c.items.length,items=QK&&n0>8?Array.from({length:8},(_,i)=>c.items[Math.round(i*(n0-1)/7)]):[...c.items];S={c,quick:QK,q:items,n:items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
 
 function next(){
   if(!S.q.length)return end();
@@ -182,22 +182,21 @@ function grade(ok,it){
 
 function fail(){
   try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
-  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>${S.quick?'<a class="back" href="index.html">Back to Paolo’s City</a>':''}`;
   $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
 }
 
 function end(){
   const acc=S.first/S.n,stars=acc>=.9?3:acc>=.7?2:1,prev=store[S.c.id]||{};
-  store[S.c.id]={stars:Math.max(stars,prev.stars||0),best:Math.max(Math.round(acc*100),prev.best||0),at:Date.now()};
+  if(S.quick){const st=prev.stars||(acc>=.7?1:0);if(st||prev.at)store[S.c.id]={...prev,stars:st,best:prev.best||0,at:Date.now(),quick:{acc:Math.round(acc*100),at:Date.now()}}}else store[S.c.id]={stars:Math.max(stars,prev.stars||0),best:Math.max(Math.round(acc*100),prev.best||0),at:Date.now()};
   const rev=store.review||{};Object.keys(S.missed).forEach(k=>rev[k]=(rev[k]||0)+S.missed[k]);store.review=rev;persist();
-  app.innerHTML=`<h1>${S.c.icon} ${S.c.title}: complete!</h1><div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  app.innerHTML=`<h1>${S.c.icon} ${S.c.title}: ${S.quick?'today’s lesson done!':'complete!'}</h1><div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
   <div class="stats"><span>${S.xp} XP</span><span>${Math.round(acc*100)}% first time</span></div>
-  <button class="primary" id="again">Play again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
-  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+  ${S.quick?'<button class="primary" id="full">Play the full check ★★★</button><button id="again">Play this short lesson again</button>':'<button class="primary" id="again">Play again</button>'}<button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>${S.quick?'<a class="back" href="index.html">Back to Paolo’s City</a>':''}`;
+  $('#again').onclick=()=>start(S.c);const fb=$('#full');if(fb)fb.onclick=()=>{FULLRUN=true;start(S.c)};$('#h').onclick=home;
 }
 
-home();
-
+home();if(/[?&]quick=1/.test(location.search)){const b=document.createElement('div');b.style.cssText='background:#fff4c2;border:2px solid #e6c34a;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700';b.textContent='⏱ Today’s 5-minute lesson: look at the pictures, then answer 8 questions.';app.prepend(b)}
 </script>
 </body>
 </html>
