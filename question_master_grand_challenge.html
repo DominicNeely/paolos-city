@@ -119,30 +119,71 @@ function dScene(c,p,pulse){
  <rect x="14" y="326" width="372" height="64" rx="26" fill="#fff6cf" stroke="#e6c34a" stroke-width="3"/>
  ${tile(lerp('S'),wS,subj,'#fff','#111')}${tile(lerp('V'),wV,verb,'#fff','#111')}${tile(x0+mB.B,wB,aux,'#ffd23f','#e08a00',Math.min(1,e*1.6))}
  <text x="${lerp('P')+wP/2}" y="368" text-anchor="middle" font-size="32" font-weight="900" fill="#111">${isQ?'?':'.'}</text></svg>`}
+function hScene(c,p,pulse){
+ const e=ease(p),isQ=p>=.5,add=!!c.add,sa=!!c.sa,hasO=!!c.obj,wh=c.wh,aux=c.aux,g=7,cw=10;
+ const L={S:c.subj,V:isQ?c.verbQ:c.verbS,O:add?c.obj:(isQ?wh:c.obj),H:wh};
+ const W=k=>({S:Math.max(c.subj.length,3),V:Math.max(c.verbS.length,c.verbQ.length),O:Math.max((add?c.obj:(c.obj||wh)).length,(add?c.obj:wh).length,3),B:aux.length,H:wh.length}[k])*cw+18;
+ const A=['S'].concat(sa?['B']:[],['V'],hasO?['O']:[]);
+ const Q=add?['H','B','S','V'].concat(hasO?['O']:[]):['O','B','S','V'];
+ const pos=o=>{let x=0,m={};o.forEach(k=>{m[k]=x;x+=W(k)+g});m.P=x;return m};
+ const mA=pos(A),mB=pos(Q),tA=mA.P+20,tB=mB.P+20,tot=tA+(tB-tA)*e,x0=(QW-tot)/2;
+ const X=k=>(k in mA&&k in mB)?x0+mA[k]+(mB[k]-mA[k])*e:x0+(mB[k]!==undefined?mB[k]:mA[k]);
+ const isWh=l=>l===wh;const tf=l=>isWh(l)?['#e7dcff','#7952a0']:['#fff','#111'];
+ const tile=(k,label,fill,stroke,op=1)=>{const x=X(k),w=W(k);return `<g opacity="${op}"><rect x="${x}" y="338" width="${w}" height="40" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text x="${x+w/2}" y="364" text-anchor="middle" font-size="17" font-weight="900" fill="#111">${label}</text></g>`};
+ const fade=Math.max(0,Math.min(1,(e-.4)*2.2)),bop=sa?1:fade,hop=fade;
+ const title=!isQ?`A statement: ${c.subj} ${sa?aux+' ':''}${c.verbS}${hasO?' '+c.obj:''}.`:`A question: ${wh} ${aux} ${c.subj} ${c.verbQ}${add&&hasO?' '+c.obj:''}?`;
+ const pill=(cx,cy,w,tx,fill,stroke,s=1,op=1,fs=24)=>`<g opacity="${op}" transform="translate(${cx} ${cy}) scale(${s})"><rect x="${-w/2}" y="-18" width="${w}" height="36" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text y="9" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${tx}</text></g>`;
+ const brain=[[92,112],[110,100],[130,98],[148,104],[160,118]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="16" fill="#f6a9c6" stroke="#d9709b" stroke-width="2.5"/>`).join('');
+ const ex=158-84*e,hx=ex+78,fx2=ex+70;
+ const hand=isQ?c.verbQ:c.verbS,hw=hand.length*12+26;
+ const ap=sa?[176+(54-176)*e,284+(276-284)*e]:[54,276];
+ const whw=Math.max(64,wh.length*14+18);
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QW} ${QH}" role="img" aria-label="${title}" font-family="Arial Black,Arial,Helvetica,sans-serif" style="width:100%;max-width:400px;display:block;margin:auto">
+ <defs><linearGradient id="hbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ee"/><stop offset="1" stop-color="#b9e2ff"/></linearGradient></defs>
+ <rect width="${QW}" height="${QH}" rx="14" fill="url(#hbg)"/>
+ <rect x="10" y="12" width="380" height="50" rx="22" fill="#1d4f9c" stroke="#123a78" stroke-width="3"/>
+ <circle cx="38" cy="37" r="20" fill="#ffd23f" stroke="#123a78" stroke-width="3"/><text x="38" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#123a78">${isQ?'?':'1'}</text>
+ <text x="222" y="45" text-anchor="middle" font-size="${title.length>34?14:title.length>30?16:title.length>27?17:title.length>24?19:22}" font-weight="900" fill="#fff">${title}</text>
+ <g stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 196V282L92 340M120 282L150 340"/><path d="M120 212L${ex} 244H${fx2}"/></g>
+ ${brain}<circle cx="120" cy="148" r="46" fill="#e9f6ff" stroke="#111" stroke-width="6"/>
+ <path d="M138 168Q150 176 160 164" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <g stroke="#e8382e" stroke-width="5" stroke-linecap="round"><path d="M178 88l10 10M194 82l6 12M200 104l14 4"/></g>
+ ${pill(120,134,Math.max(44,c.subj.length*14+22),c.subj,'#fff','#111',c.subj.length>6?.7:c.subj.length>2?.8:1,1,c.subj.length>6?15:c.subj.length>3?20:24)}
+ ${pill(whw/2+8,172,whw,wh,'#e7dcff','#7952a0',.85,hop,20)}
+ ${pill(hx+10+hw/2,244,hw,hand,'#fff','#111',1,1,19)}
+ <circle cx="${hx}" cy="244" r="14" fill="#fff" stroke="#111" stroke-width="4"/>
+ ${(sa||isQ)?pill(ap[0],ap[1],Math.max(56,aux.length*17+24),aux,'#ffd23f','#e08a00',1+pulse*.1,bop,22):''}
+ <circle cx="${ex}" cy="244" r="7" fill="#ffd23f" stroke="#e08a00" stroke-width="3"/>
+ <rect x="14" y="326" width="372" height="64" rx="26" fill="#fff6cf" stroke="#e6c34a" stroke-width="3"/>
+ ${tile('S',L.S,'#fff','#111')}${tile('V',L.V,'#fff','#111')}${(hasO||!add)?tile('O',L.O,tf(L.O)[0],tf(L.O)[1]):''}${add?tile('H',wh,'#e7dcff','#7952a0',hop):''}${(sa||isQ)?tile('B',aux,'#ffd23f','#e08a00',bop):''}
+ <text x="${x0+mA.P+(mB.P-mA.P)*e+10}" y="368" text-anchor="middle" font-size="30" font-weight="900" fill="#111">${isQ?'?':'.'}</text></svg>`}
+
 
 const E=e=>`<div style="font-size:64px;text-align:center;line-height:1.1">${e}</div>`;
 const WP=(c)=>wScene(c,0,0).replace('max-width:400px','max-width:260px');
 const DP=(s,a,vs,vq)=>dScene({subj:s,aux:a,verbS:vs,verbQ:vq},0,0).replace('max-width:400px','max-width:260px');
 const WA=c=>{c={...c,k:'w'};return {pic:WP(c),anim:c}};
+const HP=c=>hScene(c,0,0).replace('max-width:400px','max-width:260px');
+const HA=c=>{c={...c,k:'h'};return {pic:HP(c),anim:c}};
 const DA=(s,a,vs,vq)=>({pic:DP(s,a,vs,vq),anim:{k:'d',subj:s,aux:a,verbS:vs,verbQ:vq}});
 const M=(topic)=>({level:'A2',skill:'grammar',topic});
 const T=(pic,prompt,words,why,topic)=>({type:'tiles',...(typeof pic==='string'?{pic:E(pic)}:pic),prompt,words,answer:words.join(' '),why,...M(topic)});
 const CHECKS=[{id:'a2-grand',icon:'🏆',title:'Question Master: Grand Challenge',level:'A2',items:[
  T(DA('YOU','DO','LIKE','LIKE'),'Ask me if I like football. Build the question.',['Do','you','like','football'],'Do you like football? Do goes at the elbow and the verb stays simple.','do-questions'),
- T('🏊','Find out where I can swim. Build the question.',['Where','can','you','swim'],'Where can you swim? The question word goes first, then can at the elbow.','wh-questions'),
+ T(HA({subj:'YOU',aux:'CAN',sa:1,verbS:'SWIM',verbQ:'SWIM',obj:'',wh:'WHERE',add:1}),'Find out where I can swim. Build the question.',['Where','can','you','swim'],'Where can you swim? The question word goes first, then can at the elbow.','wh-questions'),
  T(WA({subj:'JACK',aux:'',verbS:'HELPS',verbQ:'HELP',obj:'EMMA',mode:'subject'}),'Someone helps Emma. Find out who. Build the question.',['Who','helps','Emma'],'Who helps Emma? WHO is the subject, so it goes in the head.','who-questions'),
  T('🎒','Ask who owns this bag. Build the question.',['Whose','bag','is','this'],'Whose bag is this? Whose + the noun go first, then is at the elbow.','whose'),
  T(WA({subj:'MIA',aux:'CAN',verbS:'HELP',verbQ:'HELP',obj:'TOM',mode:'object'}),'Mia can help someone. Find out who. Build the question.',['Who','can','Mia','help'],'Who can Mia help? WHO is the object, so can moves in front of Mia.','who-questions'),
  T('🪽','Someone asks: Can you fly? You cannot. Build the short answer.',['No','I','cannot'],'No, I cannot. A short answer repeats the helping verb.','short-answers'),
- T('🎾','Find out when I play tennis. Build the question.',['When','do','you','play','tennis'],'When do you play tennis? When, then do at the elbow, then the verb.','wh-questions'),
+ T(HA({subj:'YOU',aux:'DO',sa:0,verbS:'PLAY',verbQ:'PLAY',obj:'TENNIS',wh:'WHEN',add:1}),'Find out when I play tennis. Build the question.',['When','do','you','play','tennis'],'When do you play tennis? When, then do at the elbow, then the verb.','wh-questions'),
  T('🐕','Someone’s dog is barking. Find out whose. Build the question.',['Whose','dog','is','barking'],'Whose dog is barking? Whose dog is the subject, so is comes after it.','whose'),
  T(WA({subj:'EMMA',aux:'',verbS:'LIKES',verbQ:'LIKE',obj:'JACK',mode:'object'}),'Emma likes someone. Find out who. Build the question.',['Who','does','Emma','like'],'Who does Emma like? WHO goes to the front, does goes to the elbow, and the -s goes away.','who-questions'),
  T('🚲','Ask whether we should wear a helmet. Build the question.',['Should','we','wear','a','helmet'],'Should we wear a helmet? Should goes at the elbow, first.','modals'),
- T('🐕','Find out what the dog eats. Build the question.',['What','does','the','dog','eat'],'What does the dog eat? What, then does, then the subject, then the simple verb.','wh-questions'),
+ T(HA({subj:'THE DOG',aux:'DOES',sa:0,verbS:'EATS',verbQ:'EAT',obj:'MEAT',wh:'WHAT',add:0}),'Find out what the dog eats. Build the question.',['What','does','the','dog','eat'],'What does the dog eat? What, then does, then the subject, then the simple verb.','wh-questions'),
  T(WA({subj:'EMMA',aux:'CAN',verbS:'SEE',verbQ:'SEE',obj:'TOM',mode:'subject'}),'Someone can see Tom. Find out who. Build the question.',['Who','can','see','Tom'],'Who can see Tom? WHO is the subject, so it goes in the head and can stays at the elbow.','who-questions'),
  T('🚲','You can see someone’s bike. Ask me whose bike you can see. Build the question.',['Whose','bike','can','I','see'],'Whose bike can I see? Whose bike goes first, then can, then the subject.','whose'),
  T('🕷️','Someone asks: Do you like spiders? You do not. Build the short answer.',['No','I','do','not'],'No, I do not. A short answer repeats the helping verb.','short-answers'),
- T('🧥','Find out why I am wearing a coat. Build the question.',['Why','are','you','wearing','a','coat'],'Why are you wearing a coat? Why, then are at the elbow, then you.','wh-questions'),
+ T(HA({subj:'YOU',aux:'ARE',sa:1,verbS:'WEARING',verbQ:'WEARING',obj:'A COAT',wh:'WHY',add:1}),'Find out why I am wearing a coat. Build the question.',['Why','are','you','wearing','a','coat'],'Why are you wearing a coat? Why, then are at the elbow, then you.','wh-questions'),
  {type:'choose',pic:E('🚲'),prompt:'Which question is correct?',options:['Should we wear a helmet?','Do we should wear a helmet?','We should wear a helmet?'],answer:'Should we wear a helmet?',why:'Should is a helping verb. It goes first, so we do not add do.',...M('modals')},
  {type:'choose',pic:E('🐕'),prompt:'What does the dog ___?',options:['eat','eats','eating'],answer:'eat',why:'After does, the verb has no -s: What does the dog eat?',...M('wh-questions')},
  {type:'choose',prompt:'Who helps Emma? Where does WHO go?',options:['In the head','At the elbow','On the hand'],answer:'In the head',why:'WHO asks about the person doing the action, so it goes in the head.',...M('who-questions')},
@@ -192,11 +233,14 @@ function home(){
   <button class="primary" id="go">Start the Grand Challenge ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</button>
   <div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div>
   <a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
-  const F=[()=>DP('YOU','DO','LIKE','LIKE'),null,null,()=>WP({subj:'JACK',aux:'',verbS:'HELPS',verbQ:'HELP',obj:'EMMA',mode:'subject',k:'w'}),()=>WP({subj:'EMMA',aux:'',verbS:'LIKES',verbQ:'LIKE',obj:'JACK',mode:'object',k:'w'}),null];
+  const C=[{k:'d',subj:'YOU',aux:'DO',verbS:'LIKE',verbQ:'LIKE'},{k:'h',subj:'YOU',aux:'CAN',sa:1,verbS:'SWIM',verbQ:'SWIM',obj:'',wh:'WHERE',add:1},null,{k:'w',subj:'JACK',aux:'',verbS:'HELPS',verbQ:'HELP',obj:'EMMA',mode:'subject'},{k:'w',subj:'EMMA',aux:'',verbS:'LIKES',verbQ:'LIKE',obj:'JACK',mode:'object'},null];
+  const SC=a=>a.k==='d'?dScene:a.k==='h'?hScene:wScene;
+  let tk=0;
+  const play=a=>{const id=++tk,t0=performance.now(),D=1100,f=SC(a);const loop=now=>{if(id!==tk||!document.getElementById('fig'))return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;$('#fig').innerHTML=f(a,t,pu);if(t<1||now-t0<D+1500)requestAnimationFrame(loop)};requestAnimationFrame(loop)};
   const show=i=>{app.querySelectorAll('[data-p]').forEach(x=>x.style.outline=+x.dataset.p===i?'3px solid #176b60':'none');
-    $('#tip').innerHTML='<b>'+P[i][1]+':</b> '+P[i][2];const f=F[i];$('#fig').innerHTML=f?f():'<div style="font-size:70px;text-align:center;padding:14px">'+['🙋','🔎','🎒','🕵️','🎯','🗣️'][i]+'</div>';say(P[i][0])};
+    $('#tip').innerHTML='<b>'+P[i][1]+':</b> '+P[i][2];const a=C[i];tk++;if(a)play(a);else $('#fig').innerHTML='<div style="font-size:70px;text-align:center;padding:14px">'+['🙋','🔎','🎒','🕵️','🎯','🗣️'][i]+'</div>';say(P[i][0])};
   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>show(+b.dataset.p));
-  $('#fig').innerHTML=DP('YOU','DO','LIKE','LIKE');
+  $('#fig').innerHTML=dScene(C[0],0,0);
   $('#go').onclick=()=>start(CHECKS[0]);
   $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
 }
@@ -204,7 +248,7 @@ function start(c){S={c,q:[...c.items],n:c.items.length,done:0,hearts:3,xp:0,firs
 
 
 /* After a question-building item is checked, the picture shows the move once and stays in question position. */
-function animPlay(a){const F=a.k==='d'?dScene:wScene;const el=document.querySelector('#body .pic');if(!el)return;const t0=performance.now(),D=900;let last=0;
+function animPlay(a){const F=a.k==='d'?dScene:a.k==='h'?hScene:wScene;const el=document.querySelector('#body .pic');if(!el)return;const t0=performance.now(),D=900;let last=0;
  const loop=now=>{if(!el.isConnected)return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;
   if(now-last>33||t>=1){last=now;el.innerHTML=F(a,t,pu).replace('max-width:400px','max-width:260px')}
   if(t<1||now-t0<D+1500)requestAnimationFrame(loop);else el.innerHTML=F(a,1,0).replace('max-width:400px','max-width:260px')};requestAnimationFrame(loop)}

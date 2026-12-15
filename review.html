@@ -131,11 +131,122 @@ function qScene(c,p,pulse,ang){
  ${tile('S',subj,'#fff','#111')}${tile('B',be,'#ffd23f','#e08a00')}${tile('V',verb,'#fff','#111')}
  <text x="${x0+mA.P+(mB.P-mA.P)*e+wd.P/2}" y="368" text-anchor="middle" font-size="32" font-weight="900" fill="#111">${isQ?'?':'.'}</text></svg>`}
 
-/* Demo used after a question-building item is checked: the Stick Man moves from statement to question once and stays there. */
-function animPlay(a){const el=document.querySelector('#body .pic');if(!el)return;const t0=performance.now(),D=900;let last=0;
+/* Statement (no auxiliary) -> question (DO/DOES appears at the elbow, the verb loses its -s). p: 0 = statement, 1 = question. */
+function dScene(c,p,pulse){
+ const e=ease(p),isQ=p>=.5,subj=c.subj,aux=c.aux,verb=isQ?c.verbQ:c.verbS;
+ const g=8,wS=Math.max(38,subj.length*16+18),wB=Math.max(50,aux.length*16+18),wV=Math.max(c.verbS.length,c.verbQ.length)*15+22,wP=20;
+ const mA={S:0,V:wS+g,P:wS+g+wV+g},mB={B:0,S:wB+g,V:wB+g+wS+g,P:wB+g+wS+g+wV+g};
+ const tA=mA.P+wP,tB=mB.P+wP,tot=tA+(tB-tA)*e,x0=(QW-tot)/2;
+ const lerp=(k)=>x0+mA[k]+(mB[k]-mA[k])*e;
+ const tile=(x,w,label,fill,stroke,op=1)=>`<g opacity="${op}"><rect x="${x}" y="338" width="${w}" height="40" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text x="${x+w/2}" y="366" text-anchor="middle" font-size="22" font-weight="900" fill="#111">${label}</text></g>`;
+ const title=isQ?`A question: ${aux} ${subj} ${c.verbQ}?`:`A statement: ${subj} ${c.verbS}.`;
+ const pill=(cx,cy,w,tx,fill,stroke,s=1,op=1,fs=24)=>`<g opacity="${op}" transform="translate(${cx} ${cy}) scale(${s})"><rect x="${-w/2}" y="-18" width="${w}" height="36" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text y="9" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${tx}</text></g>`;
+ const brain=[[92,112],[110,100],[130,98],[148,104],[160,118]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="16" fill="#f6a9c6" stroke="#d9709b" stroke-width="2.5"/>`).join('');
+ const ex=158-84*e,hx=ex+78,fx2=ex+70,wVp=wV+8;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QW} ${QH}" role="img" aria-label="${title}" font-family="Arial Black,Arial,Helvetica,sans-serif" style="width:100%;max-width:400px;display:block;margin:auto">
+ <defs><linearGradient id="dbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ee"/><stop offset="1" stop-color="#b9e2ff"/></linearGradient></defs>
+ <rect width="${QW}" height="${QH}" rx="14" fill="url(#dbg)"/>
+ <rect x="10" y="12" width="380" height="50" rx="22" fill="#1d4f9c" stroke="#123a78" stroke-width="3"/>
+ <circle cx="38" cy="37" r="20" fill="#ffd23f" stroke="#123a78" stroke-width="3"/><text x="38" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#123a78">${isQ?'?':'1'}</text>
+ <text x="222" y="45" text-anchor="middle" font-size="${title.length>27?17:title.length>24?19:22}" font-weight="900" fill="#fff">${title}</text>
+ <g stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 196V282L92 340M120 282L150 340"/><path d="M120 212L${ex} 244H${fx2}"/></g>
+ ${brain}<circle cx="120" cy="148" r="46" fill="#e9f6ff" stroke="#111" stroke-width="6"/>
+ <path d="M138 168Q150 176 160 164" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <g stroke="#e8382e" stroke-width="5" stroke-linecap="round"><path d="M178 88l10 10M194 82l6 12M200 104l14 4"/></g>
+ ${subj.length>2?pill(120,134,subj.length*14+20,subj,'#fff','#111',.8):pill(112,134,44,subj,'#fff','#111')}
+ ${pill(hx+10+wVp/2,244,wVp,verb,'#fff','#111')}
+ <circle cx="${hx}" cy="244" r="14" fill="#fff" stroke="#111" stroke-width="4"/>
+ ${pill(176+(54-176)*e,284+(276-284)*e,Math.max(56,aux.length*17+24),aux,'#ffd23f','#e08a00',1+pulse*.1,Math.min(1,e*1.6),22)}
+ <circle cx="${ex}" cy="244" r="7" fill="#ffd23f" stroke="#e08a00" stroke-width="3"/>
+ <rect x="14" y="326" width="372" height="64" rx="26" fill="#fff6cf" stroke="#e6c34a" stroke-width="3"/>
+ ${tile(lerp('S'),wS,subj,'#fff','#111')}${tile(lerp('V'),wV,verb,'#fff','#111')}${tile(x0+mB.B,wB,aux,'#ffd23f','#e08a00',Math.min(1,e*1.6))}
+ <text x="${lerp('P')+wP/2}" y="368" text-anchor="middle" font-size="32" font-weight="900" fill="#111">${isQ?'?':'.'}</text></svg>`}
+
+/* Who-questions on the Stick Man. c: {subj,aux('CAN'|''),verbS,verbQ,obj,mode:'subject'|'object'}. p: 0 statement, 1 question.
+   subject: WHO replaces the subject in the head, the elbow stays.  object: WHO goes to the front, the elbow crosses the body (does/can), the verb loses its -s. */
+function wScene(c,p,pulse){
+ const e=ease(p),isQ=p>=.5,ob=c.mode==='object',can=!!c.aux,auxQ=can?c.aux:'DOES',g=7,cw=13;
+ const L={S:isQ&&!ob?'WHO':c.subj,V:isQ&&ob?c.verbQ:c.verbS,O:isQ&&ob?'WHO':c.obj};
+ const W=k=>({S:Math.max(c.subj.length,3),V:Math.max(c.verbS.length,c.verbQ.length),O:Math.max(c.obj.length,3),B:auxQ.length}[k])*cw+18;
+ const A=can?['S','B','V','O']:['S','V','O'],Q=ob?['O','B','S','V']:A;
+ const pos=o=>{let x=0,m={};o.forEach(k=>{m[k]=x;x+=W(k)+g});m.P=x;return m};
+ const mA=pos(A),mB=pos(Q),tA=mA.P+20,tB=mB.P+20,tot=tA+(tB-tA)*e,x0=(QW-tot)/2;
+ const X=k=>(k in mA&&k in mB)?x0+mA[k]+(mB[k]-mA[k])*e:x0+(mB[k]!==undefined?mB[k]:mA[k]);
+ const tile=(k,label,fill,stroke,op=1)=>{const x=X(k),w=W(k);return `<g opacity="${op}"><rect x="${x}" y="338" width="${w}" height="40" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text x="${x+w/2}" y="365" text-anchor="middle" font-size="20" font-weight="900" fill="#111">${label}</text></g>`};
+ const who=l=>l==='WHO';const tf=l=>who(l)?['#e7dcff','#7952a0']:['#fff','#111'];
+ const showB=can||ob,bop=can?1:Math.min(1,(ob?e:0)*1.6);
+ const vq=c.mode==='subject'||!isQ?c.verbS:c.verbQ;
+ const title=!isQ?`A statement: ${c.subj} ${can?c.aux+' ':''}${c.verbS} ${c.obj}.`:ob?`A question: WHO ${auxQ} ${c.subj} ${c.verbQ}?`:`A question: WHO ${can?c.aux+' ':''}${c.verbS} ${c.obj}?`;
+ const pill=(cx,cy,w,tx,fill,stroke,s=1,op=1,fs=24)=>`<g opacity="${op}" transform="translate(${cx} ${cy}) scale(${s})"><rect x="${-w/2}" y="-18" width="${w}" height="36" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text y="9" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${tx}</text></g>`;
+ const brain=[[92,112],[110,100],[130,98],[148,104],[160,118]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="16" fill="#f6a9c6" stroke="#d9709b" stroke-width="2.5"/>`).join('');
+ const ee=ob?e:0,ex=158-84*ee,hx=ex+78,fx2=ex+70;
+ const hand=ob&&isQ?c.verbQ:c.verbS+' '+c.obj,hw=hand.length*12+26;
+ const hl=L.S,hf=tf(hl);
+ const ap=can?[176+(54-176)*ee,284+(276-284)*ee]:[54,276];
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QW} ${QH}" role="img" aria-label="${title}" font-family="Arial Black,Arial,Helvetica,sans-serif" style="width:100%;max-width:400px;display:block;margin:auto">
+ <defs><linearGradient id="wbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ee"/><stop offset="1" stop-color="#b9e2ff"/></linearGradient></defs>
+ <rect width="${QW}" height="${QH}" rx="14" fill="url(#wbg)"/>
+ <rect x="10" y="12" width="380" height="50" rx="22" fill="#1d4f9c" stroke="#123a78" stroke-width="3"/>
+ <circle cx="38" cy="37" r="20" fill="#ffd23f" stroke="#123a78" stroke-width="3"/><text x="38" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#123a78">${isQ?'?':'1'}</text>
+ <text x="222" y="45" text-anchor="middle" font-size="${title.length>30?16:title.length>27?17:title.length>24?19:22}" font-weight="900" fill="#fff">${title}</text>
+ <g stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 196V282L92 340M120 282L150 340"/><path d="M120 212L${ex} 244H${fx2}"/></g>
+ ${brain}<circle cx="120" cy="148" r="46" fill="#e9f6ff" stroke="#111" stroke-width="6"/>
+ <path d="M138 168Q150 176 160 164" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <g stroke="#e8382e" stroke-width="5" stroke-linecap="round"><path d="M178 88l10 10M194 82l6 12M200 104l14 4"/></g>
+ ${pill(120,134,Math.max(44,hl.length*14+22),hl,hf[0],hf[1],hl.length>2?.8:1,1,hl.length>3?20:24)}
+ ${ob?pill(40,172,60,'WHO','#e7dcff','#7952a0',.85,Math.min(1,e*1.6),22):''}
+ ${pill(hx+10+hw/2,244,hw,hand,'#fff','#111',1,1,19)}
+ <circle cx="${hx}" cy="244" r="14" fill="#fff" stroke="#111" stroke-width="4"/>
+ ${showB?pill(ap[0],ap[1],Math.max(56,auxQ.length*17+24),auxQ,'#ffd23f','#e08a00',1+pulse*.1,bop,22):''}
+ <circle cx="${ex}" cy="244" r="7" fill="#ffd23f" stroke="#e08a00" stroke-width="3"/>
+ <rect x="14" y="326" width="372" height="64" rx="26" fill="#fff6cf" stroke="#e6c34a" stroke-width="3"/>
+ ${tile('S',L.S,tf(L.S)[0],tf(L.S)[1])}${tile('V',L.V,'#fff','#111')}${tile('O',L.O,tf(L.O)[0],tf(L.O)[1])}${showB?tile('B',auxQ,'#ffd23f','#e08a00',bop):''}
+ <text x="${x0+mA.P+(mB.P-mA.P)*e+10}" y="368" text-anchor="middle" font-size="32" font-weight="900" fill="#111">${isQ?'?':'.'}</text></svg>`}
+
+function hScene(c,p,pulse){
+ const e=ease(p),isQ=p>=.5,add=!!c.add,sa=!!c.sa,hasO=!!c.obj,wh=c.wh,aux=c.aux,g=7,cw=10;
+ const L={S:c.subj,V:isQ?c.verbQ:c.verbS,O:add?c.obj:(isQ?wh:c.obj),H:wh};
+ const W=k=>({S:Math.max(c.subj.length,3),V:Math.max(c.verbS.length,c.verbQ.length),O:Math.max((add?c.obj:(c.obj||wh)).length,(add?c.obj:wh).length,3),B:aux.length,H:wh.length}[k])*cw+18;
+ const A=['S'].concat(sa?['B']:[],['V'],hasO?['O']:[]);
+ const Q=add?['H','B','S','V'].concat(hasO?['O']:[]):['O','B','S','V'];
+ const pos=o=>{let x=0,m={};o.forEach(k=>{m[k]=x;x+=W(k)+g});m.P=x;return m};
+ const mA=pos(A),mB=pos(Q),tA=mA.P+20,tB=mB.P+20,tot=tA+(tB-tA)*e,x0=(QW-tot)/2;
+ const X=k=>(k in mA&&k in mB)?x0+mA[k]+(mB[k]-mA[k])*e:x0+(mB[k]!==undefined?mB[k]:mA[k]);
+ const isWh=l=>l===wh;const tf=l=>isWh(l)?['#e7dcff','#7952a0']:['#fff','#111'];
+ const tile=(k,label,fill,stroke,op=1)=>{const x=X(k),w=W(k);return `<g opacity="${op}"><rect x="${x}" y="338" width="${w}" height="40" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text x="${x+w/2}" y="364" text-anchor="middle" font-size="17" font-weight="900" fill="#111">${label}</text></g>`};
+ const fade=Math.max(0,Math.min(1,(e-.4)*2.2)),bop=sa?1:fade,hop=fade;
+ const title=!isQ?`A statement: ${c.subj} ${sa?aux+' ':''}${c.verbS}${hasO?' '+c.obj:''}.`:`A question: ${wh} ${aux} ${c.subj} ${c.verbQ}${add&&hasO?' '+c.obj:''}?`;
+ const pill=(cx,cy,w,tx,fill,stroke,s=1,op=1,fs=24)=>`<g opacity="${op}" transform="translate(${cx} ${cy}) scale(${s})"><rect x="${-w/2}" y="-18" width="${w}" height="36" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text y="9" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${tx}</text></g>`;
+ const brain=[[92,112],[110,100],[130,98],[148,104],[160,118]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="16" fill="#f6a9c6" stroke="#d9709b" stroke-width="2.5"/>`).join('');
+ const ex=158-84*e,hx=ex+78,fx2=ex+70;
+ const hand=isQ?c.verbQ:c.verbS,hw=hand.length*12+26;
+ const ap=sa?[176+(54-176)*e,284+(276-284)*e]:[54,276];
+ const whw=Math.max(64,wh.length*14+18);
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QW} ${QH}" role="img" aria-label="${title}" font-family="Arial Black,Arial,Helvetica,sans-serif" style="width:100%;max-width:400px;display:block;margin:auto">
+ <defs><linearGradient id="hbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ee"/><stop offset="1" stop-color="#b9e2ff"/></linearGradient></defs>
+ <rect width="${QW}" height="${QH}" rx="14" fill="url(#hbg)"/>
+ <rect x="10" y="12" width="380" height="50" rx="22" fill="#1d4f9c" stroke="#123a78" stroke-width="3"/>
+ <circle cx="38" cy="37" r="20" fill="#ffd23f" stroke="#123a78" stroke-width="3"/><text x="38" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#123a78">${isQ?'?':'1'}</text>
+ <text x="222" y="45" text-anchor="middle" font-size="${title.length>34?14:title.length>30?16:title.length>27?17:title.length>24?19:22}" font-weight="900" fill="#fff">${title}</text>
+ <g stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 196V282L92 340M120 282L150 340"/><path d="M120 212L${ex} 244H${fx2}"/></g>
+ ${brain}<circle cx="120" cy="148" r="46" fill="#e9f6ff" stroke="#111" stroke-width="6"/>
+ <path d="M138 168Q150 176 160 164" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <g stroke="#e8382e" stroke-width="5" stroke-linecap="round"><path d="M178 88l10 10M194 82l6 12M200 104l14 4"/></g>
+ ${pill(120,134,Math.max(44,c.subj.length*14+22),c.subj,'#fff','#111',c.subj.length>6?.7:c.subj.length>2?.8:1,1,c.subj.length>6?15:c.subj.length>3?20:24)}
+ ${pill(whw/2+8,172,whw,wh,'#e7dcff','#7952a0',.85,hop,20)}
+ ${pill(hx+10+hw/2,244,hw,hand,'#fff','#111',1,1,19)}
+ <circle cx="${hx}" cy="244" r="14" fill="#fff" stroke="#111" stroke-width="4"/>
+ ${(sa||isQ)?pill(ap[0],ap[1],Math.max(56,aux.length*17+24),aux,'#ffd23f','#e08a00',1+pulse*.1,bop,22):''}
+ <circle cx="${ex}" cy="244" r="7" fill="#ffd23f" stroke="#e08a00" stroke-width="3"/>
+ <rect x="14" y="326" width="372" height="64" rx="26" fill="#fff6cf" stroke="#e6c34a" stroke-width="3"/>
+ ${tile('S',L.S,'#fff','#111')}${tile('V',L.V,'#fff','#111')}${(hasO||!add)?tile('O',L.O,tf(L.O)[0],tf(L.O)[1]):''}${add?tile('H',wh,'#e7dcff','#7952a0',hop):''}${(sa||isQ)?tile('B',aux,'#ffd23f','#e08a00',bop):''}
+ <text x="${x0+mA.P+(mB.P-mA.P)*e+10}" y="368" text-anchor="middle" font-size="30" font-weight="900" fill="#111">${isQ?'?':'.'}</text></svg>`}
+
+function animPlay(a){try{const el=document.querySelector('#body .pic');if(!el)return;const F=a.k==='w'?wScene:a.k==='d'?dScene:a.k==='h'?hScene:qScene,t0=performance.now(),D=900;let last=0;
+ const draw=(p,pu)=>{el.innerHTML=F(a,p,pu,0).replace('max-width:400px','max-width:260px')};
  const loop=now=>{if(!el.isConnected)return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;
-  if(now-last>33||t>=1){last=now;el.innerHTML=qScene(a,t,pu,0).replace('max-width:400px','max-width:260px')}
-  if(t<1||now-t0<D+1500)requestAnimationFrame(loop);else el.innerHTML=qScene(a,1,0,0).replace('max-width:400px','max-width:260px')};requestAnimationFrame(loop)}
+  if(now-last>33||t>=1){last=now;draw(t,pu)}
+  if(t<1||now-t0<D+1500)requestAnimationFrame(loop);else draw(1,0)};requestAnimationFrame(loop)}catch(e){}}
 function next(){
   if(!S.q.length)return end();
   const it=S.q[0];S.locked=false;
