@@ -242,7 +242,44 @@ function hScene(c,p,pulse){
  ${tile('S',L.S,'#fff','#111')}${tile('V',L.V,'#fff','#111')}${(hasO||!add)?tile('O',L.O,tf(L.O)[0],tf(L.O)[1]):''}${add?tile('H',wh,'#e7dcff','#7952a0',hop):''}${(sa||isQ)?tile('B',aux,'#ffd23f','#e08a00',bop):''}
  <text x="${x0+mA.P+(mB.P-mA.P)*e+10}" y="368" text-anchor="middle" font-size="30" font-weight="900" fill="#111">${isQ?'?':'.'}</text></svg>`}
 
-function animPlay(a){try{const el=document.querySelector('#body .pic');if(!el)return;const F=a.k==='w'?wScene:a.k==='d'?dScene:a.k==='h'?hScene:qScene,t0=performance.now(),D=900;let last=0;
+function sScene(c,p,pulse){
+ const e=ease(p),isP=p>=.5,fade=Math.max(0,Math.min(1,(e-.4)*2.2)),g=7,cw=11,have=c.have;
+ const W=k=>({S:Math.max(c.subj.length,3),V:Math.max(c.verbP.length,c.verbPP.length),O:Math.max(c.tail.length,3),B:have.length}[k])*cw+18;
+ const A=['S','V','O'],Q=['S','B','V','O'];
+ const pos=o=>{let x=0,m={};o.forEach(k=>{m[k]=x;x+=W(k)+g});m.P=x;return m};
+ const mA=pos(A),mB=pos(Q),tA=mA.P+20,tB=mB.P+20,tot=tA+(tB-tA)*e,x0=(QW-tot)/2;
+ const X=k=>(k in mA&&k in mB)?x0+mA[k]+(mB[k]-mA[k])*e:x0+(mB[k]!==undefined?mB[k]:mA[k]);
+ const tile=(k,label,fill,stroke,op=1)=>{const x=X(k),w=W(k);return `<g opacity="${op}"><rect x="${x}" y="338" width="${w}" height="40" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text x="${x+w/2}" y="364" text-anchor="middle" font-size="17" font-weight="900" fill="#111">${label}</text></g>`};
+ const forK=c.kind==='for',tm=(forK?'FOR ':'SINCE ')+c.amt;
+ const title=isP?`${c.subj} ${have} ${c.verbPP} ${c.tail} ${tm}.`:`A statement: ${c.subj} ${c.verbP} ${c.tail}.`;
+ const pill=(cx,cy,w,tx,fill,stroke,s=1,op=1,fs=24)=>`<g opacity="${op}" transform="translate(${cx} ${cy}) scale(${s})"><rect x="${-w/2}" y="-18" width="${w}" height="36" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text y="9" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${tx}</text></g>`;
+ const brain=[[92,112],[110,100],[130,98],[148,104],[160,118]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="16" fill="#f6a9c6" stroke="#d9709b" stroke-width="2.5"/>`).join('');
+ const hand=isP?c.verbPP:c.verbP,hw=hand.length*13+28,tw=Math.max(110,tm.length*13+30);
+ const tl=`<g opacity="${fade}"><line x1="205" y1="176" x2="335" y2="176" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+  ${forK?`<path d="M205 170V156H335V170" stroke="#7952a0" stroke-width="4" fill="none" stroke-linejoin="round"/><circle cx="205" cy="176" r="7" fill="#ffd23f" stroke="#111" stroke-width="3"/>`:`<path d="M205 170V158" stroke="#7952a0" stroke-width="4" stroke-linecap="round"/><circle cx="205" cy="176" r="10" fill="#ffd23f" stroke="#111" stroke-width="3"/>`}
+  <circle cx="335" cy="176" r="8" fill="#e8382e" stroke="#111" stroke-width="3"/><text x="345" y="182" font-size="15" font-weight="900" fill="#111">NOW</text>
+  ${pill(forK?270:Math.max(tw/2+8,252),138,tw,tm,'#e7dcff','#7952a0',1,1,18)}</g>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QW} ${QH}" role="img" aria-label="${title}" font-family="Arial Black,Arial,Helvetica,sans-serif" style="width:100%;max-width:400px;display:block;margin:auto">
+ <defs><linearGradient id="sbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ee"/><stop offset="1" stop-color="#b9e2ff"/></linearGradient></defs>
+ <rect width="${QW}" height="${QH}" rx="14" fill="url(#sbg)"/>
+ <rect x="10" y="12" width="380" height="50" rx="22" fill="#1d4f9c" stroke="#123a78" stroke-width="3"/>
+ <circle cx="38" cy="37" r="20" fill="#ffd23f" stroke="#123a78" stroke-width="3"/><text x="38" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#123a78">${isP?'✓':'1'}</text>
+ <text x="232" y="45" text-anchor="middle" font-size="${Math.min(22,Math.floor(300/(title.length*.64)))}" font-weight="900" fill="#fff">${title}</text>
+ <g stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 196V282L92 340M120 282L150 340"/><path d="M120 212L158 244H228"/></g>
+ ${brain}<circle cx="120" cy="148" r="46" fill="#e9f6ff" stroke="#111" stroke-width="6"/>
+ <path d="M138 168Q150 176 160 164" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <g stroke="#e8382e" stroke-width="5" stroke-linecap="round"><path d="M178 88l10 10M194 82l6 12M200 104l14 4"/></g>
+ ${pill(120,134,Math.max(44,c.subj.length*14+22),c.subj,'#fff','#111',c.subj.length>2?.8:1,1,c.subj.length>3?20:24)}
+ ${tl}
+ ${pill(246+hw/2,244,hw,hand,'#fff','#111',1,1,19)}
+ <circle cx="236" cy="244" r="14" fill="#fff" stroke="#111" stroke-width="4"/>
+ ${pill(180,286,Math.max(56,have.length*17+24),have,'#ffd23f','#e08a00',1+pulse*.1,fade,22)}
+ <circle cx="158" cy="244" r="7" fill="#ffd23f" stroke="#e08a00" stroke-width="3"/>
+ <rect x="14" y="326" width="372" height="64" rx="26" fill="#fff6cf" stroke="#e6c34a" stroke-width="3"/>
+ ${tile('S',c.subj,'#fff','#111')}${tile('V',isP?c.verbPP:c.verbP,'#fff','#111')}${tile('O',c.tail,'#fff','#111')}${tile('B',have,'#ffd23f','#e08a00',fade)}
+ <text x="${x0+mA.P+(mB.P-mA.P)*e+10}" y="368" text-anchor="middle" font-size="30" font-weight="900" fill="#111">.</text></svg>`}
+
+function animPlay(a){try{const el=document.querySelector('#body .pic');if(!el)return;const F=a.k==='w'?wScene:a.k==='d'?dScene:a.k==='h'?hScene:a.k==='s'?sScene:qScene,t0=performance.now(),D=900;let last=0;
  const draw=(p,pu)=>{el.innerHTML=F(a,p,pu,0).replace('max-width:400px','max-width:260px')};
  const loop=now=>{if(!el.isConnected)return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;
   if(now-last>33||t>=1){last=now;draw(t,pu)}
