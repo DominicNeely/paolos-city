@@ -330,8 +330,8 @@ const U=s=>s.toUpperCase();
 function fig(g,subj,aux,verb,extra,o){ // a Stick Man in a 0..250 x 0..210 box; o = {col, sw}
  const c=o.col,sw=o.sw;
  const fs=(txt,max,w)=>Math.max(8,Math.min(max,w/Math.max(1,txt.length)*1.75));
- return `<g stroke="${c}" stroke-width="${sw}" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path d="M75 92L115 120H195"/></g><circle cx="115" cy="120" r="5" fill="#d49a29"/>
- <g font-weight="bold" text-anchor="middle">${subj.length>9&&subj.includes(' ')?(()=>{const w=subj.split(' '),h=Math.ceil(w.length/2),a=w.slice(0,h).join(' '),b2=w.slice(h).join(' '),f=Math.max(9,Math.min(14,44/Math.max(a.length,b2.length)*1.75));return `<text x="75" y="${48-1}" font-size="${f}" fill="${c}">${a}</text><text x="75" y="${48+f}" font-size="${f}" fill="${c}">${b2}</text>`})():`<text x="75" y="52" font-size="${fs(subj,17,70)}" fill="${c}">${subj}</text>`}${aux?`<text x="115" y="142" font-size="17" fill="#965b00">${aux}</text>`:''}<text x="195" y="108" font-size="${fs(verb,17,70)}" fill="#176b60">${verb}</text></g>${extra||''}`;
+ return `<g stroke="${c}" stroke-width="${sw}" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path ${o.tag?'data-arm="1" ':''}d="M75 92L${o.ex||115} 120H195"/></g><circle ${o.tag?'data-dot="1" ':''}cx="${o.ex||115}" cy="120" r="5" fill="#d49a29"/>
+ <g font-weight="bold" text-anchor="middle">${subj.length>9&&subj.includes(' ')?(()=>{const w=subj.split(' '),h=Math.ceil(w.length/2),a=w.slice(0,h).join(' '),b2=w.slice(h).join(' '),f=Math.max(9,Math.min(14,44/Math.max(a.length,b2.length)*1.75));return `<text x="75" y="${48-1}" font-size="${f}" fill="${c}">${a}</text><text x="75" y="${48+f}" font-size="${f}" fill="${c}">${b2}</text>`})():`<text x="75" y="52" font-size="${fs(subj,17,70)}" fill="${c}">${subj}</text>`}${aux?`<text ${o.tag?'data-aux="1" ':''}x="${o.ex||115}" y="142" font-size="17" fill="#965b00">${aux}</text>`:''}${o.notl?`<text data-not="1" x="${((o.ex||115)+195)/2}" y="108" font-size="15" fill="#965b00">${o.notl}</text>`:''}<text x="195" y="108" font-size="${fs(verb,17,70)}" fill="#176b60">${verb}</text></g>${extra||''}`;
 }
 function nestSVG(S){
  const npT=U(S.np.join(' ')),inner=[S.s,S.ia,S.iv,...(S.ir||[])].filter(Boolean).join(' ');
@@ -374,7 +374,7 @@ $('status').before(fb);
 
 /* ===== question / NOT / contraction on the main clause ===== */
 const vm=(main,v)=>{if(!main||!main.r||!(v.q||v.n||v.c))return main;const f=form(main.r,v.q,v.n,v.c);if(!f)return main;return v.q?{r:main.r,subj:f.s,aux:f.after||'',verb:f.v,rest:f.o,pull:f.a}:{r:main.r,subj:f.s,aux:f.a,verb:f.v,rest:f.o}};
-const qnote=m=>m&&m.pull?`<div style="background:#fff4e0;border-radius:12px;padding:6px 14px;margin-top:8px"><p><b>Question:</b> the elbow word <b>${esc(m.pull)}</b> is <b>pulled out</b> in front of the head (the orange tag). The extra and inside clauses stay in their place.</p></div>`:'';
+const qnote=m=>m&&m.pull?`<div style="background:#fff4e0;border-radius:12px;padding:6px 14px;margin-top:8px"><p><b>Question:</b> the elbow word <b>${esc(m.pull)}</b> is <b>pulled out</b>: watch the elbow slide back and the forearm stretch. The extra and inside clauses stay in their place.</p></div>`:'';
 const mk=b=>{const X=b({q:false,n:false,c:false});X.rebuild=b;return X};
 let curX=null,tfs={q:false,n:false,c:false};
 const tools=document.createElement('div');tools.id='nestTools';tools.style.cssText='display:none;gap:8px;flex-wrap:wrap;margin:8px 0';
@@ -382,16 +382,26 @@ const tools=document.createElement('div');tools.id='nestTools';tools.style.cssTe
 $('nestFig').after(tools);
 function tfSync(){$('tPush').setAttribute('aria-pressed',String(!tfs.q));$('tPull').setAttribute('aria-pressed',String(tfs.q));$('tNot').setAttribute('aria-pressed',String(tfs.n));$('tCon').setAttribute('aria-pressed',String(tfs.c));$('tNot').textContent=tfs.n?'Remove NOT':'Add NOT';$('tCon').textContent=tfs.c?'Use full form':'Use contraction'}
 const punct=(t,q)=>t.replace(/^(<p style="font-size:19px">[\s\S]*?)(<\/p>)/,(m,a,b)=>a.replace(/[.?!]$/,'')+(q?'?':'.')+b);
-function tfApply(){if(!curX)return;const Y=curX.rebuild(tfs);$('nestFig').innerHTML=Y.fig;$('nestTxt').innerHTML=punct(Y.txt,tfs.q);tfSync()}
+
+function armAnim(toQ){
+ const f=$('nestFig'),arm=f.querySelector('[data-arm]'),dot=f.querySelector('[data-dot]'),el=f.querySelector('[data-aux]'),nt=f.querySelector('[data-not]');
+ if(!arm)return;const a=toQ?115:25,b=toQ?25:115,t0=performance.now(),D=950;
+ const setx=x=>{arm.setAttribute('d',`M75 92L${x} 120H195`);if(dot)dot.setAttribute('cx',x);if(el)el.setAttribute('x',x);if(nt){nt.setAttribute('x',(x+195)/2);nt.style.opacity=toQ?String(Math.max(0,(115-x)/90)):String(Math.max(0,(115-x)/90))}};
+ setx(a);
+ const step=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setx(a+(b-a)*e);if(k<1)requestAnimationFrame(step);else setx(b)};
+ requestAnimationFrame(step);
+}
+let prevQ=false;
+function tfApply(){if(!curX)return;const Y=curX.rebuild(tfs);$('nestFig').innerHTML=Y.fig;$('nestTxt').innerHTML=punct(Y.txt,tfs.q);tfSync();if(tfs.q!==prevQ){armAnim(tfs.q);prevQ=tfs.q}}
 $('tPush').onclick=()=>{tfs.q=false;tfApply()};$('tPull').onclick=()=>{tfs.q=true;tfApply()};$('tNot').onclick=()=>{tfs.n=!tfs.n;tfApply()};$('tCon').onclick=()=>{tfs.c=!tfs.c;tfApply()};
 function showX(X){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent=X.h2;$('nestLead').textContent=X.lead;$('nestFig').innerHTML=X.fig;$('nestTxt').innerHTML=X.rebuild?punct(X.txt,false):X.txt;$('status').textContent=X.status;
- if(X.rebuild){curX=X;tfs={q:false,n:false,c:false};tools.style.display='flex';tfSync()}else{curX=null;tools.style.display='none'}}
+ if(X.rebuild){curX=X;tfs={q:false,n:false,c:false};prevQ=false;tools.style.display='flex';tfSync()}else{curX=null;tools.style.display='none'}}
 function nestRun(){
  tools.style.display='none';curX=null;
  const P=puzzleFor($('sentence').value);
  if(P){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent=P.S?'🧠 Puzzle: a sentence inside the subject':'🧠 Famous puzzle sentence';$('nestLead').textContent=P.lead;$('nestFig').innerHTML=P.S?nestSVG(P.S):simpleSVG(P);$('nestTxt').innerHTML=(P.S?nestHTML(P.S):simpleHTML(P))+'<div style="background:#f6f1ff;border-radius:12px;padding:6px 14px;margin-top:8px"><b>🧠 Puzzle explained</b>'+P.why+'</div>';$('status').textContent='Famous puzzle sentence recognised.';return}
  const F=P?null:detectFront($('sentence').value);
- if(F){showX(mk(v=>{const F2=Object.assign({},F,{main:vm(F.main,v)}),m=F2.main;let mg=simpleSVG({simple:{subj:m.subj,aux:m.aux,verb:m.verb,rest:m.rest}});if(m.pull)mg=addPill(mg,m.pull,'#965b00');return {h2:'🔗 Two clauses joined',lead:'This sentence has two Stick Men: a purple one for the extra clause and a main one.',fig:clauseSVG(F2.front,F2.conj)+mg,txt:frontHTML(F2)+qnote(m),status:'Two clauses recognised.'}}));return}
+ if(F){showX(mk(v=>{const F2=Object.assign({},F,{main:vm(F.main,v)}),m=F2.main;let mg=simpleSVG({simple:m});return {h2:'🔗 Two clauses joined',lead:'This sentence has two Stick Men: a purple one for the extra clause and a main one.',fig:clauseSVG(F2.front,F2.conj)+mg,txt:frontHTML(F2)+qnote(m),status:'Two clauses recognised.'}}));return}
  const TH=F?null:detectThat($('sentence').value);
  if(TH){showX(mk(v=>{const T2=Object.assign({},TH,{main:vm(TH.main,v)});return {h2:'💬 A sentence in the hand',lead:'The big Stick Man holds a whole smaller sentence in his hand. That smaller sentence has its own Stick Man.',fig:thatSVG(T2),txt:thatHTML(T2)+qnote(T2.main),status:'Noun clause recognised.'}}));return}
  if(typeof current!=='undefined'&&current===null){const X=extraRun($('sentence').value);if(X){showX(X);return}}
@@ -436,9 +446,9 @@ function simpleSVG(P){
  const hx=195+c.verb.length*3.9+8,rw=c.rest.split(' '),rl=[];let cur='';
  rw.forEach(w=>{if((cur+' '+w).trim().length>22){rl.push(cur.trim());cur=w}else cur+=' '+w});if(cur.trim())rl.push(cur.trim());
  const rf=Math.max(9,Math.min(14,(610-30-hx*1.5)/1.5/Math.max(...rl.map(l=>l.length))*1.7));
- return `<svg viewBox="0 0 640 360" role="img" aria-label="A Stick Man showing the sentence"><g transform="translate(30,40) scale(1.5)"><g stroke="#183c35" stroke-width="3.4" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path d="M75 92L115 120H195"/></g><circle cx="115" cy="120" r="4.5" fill="#d49a29"/><g font-weight="bold" text-anchor="middle">`+
+ return `<svg viewBox="0 0 640 360" role="img" aria-label="A Stick Man showing the sentence"><g transform="translate(30,40) scale(1.5)"><g stroke="#183c35" stroke-width="3.4" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path data-arm="1" d="M75 92L${c.pull?25:115} 120H195"/></g><circle data-dot="1" cx="${c.pull?25:115}" cy="120" r="4.5" fill="#d49a29"/><g font-weight="bold" text-anchor="middle">`+
  sl.map((l,i)=>`<text x="75" y="${sl.length===1?52:46+i*(hf+1)}" font-size="${hf}" fill="#183c35">${l}</text>`).join('')+
- (c.aux?`<text x="115" y="141" font-size="13" fill="#965b00">${U(c.aux)}</text>`:'')+
+ ((c.pull||c.aux)?`<text data-aux="1" x="${c.pull?25:115}" y="141" font-size="13" fill="#965b00">${U(c.pull||c.aux)}</text>`:'')+(c.pull&&c.aux?`<text data-not="1" x="110" y="108" font-size="12" fill="#965b00">${U(c.aux)}</text>`:'')+
  `<text x="195" y="108" font-size="13" fill="#176b60">${U(c.verb)}</text>`+
  rl.map((l,i)=>`<text x="${hx}" y="${108+i*(rf+3)}" text-anchor="start" font-size="${rf}" fill="#183c35">${l}</text>`).join('')+`</g></g></svg>`;
 }
@@ -511,7 +521,7 @@ function detectThat(text){
 function thatSVG(T){
  const U2=x=>x.toUpperCase(),hp=c=>c.verb?{v:c.verb,x:c.rest}:{v:c.rest,x:''};
  let m=T.main;if(!m.verb&&m.rest)m=Object.assign({},m,{verb:m.rest,rest:''});const c=T.cl,ch=hp(c);if(T.relKind==='obj'&&!ch.x&&c.verb)ch.x='( ___ )';
- const mainFig=fig(0,U2(m.subj),U2(m.aux),U2(m.verb),(m.rest?`<text x="${195+m.verb.length*6.4+10}" y="108" text-anchor="start" font-size="14" font-weight="bold" fill="#183c35">${m.rest}</text>`:'')+(T.obj?`<text x="175" y="140" text-anchor="middle" font-size="14" font-weight="bold" fill="#965b00">${T.obj}</text>`:''),{col:'#183c35',sw:4});
+ const mainFig=fig(0,U2(m.subj),U2(m.pull||m.aux),U2(m.verb),(m.rest?`<text x="${195+m.verb.length*6.4+10}" y="108" text-anchor="start" font-size="14" font-weight="bold" fill="#183c35">${m.rest}</text>`:'')+(T.obj?`<text x="175" y="140" text-anchor="middle" font-size="14" font-weight="bold" fill="#965b00">${T.obj}</text>`:''),{col:'#183c35',sw:4,tag:true,ex:m.pull?25:115,notl:m.pull&&m.aux?U2(m.aux):''});
  const inX=ch.x?`<text x="${195+ch.v.length*6.4+10}" y="108" text-anchor="start" font-size="14" font-weight="bold" fill="#183c35">${ch.x}</text>`:'';
  const smallFig=fig(0,U2(c.subj),U2(c.aux),U2(ch.v),inX,{col:'#7851a9',sw:4});
  return `<svg viewBox="0 0 640 345" role="img" aria-label="A Stick Man whose hand holds a smaller clause"><g transform="translate(16,40) scale(1.1)">${mainFig}</g>
@@ -610,7 +620,7 @@ function detectOpen(text){
 function openOut(O){
  const sub=O.main.subj,hid='('+sub+')',label=O.kind==='to'?'TO…':O.prep?O.prep.toUpperCase():'-ING PHRASE';
  const front={subj:hid,aux:'',verb:O.verb,rest:O.rest};
- const fg=ghost(clauseSVG(front,label)),mg=simpleSVG({simple:{subj:O.main.subj,aux:O.main.aux,verb:O.main.verb,rest:O.main.rest}});const mgp=O.main.pull?addPill(mg,O.main.pull,'#965b00'):mg;
+ const fg=ghost(clauseSVG(front,label)),mg=simpleSVG({simple:{subj:O.main.subj,aux:O.main.aux,verb:O.main.verb,rest:O.main.rest,pull:O.main.pull}});const mgp=mg;
  const q=O.kind==='to'?['WHY?','a purpose']:OPENK[O.prep];
  const phrase=[O.prep,O.verb,O.rest].filter(Boolean).join(' ');
  const sent=`<p style="font-size:19px"><span style="color:#7851a9;font-weight:700">${esc(cap1x(phrase))}</span>, <span style="color:#1d4f9c;font-weight:700">${esc(jn(O.main))}</span></p>`;
@@ -709,7 +719,6 @@ function detectRelComp(text){
  return null;
 }
 
-const thatSVG0=thatSVG;thatSVG=function(T){const o=thatSVG0(T);return T.main.pull?addPill(o,T.main.pull,'#965b00'):o};
 function thatHTML2(T){
  const j=c=>(c.pull?[c.pull,c.subj,c.aux,c.verb,c.rest]:[c.subj,c.aux,c.verb,c.rest]).filter(Boolean).join(' ');
  const adjw=T.main.rest;
@@ -755,7 +764,7 @@ function advlOut(A){
  let fig,mainTxt,body;
  if(A.main.kind==='imp'){const X=impOut(A.main.m);fig=X.fig;mainTxt=X.txt}
  else{fig=simpleSVG({simple:A.main.m});mainTxt=tblX([['Main',cap1x(A.main.m.subj),[A.main.m.pull,A.main.m.aux].filter(Boolean).join(' … '),A.main.m.verb,A.main.m.rest]])}
- fig=addPill(fig,A.label.length>26?A.label.slice(0,25)+'…':A.label,'#7851a9');if(A.main.kind==='clause'&&A.main.m.pull)fig=addPill(fig,A.main.m.pull,'#965b00');
+ fig=addPill(fig,A.label.length>26?A.label.slice(0,25)+'…':A.label,'#7851a9');
  const what=A.t==='inter'?`<p><b>${esc(cap)}</b> is a word we say to get attention. It is <b>not part of the sentence</b>, so it has no Stick Man.</p>`:A.t==='name'?`<p><b>${esc(cap)}</b> is the name of the person we are speaking to. It is not the subject: it only tells us who is spoken to.</p>`:`<p><b>${esc(cap)}</b> has <b>no verb</b>, so it has no Stick Man of its own. It is extra information (an <i>adverbial</i>) and it tells us <b>${Q[0]}</b> (${Q[1]}).</p>`;
  const com=A.comma?'<p>We put a <b>comma</b> after it.</p>':`<p>We usually write a <b>comma</b> after it: <i>${esc(cap)}<b>,</b></i></p>`;
  return {h2:A.t==='inter'||A.t==='name'?'🏷️ A word before the sentence':'🏷️ Extra information at the front',lead:'The purple tag is not a Stick Man. It only adds information. The main Stick Man is the sentence itself.',fig,txt:`<p style="font-size:19px"><span style="color:#7851a9;font-weight:700">${esc(cap)}</span>${A.comma?',':''} <span style="color:#1d4f9c;font-weight:700">${esc(A.main.kind==='imp'?[A.main.m.head,A.main.m.aux&&A.main.m.aux.toLowerCase(),A.main.m.verb,A.main.m.rest].filter(Boolean).join(' '):jn(A.main.m))}</span></p>`+mainTxt+noteBox(what+com),status:'Opening word or phrase recognised.'};
