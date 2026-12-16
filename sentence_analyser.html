@@ -371,18 +371,35 @@ const first=document.querySelector('main > section');first.after(sec);
 const mainSecs=[...document.querySelectorAll('main > section')].slice(2);const setMain=h=>mainSecs.forEach(x=>x.hidden=h);
 const fb=document.createElement('button');fb.id='famous';fb.type='button';fb.textContent='🧠 Try a famous puzzle sentence';fb.style.cssText='background:#f1ecfa;color:#183c35;border:2px solid #7851a9;margin-top:8px';
 $('status').before(fb);
+
+/* ===== question / NOT / contraction on the main clause ===== */
+const vm=(main,v)=>{if(!main||!main.r||!(v.q||v.n||v.c))return main;const f=form(main.r,v.q,v.n,v.c);if(!f)return main;return v.q?{r:main.r,subj:f.s,aux:f.after||'',verb:f.v,rest:f.o,pull:f.a}:{r:main.r,subj:f.s,aux:f.a,verb:f.v,rest:f.o}};
+const qnote=m=>m&&m.pull?`<div style="background:#fff4e0;border-radius:12px;padding:6px 14px;margin-top:8px"><p><b>Question:</b> the elbow word <b>${esc(m.pull)}</b> is <b>pulled out</b> in front of the head (the orange tag). The extra and inside clauses stay in their place.</p></div>`:'';
+const mk=b=>{const X=b({q:false,n:false,c:false});X.rebuild=b;return X};
+let curX=null,tfs={q:false,n:false,c:false};
+const tools=document.createElement('div');tools.id='nestTools';tools.style.cssText='display:none;gap:8px;flex-wrap:wrap;margin:8px 0';
+[['tPush','Push · Affirm'],['tPull','Pull · Question'],['tNot','Add NOT'],['tCon','Use contraction']].forEach(([id,t])=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=t;tools.appendChild(b)});
+$('nestFig').after(tools);
+function tfSync(){$('tPush').setAttribute('aria-pressed',String(!tfs.q));$('tPull').setAttribute('aria-pressed',String(tfs.q));$('tNot').setAttribute('aria-pressed',String(tfs.n));$('tCon').setAttribute('aria-pressed',String(tfs.c));$('tNot').textContent=tfs.n?'Remove NOT':'Add NOT';$('tCon').textContent=tfs.c?'Use full form':'Use contraction'}
+const punct=(t,q)=>t.replace(/^(<p style="font-size:19px">[\s\S]*?)(<\/p>)/,(m,a,b)=>a.replace(/[.?!]$/,'')+(q?'?':'.')+b);
+function tfApply(){if(!curX)return;const Y=curX.rebuild(tfs);$('nestFig').innerHTML=Y.fig;$('nestTxt').innerHTML=punct(Y.txt,tfs.q);tfSync()}
+$('tPush').onclick=()=>{tfs.q=false;tfApply()};$('tPull').onclick=()=>{tfs.q=true;tfApply()};$('tNot').onclick=()=>{tfs.n=!tfs.n;tfApply()};$('tCon').onclick=()=>{tfs.c=!tfs.c;tfApply()};
+function showX(X){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent=X.h2;$('nestLead').textContent=X.lead;$('nestFig').innerHTML=X.fig;$('nestTxt').innerHTML=X.rebuild?punct(X.txt,false):X.txt;$('status').textContent=X.status;
+ if(X.rebuild){curX=X;tfs={q:false,n:false,c:false};tools.style.display='flex';tfSync()}else{curX=null;tools.style.display='none'}}
 function nestRun(){
+ tools.style.display='none';curX=null;
  const P=puzzleFor($('sentence').value);
  if(P){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent=P.S?'🧠 Puzzle: a sentence inside the subject':'🧠 Famous puzzle sentence';$('nestLead').textContent=P.lead;$('nestFig').innerHTML=P.S?nestSVG(P.S):simpleSVG(P);$('nestTxt').innerHTML=(P.S?nestHTML(P.S):simpleHTML(P))+'<div style="background:#f6f1ff;border-radius:12px;padding:6px 14px;margin-top:8px"><b>🧠 Puzzle explained</b>'+P.why+'</div>';$('status').textContent='Famous puzzle sentence recognised.';return}
  const F=P?null:detectFront($('sentence').value);
- if(F){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent='🔗 Two clauses joined';$('nestLead').textContent='This sentence has two Stick Men: a purple one for the extra clause and a main one.';$('nestFig').innerHTML=clauseSVG(F.front,F.conj)+simpleSVG({simple:{subj:F.main.subj,aux:F.main.aux,verb:F.main.verb,rest:F.main.rest}});$('nestTxt').innerHTML=frontHTML(F);$('status').textContent='Two clauses recognised.';return}
+ if(F){showX(mk(v=>{const F2=Object.assign({},F,{main:vm(F.main,v)}),m=F2.main;let mg=simpleSVG({simple:{subj:m.subj,aux:m.aux,verb:m.verb,rest:m.rest}});if(m.pull)mg=addPill(mg,m.pull,'#965b00');return {h2:'🔗 Two clauses joined',lead:'This sentence has two Stick Men: a purple one for the extra clause and a main one.',fig:clauseSVG(F2.front,F2.conj)+mg,txt:frontHTML(F2)+qnote(m),status:'Two clauses recognised.'}}));return}
  const TH=F?null:detectThat($('sentence').value);
- if(TH){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent='💬 A sentence in the hand';$('nestLead').textContent='The big Stick Man holds a whole smaller sentence in his hand. That smaller sentence has its own Stick Man.';$('nestFig').innerHTML=thatSVG(TH);$('nestTxt').innerHTML=thatHTML(TH);$('status').textContent='Noun clause recognised.';return}
- if(typeof current!=='undefined'&&current===null){const X=extraRun($('sentence').value);if(X){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent=X.h2;$('nestLead').textContent=X.lead;$('nestFig').innerHTML=X.fig;$('nestTxt').innerHTML=X.txt;$('status').textContent=X.status;return}}
+ if(TH){showX(mk(v=>{const T2=Object.assign({},TH,{main:vm(TH.main,v)});return {h2:'💬 A sentence in the hand',lead:'The big Stick Man holds a whole smaller sentence in his hand. That smaller sentence has its own Stick Man.',fig:thatSVG(T2),txt:thatHTML(T2)+qnote(T2.main),status:'Noun clause recognised.'}}));return}
+ if(typeof current!=='undefined'&&current===null){const X=extraRun($('sentence').value);if(X){showX(X);return}}
  const S=detectNest($('sentence').value)||detectRel($('sentence').value);
  sec.querySelector('h2').textContent='🔍 A sentence inside the subject';
  if(S){sec.hidden=false;setMain(true);$('nestLead').textContent='The subject is long: it has a smaller sentence inside it. The dashed purple ring on the head shows it. Zoom in to see the small Stick Man.';$('nestFig').innerHTML=nestSVG(S);$('nestTxt').innerHTML=nestHTML(S);$('status').textContent='Sentence inside the subject recognised.'}
  else{sec.hidden=true;setMain(false)}
+ tools.style.display='none';curX=null;
  const cur=window.__cur&&window.__cur();
 }
 $('analyse').addEventListener('click',()=>{setTimeout(()=>{nestRun();if(/^there$/i.test(($('subject').value||'').trim())&&!sec.hidden===false&&document.getElementById('status').textContent.length<60)$('status').textContent+=' THERE is a dummy subject: it takes the subject place, and the real subject is the thing after the verb.'},0)});
@@ -438,7 +455,7 @@ function parseClause(str){
  const g=guess(str,false);if(!g)return null;
  const f=form(g.r,g.q,g.n,g.c);if(!f||norm(f.full)!==str)return null;
  const lc=x=>/^(he|she|it|we|they|you|there|the|a|an|my|your|his|her|its|our|their|this|that|these|those|some|all|most|many|every|each)\b/i.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
- return {subj:lc(fixIw(g.r[0])),aux:g.r[1]||'',verb:g.r[2]||'',rest:fixIw(g.r[3]||'')};
+ return {r:g.r,subj:lc(fixIw(g.r[0])),aux:g.r[1]||'',verb:g.r[2]||'',rest:fixIw(g.r[3]||'')};
 }
 function detectFront(text){
  if(/\?\s*$/.test(text.trim()))return null;
@@ -462,11 +479,11 @@ function clauseSVG(c,conj){
 }
 function frontHTML(F){
  const [q,what]=CONJ[F.conj],td='style="padding:4px 8px"';
- const j=c=>[c.subj,c.aux,c.verb,c.rest].filter(Boolean).join(' ');
- const row=(a,c)=>`<tr><td ${td}><b>${a}</b></td><td ${td}>${esc(/Main|Extra/.test(a)&&!/Inside/.test(a)&&/Main/.test(a)?c.subj.charAt(0).toUpperCase()+c.subj.slice(1):c.subj)}</td><td ${td}>${esc(c.aux||'–')}</td><td ${td}>${esc(c.verb||'–')}</td><td ${td}>${esc(c.rest||'–')}</td></tr>`;
+ const j=c=>(c.pull?[c.pull,c.subj,c.aux,c.verb,c.rest]:[c.subj,c.aux,c.verb,c.rest]).filter(Boolean).join(' ');
+ const row=(a,c)=>`<tr><td ${td}><b>${a}</b></td><td ${td}>${esc(/Main|Extra/.test(a)&&!/Inside/.test(a)&&/Main/.test(a)?c.subj.charAt(0).toUpperCase()+c.subj.slice(1):c.subj)}</td><td ${td}>${esc([c.pull,c.aux].filter(Boolean).join(' … ')||'–')}</td><td ${td}>${esc(c.verb||'–')}</td><td ${td}>${esc(c.rest||'–')}</td></tr>`;
  const cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
- const fs=`<span style="color:#7851a9;font-weight:700">${esc(F.conj)} ${esc(j(F.front))}</span>`,ms=`<span style="color:#1d4f9c;font-weight:700">${esc(j(F.main))}</span>`;
- const line=F.order==='front'?`${cap1(fs.replace(/^(<[^>]+>)(\w)/,(m0,a,b)=>a+b.toUpperCase()))}, ${ms}`:`${cap1(ms)} ${fs}`;
+ const fs=`<span style="color:#7851a9;font-weight:700">${esc(F.conj)} ${esc(j(F.front))}</span>`,ms=`<span style="color:#1d4f9c;font-weight:700">${esc(F.order==='back'?cap1(j(F.main)):j(F.main))}</span>`;
+ const line=F.order==='front'?`${cap1(fs.replace(/^(<[^>]+>)(\w)/,(m0,a,b)=>a+b.toUpperCase()))}, ${ms}`:`${ms} ${fs}`;
  return `<p style="font-size:19px">${line}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}></th><th ${td}>Head</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr>${row('<span style="color:#7851a9">Extra</span>',F.front)}${row('Main',F.main)}</table><div style="background:#f6f1ff;border-radius:12px;padding:6px 14px"><p><b>${esc(F.conj)}</b> joins two clauses. The purple clause is <i>extra information</i>: it tells us <b>${q}</b> (${what}).</p><p>The <b>main</b> clause (blue) can stand alone: <i>${esc(cap1(j(F.main)))}.</i></p><p>${F.order==='front'?'When the extra clause comes <b>first</b>, we write a <b>comma</b> after it'+(F.nocomma?' (you did not write one: <i>'+esc(cap1(j(F.front)))+'<b>,</b></i>)':'')+'. You can also put it last, without a comma.':'You can also put the extra clause <b>first</b>, but then we need a <b>comma</b> after it.'}</p></div>`;
 }
 
@@ -504,8 +521,8 @@ function thatSVG(T){
  <g transform="translate(300,88) scale(.95)">${smallFig}</g></svg>`;
 }
 function thatHTML(T){
- const td='style="padding:4px 8px"',j=c=>[c.subj,c.aux,c.verb,c.rest].filter(Boolean).join(' '),cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
- const row=(a,c)=>`<tr><td ${td}><b>${a}</b></td><td ${td}>${esc(/Main|Extra/.test(a)&&!/Inside/.test(a)&&/Main/.test(a)?c.subj.charAt(0).toUpperCase()+c.subj.slice(1):c.subj)}</td><td ${td}>${esc(c.aux||'–')}</td><td ${td}>${esc(c.verb||'–')}</td><td ${td}>${esc(c.rest||'–')}</td></tr>`;
+ const td='style="padding:4px 8px"',j=c=>(c.pull?[c.pull,c.subj,c.aux,c.verb,c.rest]:[c.subj,c.aux,c.verb,c.rest]).filter(Boolean).join(' '),cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
+ const row=(a,c)=>`<tr><td ${td}><b>${a}</b></td><td ${td}>${esc(/Main|Extra/.test(a)&&!/Inside/.test(a)&&/Main/.test(a)?c.subj.charAt(0).toUpperCase()+c.subj.slice(1):c.subj)}</td><td ${td}>${esc([c.pull,c.aux].filter(Boolean).join(' … ')||'–')}</td><td ${td}>${esc(c.verb||'–')}</td><td ${td}>${esc(c.rest||'–')}</td></tr>`;
  const sent=`<span style="color:#1d4f9c;font-weight:700">${esc(cap1(j(T.main)))}${T.obj?' <span style="color:#965b00">'+esc(T.obj)+'</span>':''}</span> <span style="color:#7851a9;font-weight:700">${T.that?'that ':''}${esc(j(T.cl))}</span>`;
  return `<p style="font-size:19px">${sent}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}></th><th ${td}>Head</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr>${row('Main',T.obj?Object.assign({},T.main,{rest:T.obj}):T.main)}${row('<span style="color:#7851a9">Inside</span>',T.cl)}</table><div style="background:#f6f1ff;border-radius:12px;padding:6px 14px">${T.obj?`<p><b>${esc(T.obj)}</b> is the first object: it tells us <b>WHO</b> was ${esc(T.main.verb==='told'||/^tell/.test(T.main.verb)?'told':'told')}. We write it under the hand.</p>`:''}<p>The purple clause is the <b>object</b> of <b>${esc(T.main.verb||T.main.aux)}</b>. Ask: <i>${esc(cap1(j(T.main)))} <b>what</b>?</i> → <b>${T.that?'that ':''}${esc(j(T.cl))}</b>.</p><p>It is a whole sentence (with its own Stick Man) living in the main Stick Man’s hand. We call it a <b>noun clause</b>.</p><p><b>that</b> is a small joining word. We can ${T.that?'leave it out':'add it'}: <i>${esc(cap1(j(T.main)))}${T.obj?' '+esc(T.obj):''} ${T.that?'':'that '}${esc(j(T.cl))}.</i></p></div>`;
 }
@@ -513,12 +530,12 @@ function thatHTML(T){
 /* ===== extra patterns: fixed phrases, orders, opening phrases, inversion, special subjects, adjective+that, relative after the verb ===== */
 const stemOK=w=>{w=w.toLowerCase();if(w==='being')return true;if(!/ing$/.test(w)||w.length<5)return false;const b=w.slice(0,-3),c=[b,b+'e'];if(/(.)\1$/.test(b))c.push(b.slice(0,-1));if(/y$/.test(w.slice(0,-3)+'x'))c.push(b);return c.some(x=>x&&lex.some(l=>l[0]===x))};
 const ghost=sv=>sv.replace('<circle cx="75" cy="48" r="35"/>','<circle cx="75" cy="48" r="35" stroke-dasharray="7 6"/>');
-const addPill=(sv,text,col)=>sv.replace(/^(<svg[^>]*>)/,`$1<rect x="8" y="6" rx="14" width="${28+text.length*13}" height="32" fill="${col||'#7851a9'}"/><text x="22" y="28" font-size="17" font-weight="bold" fill="#fff">${esc(text.toUpperCase())}</text>`);
+const addPill=(sv,text,col)=>{let x0=8;const pm=[...sv.matchAll(/<rect x="(\d+)" y="6" rx="14" width="(\d+)"/g)];if(pm.length){const l=pm[pm.length-1];x0=+l[1]+ +l[2]+10}return sv.replace(/^(<svg[^>]*>)/,`$1<rect x="${x0}" y="6" rx="14" width="${28+text.length*13}" height="32" fill="${col||'#7851a9'}"/><text x="${x0+14}" y="28" font-size="17" font-weight="bold" fill="#fff">${esc(text.toUpperCase())}</text>`)};
 const tdS='style="padding:4px 8px"';
 const tblX=rows=>`<table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${tdS}></th><th ${tdS}>Head</th><th ${tdS}>Elbow</th><th ${tdS}>Hand</th><th ${tdS}>Then</th></tr>${rows.map(r=>`<tr><td ${tdS}><b>${r[0]}</b></td><td ${tdS}>${esc(r[1]||'–')}</td><td ${tdS}>${esc(r[2]||'–')}</td><td ${tdS}>${esc(r[3]||'–')}</td><td ${tdS}>${esc(r[4]||'–')}</td></tr>`).join('')}</table>`;
 const noteBox=h=>`<div style="background:#f6f1ff;border-radius:12px;padding:6px 14px">${h}</div>`;
 const cap1x=x=>x.charAt(0).toUpperCase()+x.slice(1);
-const jn=c=>[c.subj,c.aux,c.verb,c.rest].filter(Boolean).join(' ');
+const jn=c=>(c.pull?[c.pull,c.subj,c.aux,c.verb,c.rest]:[c.subj,c.aux,c.verb,c.rest]).filter(Boolean).join(' ');
 const clean=text=>norm(text).replace(/[.!?]+$/,'').replace(/’/g,"'").trim();
 
 /* fixed phrases */
@@ -593,12 +610,12 @@ function detectOpen(text){
 function openOut(O){
  const sub=O.main.subj,hid='('+sub+')',label=O.kind==='to'?'TO…':O.prep?O.prep.toUpperCase():'-ING PHRASE';
  const front={subj:hid,aux:'',verb:O.verb,rest:O.rest};
- const fg=ghost(clauseSVG(front,label)),mg=simpleSVG({simple:{subj:O.main.subj,aux:O.main.aux,verb:O.main.verb,rest:O.main.rest}});
+ const fg=ghost(clauseSVG(front,label)),mg=simpleSVG({simple:{subj:O.main.subj,aux:O.main.aux,verb:O.main.verb,rest:O.main.rest}});const mgp=O.main.pull?addPill(mg,O.main.pull,'#965b00'):mg;
  const q=O.kind==='to'?['WHY?','a purpose']:OPENK[O.prep];
  const phrase=[O.prep,O.verb,O.rest].filter(Boolean).join(' ');
  const sent=`<p style="font-size:19px"><span style="color:#7851a9;font-weight:700">${esc(cap1x(phrase))}</span>, <span style="color:#1d4f9c;font-weight:700">${esc(jn(O.main))}</span></p>`;
  const n=`<p>The purple part is a <b>phrase</b>, not a full clause. It has <b>no subject of its own</b>. It borrows the subject of the main clause: <b>${esc(hid)}</b> ${esc(phrase)}.</p><p>It gives extra information: it tells us <b>${q[0]}</b> (${q[1]}).</p><p>${O.comma?'We write a <b>comma</b> after an opening phrase.':'We should write a <b>comma</b> after an opening phrase: <i>'+esc(cap1x(phrase))+'<b>,</b></i>'}</p>`;
- return {h2:'🧩 An opening phrase',lead:'The purple Stick Man has a dashed (borrowed) head. His subject is the same as the main Stick Man’s.',fig:fg+mg,txt:sent+tblX([['<span style="color:#7851a9">Extra</span>',hid,'',O.verb,O.rest],['Main',cap1x(O.main.subj),O.main.aux,O.main.verb,O.main.rest]])+noteBox(n),status:'Opening phrase recognised.'};
+ return {h2:'🧩 An opening phrase',lead:'The purple Stick Man has a dashed (borrowed) head. His subject is the same as the main Stick Man’s.',fig:fg+mgp,txt:sent+tblX([['<span style="color:#7851a9">Extra</span>',hid,'',O.verb,O.rest],['Main',cap1x(O.main.subj),[O.main.pull,O.main.aux].filter(Boolean).join(' … '),O.main.verb,O.main.rest]])+noteBox(n),status:'Opening phrase recognised.'};
 }
 
 /* inversion after negative adverbs, and not only … but */
@@ -692,11 +709,12 @@ function detectRelComp(text){
  return null;
 }
 
+const thatSVG0=thatSVG;thatSVG=function(T){const o=thatSVG0(T);return T.main.pull?addPill(o,T.main.pull,'#965b00'):o};
 function thatHTML2(T){
- const j=c=>[c.subj,c.aux,c.verb,c.rest].filter(Boolean).join(' ');
+ const j=c=>(c.pull?[c.pull,c.subj,c.aux,c.verb,c.rest]:[c.subj,c.aux,c.verb,c.rest]).filter(Boolean).join(' ');
  const adjw=T.main.rest;
- const sent=`<p style="font-size:19px"><span style="color:#1d4f9c;font-weight:700">${esc(cap1x(j(T.main)))}</span> <span style="color:#7851a9;font-weight:700">${esc(T.rel||'that')} ${esc(j(T.cl))}</span></p>`;
- const rows=tblX([['Main',cap1x(T.main.subj),T.main.aux,T.main.verb,T.main.rest],['<span style="color:#7851a9">Inside</span>',T.cl.subj,T.cl.aux,T.cl.verb,T.cl.rest]]);
+ const sent=`<p style="font-size:19px"><span style="color:#1d4f9c;font-weight:700">${esc(cap1x(j(T.main)))}</span> <span style="color:#7851a9;font-weight:700">${T.relKind==='subj'?'':esc(T.rel||'that')+' '}${esc(j(T.cl))}</span></p>`;
+ const rows=tblX([['Main',cap1x(T.main.subj),[T.main.pull,T.main.aux].filter(Boolean).join(' … '),T.main.verb,T.main.rest],['<span style="color:#7851a9">Inside</span>',T.cl.subj,T.cl.aux,T.cl.verb,T.cl.rest]]);
  let n;
  if(T.adj)n=`<p><b>${esc(adjw)}</b> is the adjective. Ask: <i>${esc(adjw)} <b>what</b>?</i> → <b>that ${esc(j(T.cl))}</b>.</p>${/^it$/i.test(T.main.subj)?'<p><b>It</b> is a “dummy” subject: it only fills the head. The real information is in the purple clause.</p>':''}<p>The purple clause is a whole sentence with its own Stick Man. We call it a <b>noun clause</b>.</p>`;
  else n=`<p><b>${esc(T.rel)}</b> is a <i>relative pronoun</i>. It stands for <b>${esc((T.main.rest||'').replace(/^(the|a|an|my|your|his|her|our|their)\s+/i,'the '))}</b>, and the purple clause <b>describes</b> it.</p>${T.relKind==='obj'?`<p>The thing we talk about is the <b>object</b> of the small Stick Man’s verb (<b>${esc(T.cl.verb)}</b>), so we do not say it again. The gap is shown as ( ___ ).</p>`:`<p><b>${esc(T.rel)}</b> is the <b>subject</b> of the small clause, so it sits in the small Stick Man’s head.</p>`}`;
@@ -736,8 +754,8 @@ function advlOut(A){
  const Q=A.q,cap=cap1x(A.p1);
  let fig,mainTxt,body;
  if(A.main.kind==='imp'){const X=impOut(A.main.m);fig=X.fig;mainTxt=X.txt}
- else{fig=simpleSVG({simple:A.main.m});mainTxt=tblX([['Main',cap1x(A.main.m.subj),A.main.m.aux,A.main.m.verb,A.main.m.rest]])}
- fig=addPill(fig,A.label.length>26?A.label.slice(0,25)+'…':A.label,'#7851a9');
+ else{fig=simpleSVG({simple:A.main.m});mainTxt=tblX([['Main',cap1x(A.main.m.subj),[A.main.m.pull,A.main.m.aux].filter(Boolean).join(' … '),A.main.m.verb,A.main.m.rest]])}
+ fig=addPill(fig,A.label.length>26?A.label.slice(0,25)+'…':A.label,'#7851a9');if(A.main.kind==='clause'&&A.main.m.pull)fig=addPill(fig,A.main.m.pull,'#965b00');
  const what=A.t==='inter'?`<p><b>${esc(cap)}</b> is a word we say to get attention. It is <b>not part of the sentence</b>, so it has no Stick Man.</p>`:A.t==='name'?`<p><b>${esc(cap)}</b> is the name of the person we are speaking to. It is not the subject: it only tells us who is spoken to.</p>`:`<p><b>${esc(cap)}</b> has <b>no verb</b>, so it has no Stick Man of its own. It is extra information (an <i>adverbial</i>) and it tells us <b>${Q[0]}</b> (${Q[1]}).</p>`;
  const com=A.comma?'<p>We put a <b>comma</b> after it.</p>':`<p>We usually write a <b>comma</b> after it: <i>${esc(cap)}<b>,</b></i></p>`;
  return {h2:A.t==='inter'||A.t==='name'?'🏷️ A word before the sentence':'🏷️ Extra information at the front',lead:'The purple tag is not a Stick Man. It only adds information. The main Stick Man is the sentence itself.',fig,txt:`<p style="font-size:19px"><span style="color:#7851a9;font-weight:700">${esc(cap)}</span>${A.comma?',':''} <span style="color:#1d4f9c;font-weight:700">${esc(A.main.kind==='imp'?[A.main.m.head,A.main.m.aux&&A.main.m.aux.toLowerCase(),A.main.m.verb,A.main.m.rest].filter(Boolean).join(' '):jn(A.main.m))}</span></p>`+mainTxt+noteBox(what+com),status:'Opening word or phrase recognised.'};
@@ -745,14 +763,14 @@ function advlOut(A){
 function extraRun(text){
  let r;
  if(r=detectFixed(text))return r.hidden?Object.assign(impOut({kind:'order',head:r.hidden.subj,aux:'',verb:r.hidden.verb,rest:r.hidden.rest,please:false,hid:true,fixed:r}),{h2:'💬 A polite phrase with a hidden subject',lead:'The subject (I) is hidden, so the head is a dashed circle.',status:'Polite phrase recognised.'}):{h2:'💬 '+r.title,lead:'This is a short expression, not a full sentence.',fig:fixedSVG(r),txt:noteBox('<p>'+r.note+'</p>'),status:'Fixed expression recognised.'};
- if(r=detectAdvl(text))return advlOut(r);
+ if(r=detectAdvl(text)){const A0=r;if(A0.main.kind==='clause')return mk(v=>{const A2=Object.assign({},A0,{main:{kind:'clause',m:vm(A0.main.m,v)}});const X=advlOut(A2);X.txt+=qnote(A2.main.m);return X});return advlOut(r)}
  if(r=detectImp(text))return impOut(r);
  if(!/,/.test(text)&&(r=detectSpecial(text)))return specOut(r);
- if(r=detectOpen(text))return openOut(r);
+ if(r=detectOpen(text)){const O0=r;return mk(v=>{const O2=Object.assign({},O0,{main:vm(O0.main,v)});const X=openOut(O2);X.txt+=qnote(O2.main);return X})}
  if(r=detectInv(text))return invOut(r);
  if(r=detectSpecial(text))return specOut(r);
- if(r=detectAdjThat(text))return {h2:'💬 A sentence after the adjective',lead:'The adjective in the hand is followed by a whole smaller sentence.',fig:thatSVG(r),txt:thatHTML2(r),status:'Adjective + that-clause recognised.'};
- if(r=detectRelComp(text))return {h2:'🏠 A describing clause',lead:'A small Stick Man describes a noun. The purple box shows it.',fig:thatSVG(r),txt:thatHTML2(r),status:'Relative clause recognised.'};
+ if(r=detectAdjThat(text)){const T0=r;return mk(v=>{const T2=Object.assign({},T0,{main:vm(T0.main,v)});return {h2:'💬 A sentence after the adjective',lead:'The adjective in the hand is followed by a whole smaller sentence.',fig:thatSVG(T2),txt:thatHTML2(T2)+qnote(T2.main),status:'Adjective + that-clause recognised.'}})}
+ if(r=detectRelComp(text)){const T0=r;return mk(v=>{const T2=Object.assign({},T0,{main:vm(T0.main,v)});return {h2:'🏠 A describing clause',lead:'A small Stick Man describes a noun. The purple box shows it.',fig:thatSVG(T2),txt:thatHTML2(T2)+qnote(T2.main),status:'Relative clause recognised.'}})}
  return null;
 }
 const pz=document.createElement('div');pz.id='puz';pz.hidden=true;pz.style.cssText='flex-direction:column;gap:6px;margin:6px 0;display:none';const pzShow=v=>{pz.hidden=!v;pz.style.display=v?'flex':'none'};
