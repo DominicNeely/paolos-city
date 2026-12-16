@@ -72,7 +72,7 @@ const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getE
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;let st=false;u.onstart=()=>{st=true};u.onerror=()=>{st=true;silentHint()};speechSynthesis.speak(u);setTimeout(()=>{if(!st)silentHint()},2500)}catch(e){}};
 try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-const norm=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
 const $=s=>document.querySelector(s);
 let S;
 
