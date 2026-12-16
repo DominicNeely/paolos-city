@@ -2,13 +2,13 @@
 const $=id=>document.getElementById(id);const examples=[['I','','like','basketball','like','do'],["Tom's dog","","likes","biscuits","like","does"],["She","","borrowed","Tom's bicycle","borrow","did"],["This bicycle","is","","Tom's","",""],["The bus","","goes","to London","go","does"],["She","","took","the bus","take","did"],["Three children","","play","football","play","do"],["She","","bought","three books","buy","did"],['She','', 'likes','football','like','does'],['They','','play','tennis','play','do'],['He','','went','home','go','did'],['She','can','swim','','',''],['He','is','running','','',''],['They','are','playing','tennis','',''],['The dinosaur','was','running','','',''],['I','am','','happy','',''],['I','can','swim','','',''],['He','','likes','apples','like','does'],['They','will','play','tomorrow','',''],['She','has','finished','her homework','',''],['You','can','swim','','',''],['The robot','will','be dancing','','',''],['She','has','been working','','',''],['He','could','have forgotten','','',''],['They','would','have been sleeping','','',''],['He','is','','tired','',''],['She','is','','happy','','']];
 const cap=s=>(s.charAt(0).toUpperCase()+s.slice(1)).replace(/\bi\b/g,'I'), NAMES_S=/^(James|Chris|Thomas|Charles|Jess|Carlos|Lucas|Nicholas|Marcus|Luis|Louis|Francis|Giles|Agnes|Athens|Brussels|Wales|Texas|Dallas|Lars|Elias|Jonas|Tobias|Andreas|Dennis|Lewis|Gonzales|Rodriguez|Williams|Jones|Adams|Roberts|Hughes|Edwards)$/,
 low=s=>{const w=s.split(' ');const lc=()=>s.charAt(0).toLowerCase()+s.slice(1);
- if(/^(She|He|They|You|We|It|The|A|An|My|Your|His|Her|Its|Our|Their|This|That|These|Those|Some|Many|Every|Each|All|Both)$/.test(w[0]))return lc();
+ if(/^(She|He|They|You|We|It|There|The|A|An|My|Your|His|Her|Its|Our|Their|This|That|These|Those|Some|Many|Every|Each|All|Both)$/.test(w[0]))return lc();
  if(/^(Children|People|Men|Women|Mice|Feet|Teeth|Geese)$/.test(w[0]))return lc();
  if(/^[A-Z][a-z]+s$/.test(w[0])&&!/(ss|us|is)$/.test(w[0])&&!NAMES_S.test(w[0]))return lc();
  if(w.length>1&&!w.includes('and')&&/^[A-Z]/.test(w[0])&&/^[a-z]/.test(w.at(-1)))return lc();
  return s;};
 const contractions={is:"isn't",are:"aren't",was:"wasn't",were:"weren't",do:"don't",does:"doesn't",did:"didn't",can:"can't",could:"couldn't",will:"won't",would:"wouldn't",has:"hasn't",have:"haven't",had:"hadn't",should:"shouldn't",must:"mustn't"};
-function formCore(r,q,n,c){let [s,a,v,o,b,d]=r;if((q||n)&&!a){if(!b||!d)return null;a=d;v=b}let short=!q&&!n&&c&&({am:"'m",is:"'s",are:"'re",has:"'s",have:"'ve",will:"'ll",would:"'d",had:"'d"}[a])&&/^(I|you|he|she|it|we|they)$/i.test(s)?({am:"'m",is:"'s",are:"'re",has:"'s",have:"'ve",will:"'ll",would:"'d",had:"'d"}[a]):"";let contracted=n&&c&&contractions[a];if(n&&c&&a==='am'&&q&&s==='I')contracted="aren't";let av=contracted||a;let parts=q?[av,low(s),n&&!contracted?'not':'',v,o]:[short?s+short:s,short?'':av,n&&!contracted?'not':'',v,o];return {s:q?low(s):s,a:short||contracted||(!q&&n?a+' not':a),v,o,after:q&&n&&!contracted?'not':'',full:cap(parts.filter(Boolean).join(' ').replace(/\bcan not\b/g,'cannot'))+(q?'?':'.')}}
+function formCore(r,q,n,c){let [s,a,v,o,b,d]=r;if((q||n)&&!a){if(!b||!d)return null;a=d;v=b}let short=!q&&!n&&c&&({am:"'m",is:"'s",are:"'re",has:"'s",have:"'ve",will:"'ll",would:"'d",had:"'d"}[a])&&(/^(I|you|he|she|it|we|they)$/i.test(s)||(/^there$/i.test(s)&&a==='is'))?({am:"'m",is:"'s",are:"'re",has:"'s",have:"'ve",will:"'ll",would:"'d",had:"'d"}[a]):"";let contracted=n&&c&&contractions[a];if(n&&c&&a==='am'&&q&&s==='I')contracted="aren't";let av=contracted||a;let parts=q?[av,low(s),n&&!contracted?'not':'',v,o]:[short?s+short:s,short?'':av,n&&!contracted?'not':'',v,o];return {s:q?low(s):s,a:short||contracted||(!q&&n?a+' not':a),v,o,after:q&&n&&!contracted?'not':'',full:cap(parts.filter(Boolean).join(' ').replace(/\bcan not\b/g,'cannot'))+(q?'?':'.')}}
 let current=examples[0],q=false,n=false,c=false;const norm=s=>s.trim().toLowerCase().replace(/’/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ');
 function form(r,q,n,c){let f=formCore(r,q,n,c);if(!f)return f;let ad=r[6]||'';f.freq=ad;if(!ad)return f;let words=q?[f.a,f.s,f.after,ad,f.v,f.o]:[f.a.startsWith("'")?f.s+f.a:f.s,f.a.startsWith("'")?'':f.a,ad,f.v,f.o];f.full=cap(words.filter(Boolean).join(' ').replace(/\bcan not\b/g,'cannot'))+(q?'?':'.');return f;}
 function render(){if(!current)return;let f=form(current,q,n,c);if(!f){$('status').textContent='Enter the base verb and choose DO, DOES or DID first.';return}let x=q?75:165,h=x+115;let words=[f.v,f.o].filter(Boolean).join(' ');let first=words.split(' ')[0]||'',rest=words.slice(first.length).trim();const fsF=Math.max(10,Math.min(13,75/Math.max(1,f.freq.length))),twF=(s,z)=>s.length*0.6*z;let fx=x+115*0.68;const needF=twF(f.freq,fsF)/2+twF(first,13)/2+8;if(f.freq&&first&&!f.after&&h-fx<needF)fx=Math.max(x+12,h-needF);for(let [k,v] of Object.entries({subject:f.s,freq:f.freq,aux:f.after?f.a+" … not":f.a,verb:f.v,rest:f.o,base:current[4],doaux:current[5],sentence:f.full}))$(k).value=v;$('arm').setAttribute('d',`M125 92L${x} 120H${h}`);$('dot').setAttribute('cx',x);for(let [id,val,px,py] of [['S',f.s,125,52],['A',f.a,x,q?99:140],['N',f.after,(x+h)/2,112],['F',f.freq,fx,f.after?98:112],['V',first,h,112],['R',rest+(q?'?':''),h+Math.max(12,first.length*4+7),112]]){let e=$(id);e.textContent=val;e.setAttribute('x',px);e.setAttribute('y',py);if(id==='F')e.setAttribute('font-size',fsF);if(id==='S')e.setAttribute('font-size',Math.min(13,115/Math.max(1,val.length)));if(id==='R')e.setAttribute('font-size',Math.min(13,Math.max(8,(510-px)/Math.max(1,val.length)*1.7)));} $('full').textContent=f.full;$('not').textContent=n?'Remove NOT':'Add NOT';$('contract').textContent=c?'Use full form':'Use contraction';$('contract').disabled=false;for(let [id,on] of [['push',!q],['pull',q],['not',n],['contract',c]])$(id).setAttribute('aria-pressed',String(on));$('status').textContent='';}
@@ -23,7 +23,7 @@ for(const l of irregular)if(!lex.some(x=>x[0]===l[0]))lex.push(l);
 for(const b of regular){if(lex.some(x=>x[0]===b))continue;let third=/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ies':/(s|sh|ch|x|z|o)$/.test(b)?b+'es':b+'s';let past=/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ied':/e$/.test(b)?b+'d':/^(plan|drop|rub|nod|skip|wrap|step|prefer|occur|cancel|travel|admit|commit|submit|regret|refer|transfer|patrol|label|model|pin|plug|tap|trap|trim|slip|shop|rob|jam|bat|beg|ban|stop|chat|clap|drag|grip|hug|hop|rip|slam|snap|spot|stir|swap)$/.test(b)?b+b.at(-1)+'ed':b+'ed';lex.push([b,past,third,past]);}
 
 const auxSet=new Set('am is are was were do does did have has had can could will would shall should may might must'.split(' '));
-function guessOld(raw,isQ){let t=raw.split(' '),neg=false,con=false,a='',sub=[],tail=[];const inv=Object.fromEntries(Object.entries(contractions).map(([k,v])=>[v,k]));inv["shan't"]='shall';function expand(w){if(inv[w]){neg=con=true;return inv[w]}if(w==='cannot'){neg=true;return 'can'}return w}t=t.map(expand);if(isQ){a=t.shift();if(!auxSet.has(a))return null;}const pron=/^(i|you|he|she|it|we|they)$/;const det=/^(the|a|an|my|your|his|her|its|our|their|this|that|these|those|some)$/;const verbish=w=>auxSet.has(w)||lex.some(l=>l.includes(w))||/ing$/.test(w||'');if(pron.test(t[0]))sub=[t.shift()];else if(det.test(t[0])){sub.push(t.shift());if(!t.length)return null;sub.push(t.shift());while(t.length&&!verbish(t[0])&&t[0]!=='not'&&sub.length<4&&!isQ)sub.push(t.shift());if(isQ&&t.length>1&&!verbish(t[0])&&verbish(t[1]))sub.push(t.shift());}else return null;if(!isQ&&auxSet.has(t[0]))a=t.shift();if(t[0]==='not'){neg=true;t.shift()}if(!t.length)return null;let subject=cap(sub.join(' '));let third=/^(he|she|it)$/.test(sub[0])||(det.test(sub[0])&&!/s$/.test(sub.at(-1))&&!/^(these|those)$/.test(sub[0]));let v='',o='',base='',d='';let w=t[0],l=lex.find(x=>x.includes(w));if(['do','does','did'].includes(a)){if(!l||w!==l[0])return null;d=a;base=w;v=a==='did'?l[1]:a==='does'?l[2]:w;a='';t.shift();}else if(!a){if(!l)return null;v=t.shift();base=l[0];d=v===l[1]&&v!==l[0]?'did':third?'does':'do';}else if(['am','is','are','was','were'].includes(a)&&!(/ing$/.test(w)||lex.some(x=>x[3]===w))){v='';}else if(['has','have','had'].includes(a)&&!(/^(been)$/.test(w)||lex.some(x=>x[3]===w))){return null;}else{let chain=[];while(t.length&&/^(be|been|being|have)$/.test(t[0]))chain.push(t.shift());if(t.length)chain.push(t.shift());v=chain.join(' ');}o=t.join(' ');return {r:[subject,a,v,o,base,d],q:isQ,n:neg,c:con};}
+function guessOld(raw,isQ){let t=raw.split(' '),neg=false,con=false,a='',sub=[],tail=[];const inv=Object.fromEntries(Object.entries(contractions).map(([k,v])=>[v,k]));inv["shan't"]='shall';function expand(w){if(inv[w]){neg=con=true;return inv[w]}if(w==='cannot'){neg=true;return 'can'}return w}t=t.map(expand);if(isQ){a=t.shift();if(!auxSet.has(a))return null;}const pron=/^(i|you|he|she|it|we|they|there)$/;const det=/^(the|a|an|my|your|his|her|its|our|their|this|that|these|those|some)$/;const verbish=w=>auxSet.has(w)||lex.some(l=>l.includes(w))||/ing$/.test(w||'');if(pron.test(t[0]))sub=[t.shift()];else if(det.test(t[0])){sub.push(t.shift());if(!t.length)return null;sub.push(t.shift());while(t.length&&!verbish(t[0])&&t[0]!=='not'&&sub.length<4&&!isQ)sub.push(t.shift());if(isQ&&t.length>1&&!verbish(t[0])&&verbish(t[1]))sub.push(t.shift());}else return null;if(!isQ&&auxSet.has(t[0])){const hv=['has','have','had'].includes(t[0])&&t[1]!=='not'&&t[1]!=='been'&&!lex.some(x=>x[3]===t[1]);if(!hv||neg)a=t.shift()}if(t[0]==='not'){neg=true;t.shift()}if(!t.length)return null;let subject=cap(sub.join(' '));let third=/^(he|she|it)$/.test(sub[0])||(det.test(sub[0])&&!/s$/.test(sub.at(-1))&&!/^(these|those)$/.test(sub[0]));let v='',o='',base='',d='';let w=t[0],l=lex.find(x=>x.includes(w));if(['do','does','did'].includes(a)){if(!l||w!==l[0])return null;d=a;base=w;v=a==='did'?l[1]:a==='does'?l[2]:w;a='';t.shift();}else if(!a){if(!l)return null;v=t.shift();base=l[0];d=v===l[1]&&v!==l[0]?'did':third?'does':'do';}else if(['am','is','are','was','were'].includes(a)&&!(/ing$/.test(w)||lex.some(x=>x[3]===w))){v='';}else if(['has','have','had'].includes(a)&&!(/^(been)$/.test(w)||lex.some(x=>x[3]===w))){return null;}else{let chain=[];while(t.length&&/^(be|been|being|have)$/.test(t[0]))chain.push(t.shift());if(t.length)chain.push(t.shift());v=chain.join(' ');}o=t.join(' ');return {r:[subject,a,v,o,base,d],q:isQ,n:neg,c:con};}
 
 const NOTSUBJ=/^(i|you|he|she|it|we|they|me|him|her|us|them|am|is|are|was|were|be|been|being|do|does|did|have|has|had|can|could|will|would|shall|should|may|might|must|not|no|yes|please|maybe|perhaps|and|or|but|so|if|when|while|because|then|than|who|whom|whose|what|where|why|how|which|yesterday|today|tomorrow|tonight|now|always|never|often|usually|sometimes|every|last|next|there|here|let|dont|doesnt|didnt|isnt|arent|wasnt|werent|cant|wont|first|later|soon|again|also|just|still|even|only|once|twice|already|almost|really|very|too|well|okay|ok|hello|hi|oh)$/;
 function openNoun(sub){
@@ -37,8 +37,8 @@ function openNoun(sub){
 }
 function guess(raw,isQ){
  const tokens=raw.split(' '), offset=isQ?1:0;
- const det=/^(the|a|an|my|your|his|her|its|our|their|this|that|these|those|some|each|every|both|many|several)$/;
- const pron=/^(i|you|he|she|it|we|they)$/;
+ const det=/^(the|a|an|my|your|his|her|its|our|their|this|that|these|those|some|each|every|both|many|several|all|most|few|two|three|four|five|six|seven|eight|nine|ten)$/;
+ const pron=/^(i|you|he|she|it|we|they|there)$/;
  const prep=/^(in|on|at|with|near|of|from|under|behind|beside|by|for)$/;
  const nouns=/^(children|people|men|women|students|teachers|dogs|cats|boys|girls|friends|parents|workers|birds|robots|brothers|sisters|family|everyone|someone|nobody)$/;
  if(pron.test(tokens[offset])&&!['and','or'].includes(tokens[offset+1]))return guessOld(raw,isQ);
@@ -69,7 +69,7 @@ function guess(raw,isQ){
  return guessOld(raw,isQ);
 }
 
-function analyseCore(){let raw=norm($('sentence').value);let m=raw.match(/^(i|you|he|she|it|we|they)('m|'s|'re|'ve|'ll|'d) (.+)$/);if(m){let [,sub,short,tail]=m;let w=tail.split(' ')[0];let pp=lex.some(l=>l[3]===w);let choices=({'\'m':['am'], '\'s':pp?['has','is']:['is','has'], '\'re':['are'], '\'ve':['have'], '\'ll':['will'], '\'d':pp?['had','would']:['would','had']})[short];for(let a of choices){let g=guess(sub+' '+a+' '+tail,false);if(g){let f=form(g.r,false,g.n,true);if(f&&norm(f.full)===raw){current=g.r;q=false;n=g.n;c=true;render();$('status').textContent="Contraction interpreted as "+a+". Check the suggested parts.";return}}}}for(let r of examples)for(let Q of [false,true])for(let N of [false,true])for(let C of [false,true]){let f=form(r,Q,N,C);if(f&&norm(f.full)===raw){current=r;q=Q;n=N;c=C;render();return}}let g=guess(raw,/\?\s*$/.test($('sentence').value)||auxSet.has(raw.split(' ')[0])||Object.values(contractions).includes(raw.split(' ')[0]));if(g){let f=form(g.r,g.q,g.n,g.c);if(f&&norm(f.full)===raw){current=g.r;q=g.q;n=g.n;c=g.c;render();$('status').textContent='Pattern recognised. Check the suggested sentence parts.';return}}current=null;for(let k of ['subject','aux','verb','rest','base','doaux'])$(k).value='';$('status').textContent='Not recognised. Enter affirmative sentence parts manually, then apply.';for(let k of ['S','A','N','F','V','R','full'])$(k).textContent='';}
+function analyseCore(){let raw=norm($('sentence').value);let m=raw.match(/^(i|you|he|she|it|we|they|there)('m|'s|'re|'ve|'ll|'d) (.+)$/);if(m){let [,sub,short,tail]=m;let w=tail.split(' ')[0];let pp=lex.some(l=>l[3]===w);let choices=({'\'m':['am'], '\'s':pp?['has','is']:['is','has'], '\'re':['are'], '\'ve':['have'], '\'ll':['will'], '\'d':pp?['had','would']:['would','had']})[short];for(let a of choices){let g=guess(sub+' '+a+' '+tail,false);if(g){let f=form(g.r,false,g.n,true);if(f&&norm(f.full)===raw){current=g.r;q=false;n=g.n;c=true;render();$('status').textContent="Contraction interpreted as "+a+". Check the suggested parts.";return}}}}for(let r of examples)for(let Q of [false,true])for(let N of [false,true])for(let C of [false,true]){let f=form(r,Q,N,C);if(f&&norm(f.full)===raw){current=r;q=Q;n=N;c=C;render();return}}let g=guess(raw,/\?\s*$/.test($('sentence').value)||auxSet.has(raw.split(' ')[0])||Object.values(contractions).includes(raw.split(' ')[0]));if(g){let f=form(g.r,g.q,g.n,g.c);if(f&&norm(f.full)===raw){current=g.r;q=g.q;n=g.n;c=g.c;render();$('status').textContent='Pattern recognised. Check the suggested sentence parts.';return}}current=null;for(let k of ['subject','aux','verb','rest','base','doaux'])$(k).value='';$('status').textContent='Not recognised. Enter affirmative sentence parts manually, then apply.';for(let k of ['S','A','N','F','V','R','full'])$(k).textContent='';}
 const frequency=/^(always|usually|normally|often|frequently|sometimes|occasionally|rarely|seldom|never)$/;
 function analyse(){let original=$('sentence').value;let raw=norm(original), tokens=raw.split(' '), idx=tokens.findIndex(w=>frequency.test(w));if(idx<0){$('freq').value='';analyseCore();return;}let ad=tokens[idx];tokens.splice(idx,1);$('sentence').value=tokens.join(' ')+(original.trim().endsWith('?')?'?':'');analyseCore();if(current){current=[...current.slice(0,6),ad];let f=form(current,q,n,c);if(f&&norm(f.full)===raw){render();$('status').textContent='Frequency adverb recognised. Check the suggested parts.';return;}}current=null;$('sentence').value=original;for(let k of ['subject','aux','verb','rest','base','doaux','freq'])$(k).value='';for(let k of ['S','A','N','F','V','R','full'])$(k).textContent='';$('status').textContent='This adverb position or sentence pattern is not yet supported.';}
 $('analyse').onclick=analyse;$('draw').onclick=()=>{if(current){let f=form(current,q,n,c);if($('freq').value===f.freq&&$('subject').value===f.s&&$('aux').value===(f.after?f.a+' … not':f.a)&&$('verb').value===f.v&&$('rest').value===f.o){current[4]=$('base').value.trim()||current[4];current[5]=$('doaux').value||current[5];render();return}let a=$('aux').value.trim().replace(' … not','');let after=$('aux').value.includes(' … not')?'not':'';let parts=q?[a,$('subject').value,after,$('freq').value,$('verb').value,$('rest').value]:[$('subject').value,a,$('freq').value,$('verb').value,$('rest').value];$('sentence').value=parts.filter(Boolean).join(' ')+(q?'?':'.');analyse();return}let s=$('subject').value.trim(),a=$('aux').value.trim(),v=$('verb').value.trim().toLowerCase(),o=$('rest').value.trim();if(!s||(!a&&!v)||/\bnot\b|n't/i.test(a)){ $('status').textContent='Enter affirmative parts first, without NOT.';return}let l=lex.find(x=>x.includes(v.toLowerCase()));if(l&&!a){$('sentence').value=[s,v,o].filter(Boolean).join(' ');analyse();if(current)return;}let third=/^(he|she|it)$/i.test(s)||/^(the|a|an|my|your|his|her|our|their) /i.test(s)&&! /s$/i.test(s);current=[s,a.toLowerCase(),v,o,$('base').value.trim()||(!a&&l?l[0]:''),$('doaux').value||(!a&&l?(v===l[1]&&v!==l[0]?'did':third?'does':'do'):'')];q=n=c=false;render()};$('push').onclick=()=>{q=false;render()};$('pull').onclick=()=>{if(!current)return; if(!form(current,true,n,c)){ $('status').textContent='Analyse the sentence again or supply the base verb and DO-support.';return;}q=true;render()};$('not').onclick=()=>{if(!current)return;if(current[6]==='never'){ $('status').textContent='Never already expresses negative frequency. Try ever in a negative sentence.';return;}if(!form(current,q,!n,c)){ $('status').textContent='Analyse the sentence again or supply the base verb and DO-support.';return;}n=!n;render()};$('contract').onclick=()=>{c=!c;render()};const normalRender=render;
@@ -249,4 +249,84 @@ $('draw').onclick=()=>{
  feedback.textContent=current?(before===JSON.stringify(current)?'No changes needed. The current analysis is retained.':'Edited parts applied. Try Pull or Add NOT to see the result.'):'Unable to apply the parts. Check the sentence and the message above.';
 };
 $('analyse').addEventListener('click',()=>{$('editFeedback').textContent='';});
+
+/* ===== A sentence inside the subject: "All the faith he had had had had no effect on his life." ===== */
+(function(){
+const AUXN=/^(had|has|have|was|were|is|are|will|would|can|could|should|may|might|must|did|does|do)$/;
+const PERF=/^(had|has|have)$/;
+const DETN=/^(the|a|an|all|my|your|his|her|its|our|their|this|that|these|those|some|many|every|each|both|most|few|any|no|two|three|four|five|six|seven|eight|nine|ten)$/;
+const PRON=/^(i|you|he|she|it|we|they)$/;
+const isPart=w=>!!w&&(w==='been'||w==='had'||/ing$/.test(w)||lex.some(l=>l[3]===w));
+const isVerbForm=w=>!!w&&lex.some(l=>l.includes(w));
+function detectNest(text){
+ const t=norm(text).replace(/,/g,'').split(' ').filter(Boolean);
+ if(t.length<6||!DETN.test(t[0]))return null;
+ for(let i=1;i<=5&&i<t.length-3;i++){
+  if(!PRON.test(t[i]))continue;
+  const np=t.slice(0,i);
+  if(np.some(w=>AUXN.test(w)&&!DETN.test(w)))continue;
+  const a1=t[i+1],p1=t[i+2],a2=t[i+3];
+  if(AUXN.test(a1)&&(isPart(p1)||(PERF.test(a1)&&p1==='had'))&&a2&&AUXN.test(a2)){
+   let v2='',k=i+4;if(t[k]&&(isPart(t[k])||t[k]==='had')){v2=t[k];k++}
+   const rest=t.slice(k);if(!v2&&!rest.length)continue;
+   return {np,s:t[i],ia:a1,iv:p1,ma:a2,mv:v2,rest};
+  }
+  if(isVerbForm(a1)&&!AUXN.test(a1)&&AUXN.test(p1)){
+   let v2='',k=i+3;if(t[k]&&isPart(t[k])){v2=t[k];k++}
+   const rest=t.slice(k);if(!v2&&!rest.length)continue;
+   return {np,s:t[i],ia:'',iv:a1,ma:p1,mv:v2,rest};
+  }
+ }
+ return null;
+}
+const U=s=>s.toUpperCase();
+function fig(g,subj,aux,verb,extra,o){ // a Stick Man in a 0..250 x 0..210 box; o = {col, sw}
+ const c=o.col,sw=o.sw;
+ const fs=(txt,max,w)=>Math.max(8,Math.min(max,w/Math.max(1,txt.length)*1.75));
+ return `<g stroke="${c}" stroke-width="${sw}" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path d="M75 92L115 120H195"/></g><circle cx="115" cy="120" r="5" fill="#d49a29"/>
+ <g font-weight="bold" text-anchor="middle"><text x="75" y="52" font-size="${fs(subj,17,70)}" fill="${c}">${subj}</text>${aux?`<text x="115" y="142" font-size="17" fill="#965b00">${aux}</text>`:''}<text x="195" y="108" font-size="${fs(verb,17,70)}" fill="#176b60">${verb}</text></g>${extra||''}`;
+}
+function nestSVG(S){
+ const npT=U(S.np.join(' ')),inner=[S.s,S.ia,S.iv].filter(Boolean).join(' ');
+ const rest=S.rest.join(' ');
+ const words=npT.split(' '),half=Math.ceil(words.length/2);
+ const lines=npT.length>9&&words.length>1?[words.slice(0,half).join(' '),words.slice(half).join(' ')]:[npT];
+ const hf=Math.max(9,Math.min(14,66/Math.max(...lines.map(l=>l.length))*1.8));
+ const hx=S.mv?222:170,rf=Math.max(9,Math.min(14,(640-30-hx*1.5)/1.5/Math.max(1,rest.length)*1.7));
+ const big=`<g transform="translate(30,40) scale(1.5)"><circle cx="75" cy="48" r="47" fill="none" stroke="#7851a9" stroke-width="2.4" stroke-dasharray="6 5"/>`+
+  `<g stroke="#183c35" stroke-width="3.4" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path d="M75 92L115 120H195"/></g><circle cx="115" cy="120" r="4.5" fill="#d49a29"/>`+
+  `<g font-weight="bold" text-anchor="middle">`+lines.map((l,i)=>`<text x="75" y="${(lines.length===1?52:46+i*(hf+1))}" font-size="${hf}" fill="#183c35">${l}</text>`).join('')+
+  `<text x="115" y="141" font-size="13" fill="#965b00">${U(S.ma)}</text>`+
+  (S.mv?`<text x="195" y="108" font-size="13" fill="#176b60">${U(S.mv)}</text>`:'')+
+  `<text x="${hx}" y="${S.mv?108:108}" text-anchor="start" font-size="${rf}" fill="#183c35">${rest}</text></g></g>`+
+  `<text x="232" y="58" font-size="21" font-weight="bold" fill="#7851a9">⟨ ${U(inner)} ⟩</text>`;
+ const zoom=`<ellipse cx="320" cy="480" rx="290" ry="132" fill="#f6f1ff" stroke="#7851a9" stroke-width="3"/>
+  <text x="320" y="372" text-anchor="middle" font-size="19" font-weight="bold" fill="#7851a9">🔍 INSIDE THE HEAD</text>
+  <g transform="translate(195,388) scale(.98)">${fig(0,U(S.s),U(S.ia),U(S.iv),'',{col:'#7851a9',sw:4})}</g>`;
+ return `<svg viewBox="0 0 640 625" role="img" aria-label="A Stick Man with a smaller Stick Man inside its head">${big}${zoom}</svg>`;
+}
+const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+function nestHTML(S){
+ const inner=[S.s,S.ia,S.iv].filter(Boolean).join(' '),main=[S.ma,S.mv].filter(Boolean).join(' ');
+ const sentence=`<span style="color:#1d4f9c;font-weight:700">${esc(S.np.join(' '))}</span> <span style="color:#7851a9;font-weight:700">(that) ${esc(inner)}</span> <span style="color:#965b00;font-weight:700">${esc(main)}</span> ${esc(S.rest.join(' '))}`;
+ let note=`<p><b>Big Stick Man:</b> head = <b>${esc(S.np.join(' '))}</b> (with a sentence inside), elbow = <b>${esc(S.ma)}</b>${S.mv?`, hand = <b>${esc(S.mv)}</b>`:''}${S.rest.length?` + ${esc(S.rest.join(' '))}`:''}.</p><p><b>Small Stick Man (inside the head):</b> head = <b>${esc(S.s)}</b>${S.ia?`, elbow = <b>${esc(S.ia)}</b>`:''}, hand = <b>${esc(S.iv)}</b>.</p>`;
+ if(S.ia==='had'&&S.iv==='had')note+=`<p><b>had had</b> inside the head = <i>had</i> (elbow, past perfect) + <i>had</i> (hand, the verb “to have”). It means “had (before)”.</p>`;
+ if(S.ma==='had'&&S.mv==='had')note+=`<p><b>had had</b> on the big Stick Man works the same way: elbow <i>had</i> + hand <i>had</i> (“had no effect”).</p>`;
+ return `<p style="font-size:19px">${sentence}</p>`+note;
+}
+const sec=document.createElement('section');sec.id='nest';sec.hidden=true;
+sec.innerHTML='<h2 style="margin-top:0">🔍 A sentence inside the subject</h2><p id="nestLead"></p><div id="nestFig"></div><div id="nestTxt"></div>';
+const first=document.querySelector('main > section');first.after(sec);
+const mainSec=document.querySelectorAll('main > section')[2];
+const fb=document.createElement('button');fb.id='famous';fb.type='button';fb.textContent='🧠 Try a famous puzzle sentence';fb.style.cssText='background:#f1ecfa;color:#183c35;border:2px solid #7851a9;margin-top:8px';
+$('status').before(fb);
+function nestRun(){
+ const S=detectNest($('sentence').value);
+ if(S){sec.hidden=false;mainSec&&(mainSec.hidden=true);$('nestLead').textContent='The subject is long: it has a smaller sentence inside it. The dashed purple ring on the head shows it. Zoom in to see the small Stick Man.';$('nestFig').innerHTML=nestSVG(S);$('nestTxt').innerHTML=nestHTML(S);$('status').textContent='Sentence inside the subject recognised.'}
+ else{sec.hidden=true;mainSec&&(mainSec.hidden=false)}
+ const cur=window.__cur&&window.__cur();
+}
+$('analyse').addEventListener('click',()=>{setTimeout(()=>{nestRun();if(/^there$/i.test(($('subject').value||'').trim())&&!sec.hidden===false&&document.getElementById('status').textContent.length<60)$('status').textContent+=' THERE is a dummy subject: it takes the subject place, and the real subject is the thing after the verb.'},0)});
+fb.onclick=()=>{$('sentence').value='All the faith he had had had had no effect on his life.';$('analyse').click()};
+})();
 </script></html>
