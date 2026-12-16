@@ -409,7 +409,7 @@ function gScene(c,p,pu){const A=c.a,B=c.b,e=ease(p),S=p>=.5?B:A,qa=A.q?1:0,qb=B.
  <g font-weight="bold"><text x="160" y="${long?53:52}" text-anchor="middle" font-size="${long?hf:15}" fill="#245eaa">${S.sub}</text>
  <text x="${S.q?x-9:x}" y="${ay}" text-anchor="${S.q?'end':'middle'}" font-size="15" fill="#985000">${S.aux}</text>
  <text x="${h}" y="100" text-anchor="middle" font-size="15" fill="#176b60">${S.verb}</text>
- <text x="${vx}" y="100" text-anchor="start" font-size="14" fill="#18354a">${S.obj}</text>
+ <text x="${vx}" y="100" text-anchor="start" font-size="${Math.max(9,Math.min(14,(434-vx)/(Math.max(1,S.obj.length)*.56)))}" fill="#18354a">${S.obj}</text>
  <text x="6" y="82" font-size="13" fill="#7952a0">${S.wh}</text></g></svg>`}
 function animPlay(a){try{const el=document.querySelector('#body .pic');if(!el)return;const F=a.k==='w'?wScene:a.k==='d'?dScene:a.k==='h'?hScene:a.k==='s'?sScene:a.k==='p'?pScene:a.k==='c'?cScene:a.k==='v'?vScene:a.k==='t'?tScene:a.k==='a'?saScene:a.k==='e'?eScene:a.k==='g'?gScene:qScene,t0=performance.now(),D=900;let last=0;
  const draw=(p,pu)=>{el.innerHTML=F(a,p,pu,0).replace('max-width:400px','max-width:260px')};
