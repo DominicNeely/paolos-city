@@ -443,9 +443,13 @@ function detectFront(text){
  // 1. conjunction first, then a comma
  m=raw.match(new RegExp('^('+CJ+')\\s+([^,]+),\\s*(.+)$','i'));
  if(m){const c=m[1].toLowerCase(),fr=parseClause(m[2]),mn=parseClause(m[3]);if(fr&&mn)return {conj:c,front:fr,main:mn,order:'front'}}
+ // 1b. conjunction first, no comma: try every split, shortest front clause that leaves two real clauses
+ m=raw.match(new RegExp('^('+CJ+')\\s+(.+)$','i'));
+ if(m&&!/,/.test(raw)){const c=m[1].toLowerCase(),w=m[2].replace(/[.!]+$/,'').split(/\s+/);
+  for(let k=1;k<w.length;k++){const fr=parseClause(w.slice(0,k).join(' ')),mn=fr&&parseClause(w.slice(k).join(' '));if(fr&&mn)return {conj:c,front:fr,main:mn,order:'front',nocomma:true}}}
  // 2. main clause first
  m=raw.match(new RegExp('^(.+?)\\s+('+CJ+')\\s+(.+)$','i'));
- if(m&&!/,/.test(raw)){const c=m[2].toLowerCase(),mn=parseClause(m[1]),fr=parseClause(m[3]);if(fr&&mn)return {conj:c,front:fr,main:mn,order:'back'}}
+ if(m&&!/,/.test(raw)&&!new RegExp('^('+CJ+')\\s','i').test(raw)){const c=m[2].toLowerCase(),mn=parseClause(m[1]),fr=parseClause(m[3]);if(fr&&mn)return {conj:c,front:fr,main:mn,order:'back'}}
  return null;
 }
 function clauseSVG(c,conj){
@@ -460,7 +464,7 @@ function frontHTML(F){
  const cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
  const fs=`<span style="color:#7851a9;font-weight:700">${esc(F.conj)} ${esc(j(F.front))}</span>`,ms=`<span style="color:#1d4f9c;font-weight:700">${esc(j(F.main))}</span>`;
  const line=F.order==='front'?`${cap1(fs.replace(/^(<[^>]+>)(\w)/,(m0,a,b)=>a+b.toUpperCase()))}, ${ms}`:`${cap1(ms)} ${fs}`;
- return `<p style="font-size:19px">${line}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}></th><th ${td}>Head</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr>${row('<span style="color:#7851a9">Extra</span>',F.front)}${row('Main',F.main)}</table><div style="background:#f6f1ff;border-radius:12px;padding:6px 14px"><p><b>${esc(F.conj)}</b> joins two clauses. The purple clause is <i>extra information</i>: it tells us <b>${q}</b> (${what}).</p><p>The <b>main</b> clause (blue) can stand alone: <i>${esc(cap1(j(F.main)))}.</i></p><p>${F.order==='front'?'When the extra clause comes <b>first</b>, we write a <b>comma</b> after it. You can also put it last, without a comma.':'You can also put the extra clause <b>first</b>, but then we need a <b>comma</b> after it.'}</p></div>`;
+ return `<p style="font-size:19px">${line}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}></th><th ${td}>Head</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr>${row('<span style="color:#7851a9">Extra</span>',F.front)}${row('Main',F.main)}</table><div style="background:#f6f1ff;border-radius:12px;padding:6px 14px"><p><b>${esc(F.conj)}</b> joins two clauses. The purple clause is <i>extra information</i>: it tells us <b>${q}</b> (${what}).</p><p>The <b>main</b> clause (blue) can stand alone: <i>${esc(cap1(j(F.main)))}.</i></p><p>${F.order==='front'?'When the extra clause comes <b>first</b>, we write a <b>comma</b> after it'+(F.nocomma?' (you did not write one: <i>'+esc(cap1(j(F.front)))+'<b>,</b></i>)':'')+'. You can also put it last, without a comma.':'You can also put the extra clause <b>first</b>, but then we need a <b>comma</b> after it.'}</p></div>`;
 }
 
 const REPV=/^(say|says|said|tell|tells|told|think|thinks|thought|know|knows|knew|believe|believes|believed|hope|hopes|hoped|feel|feels|felt|learn|learns|learned|learnt|hear|hears|heard|see|sees|saw|understand|understands|understood|remember|remembers|remembered|forget|forgets|forgot|decide|decides|decided|wish|wishes|wished|notice|notices|noticed|realise|realises|realised|promise|promises|promised|explain|explains|explained|guess|guesses|guessed|discover|discovers|discovered|mean|means|meant|read|reads|worry|worries|worried|agree|agrees|agreed|expect|expects|expected|suppose|supposes|supposed|imagine|imagines|imagined|show|shows|showed)$/;
