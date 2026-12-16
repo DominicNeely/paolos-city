@@ -372,6 +372,10 @@ $('status').before(fb);
 function nestRun(){
  const P=puzzleFor($('sentence').value);
  if(P){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent=P.S?'🧠 Puzzle: a sentence inside the subject':'🧠 Famous puzzle sentence';$('nestLead').textContent=P.lead;$('nestFig').innerHTML=P.S?nestSVG(P.S):simpleSVG(P);$('nestTxt').innerHTML=(P.S?nestHTML(P.S):simpleHTML(P))+'<div style="background:#f6f1ff;border-radius:12px;padding:6px 14px;margin-top:8px"><b>🧠 Puzzle explained</b>'+P.why+'</div>';$('status').textContent='Famous puzzle sentence recognised.';return}
+ const F=P?null:detectFront($('sentence').value);
+ if(F){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent='🔗 Two clauses joined';$('nestLead').textContent='This sentence has two Stick Men: a purple one for the extra clause and a main one.';$('nestFig').innerHTML=clauseSVG(F.front,F.conj)+simpleSVG({simple:{subj:F.main.subj,aux:F.main.aux,verb:F.main.verb,rest:F.main.rest}});$('nestTxt').innerHTML=frontHTML(F);$('status').textContent='Two clauses recognised.';return}
+ const TH=F?null:detectThat($('sentence').value);
+ if(TH){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent='💬 A sentence in the hand';$('nestLead').textContent='The big Stick Man holds a whole smaller sentence in his hand. That smaller sentence has its own Stick Man.';$('nestFig').innerHTML=thatSVG(TH);$('nestTxt').innerHTML=thatHTML(TH);$('status').textContent='Noun clause recognised.';return}
  const S=detectNest($('sentence').value)||detectRel($('sentence').value);
  sec.querySelector('h2').textContent='🔍 A sentence inside the subject';
  if(S){sec.hidden=false;setMain(true);$('nestLead').textContent='The subject is long: it has a smaller sentence inside it. The dashed purple ring on the head shows it. Zoom in to see the small Stick Man.';$('nestFig').innerHTML=nestSVG(S);$('nestTxt').innerHTML=nestHTML(S);$('status').textContent='Sentence inside the subject recognised.'}
@@ -412,7 +416,7 @@ function simpleSVG(P){
  const hx=195+c.verb.length*3.9+8,rw=c.rest.split(' '),rl=[];let cur='';
  rw.forEach(w=>{if((cur+' '+w).trim().length>22){rl.push(cur.trim());cur=w}else cur+=' '+w});if(cur.trim())rl.push(cur.trim());
  const rf=Math.max(9,Math.min(14,(610-30-hx*1.5)/1.5/Math.max(...rl.map(l=>l.length))*1.7));
- return `<svg viewBox="0 0 640 330" role="img" aria-label="A Stick Man showing the sentence"><g transform="translate(30,40) scale(1.5)"><g stroke="#183c35" stroke-width="3.4" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path d="M75 92L115 120H195"/></g><circle cx="115" cy="120" r="4.5" fill="#d49a29"/><g font-weight="bold" text-anchor="middle">`+
+ return `<svg viewBox="0 0 640 360" role="img" aria-label="A Stick Man showing the sentence"><g transform="translate(30,40) scale(1.5)"><g stroke="#183c35" stroke-width="3.4" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path d="M75 92L115 120H195"/></g><circle cx="115" cy="120" r="4.5" fill="#d49a29"/><g font-weight="bold" text-anchor="middle">`+
  sl.map((l,i)=>`<text x="75" y="${sl.length===1?52:46+i*(hf+1)}" font-size="${hf}" fill="#183c35">${l}</text>`).join('')+
  (c.aux?`<text x="115" y="141" font-size="13" fill="#965b00">${U(c.aux)}</text>`:'')+
  `<text x="195" y="108" font-size="13" fill="#176b60">${U(c.verb)}</text>`+
@@ -421,6 +425,75 @@ function simpleSVG(P){
 function simpleHTML(P){
  const c=P.simple,td='style="padding:4px 8px"';
  return `<p style="font-size:19px"><span style="color:#1d4f9c;font-weight:700">${esc(c.subj)}</span> <span style="color:#176b60;font-weight:700">${esc(c.verb)}</span> ${esc(c.rest)}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}>Subject (head)</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr><tr><td ${td}>${esc(c.subj)}</td><td ${td}>–</td><td ${td}>${esc(c.verb)}</td><td ${td}>${esc(c.rest)}</td></tr></table>`;
+}
+
+const CONJ={wherever:['WHERE?','a place'],where:['WHERE?','a place'],whenever:['WHEN?','a time'],when:['WHEN?','a time'],while:['WHEN?','a time'],after:['WHEN?','a time'],before:['WHEN?','a time'],until:['WHEN?','a time'],once:['WHEN?','a time'],'as soon as':['WHEN?','a time'],because:['WHY?','a reason'],since:['WHY?','a reason'],if:['IF…','a condition'],unless:['IF NOT…','a condition'],although:['BUT…','a contrast'],though:['BUT…','a contrast']};
+const CJ=Object.keys(CONJ).sort((a,b)=>b.length-a.length).join('|');
+const fixIw=x=>x.replace(/\bi\b/g,'I');
+function parseClause(str){
+ str=norm(str).replace(/[.,!?]/g,'').trim();if(!str)return null;
+ const g=guess(str,false);if(!g)return null;
+ const f=form(g.r,g.q,g.n,g.c);if(!f||norm(f.full)!==str)return null;
+ const lc=x=>/^(he|she|it|we|they|you|there|the|a|an|my|your|his|her|its|our|their|this|that|these|those|some|all|most|many|every|each)\b/i.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
+ return {subj:lc(fixIw(g.r[0])),aux:g.r[1]||'',verb:g.r[2]||'',rest:fixIw(g.r[3]||'')};
+}
+function detectFront(text){
+ if(/\?\s*$/.test(text.trim()))return null;
+ const raw=text.trim();let m;
+ // 1. conjunction first, then a comma
+ m=raw.match(new RegExp('^('+CJ+')\\s+([^,]+),\\s*(.+)$','i'));
+ if(m){const c=m[1].toLowerCase(),fr=parseClause(m[2]),mn=parseClause(m[3]);if(fr&&mn)return {conj:c,front:fr,main:mn,order:'front'}}
+ // 2. main clause first
+ m=raw.match(new RegExp('^(.+?)\\s+('+CJ+')\\s+(.+)$','i'));
+ if(m&&!/,/.test(raw)){const c=m[2].toLowerCase(),mn=parseClause(m[1]),fr=parseClause(m[3]);if(fr&&mn)return {conj:c,front:fr,main:mn,order:'back'}}
+ return null;
+}
+function clauseSVG(c,conj){
+ const U2=x=>x.toUpperCase(),vx=195+c.verb.length*6.4+10;
+ const rest=c.rest?`<text x="${vx}" y="108" text-anchor="start" font-size="14" font-weight="bold" fill="#183c35">${c.rest}</text>`:'';
+ return `<svg viewBox="0 0 520 255" role="img" aria-label="A purple Stick Man for the joined clause"><rect x="8" y="6" rx="14" width="${28+conj.length*13}" height="32" fill="#7851a9"/><text x="${22}" y="28" font-size="17" font-weight="bold" fill="#fff">${U2(conj)}</text><g transform="translate(0,42)">${fig(0,U2(c.subj),U2(c.aux),U2(c.verb),rest,{col:'#7851a9',sw:4})}</g></svg>`;
+}
+function frontHTML(F){
+ const [q,what]=CONJ[F.conj],td='style="padding:4px 8px"';
+ const j=c=>[c.subj,c.aux,c.verb,c.rest].filter(Boolean).join(' ');
+ const row=(a,c)=>`<tr><td ${td}><b>${a}</b></td><td ${td}>${esc(/Main|Extra/.test(a)&&!/Inside/.test(a)&&/Main/.test(a)?c.subj.charAt(0).toUpperCase()+c.subj.slice(1):c.subj)}</td><td ${td}>${esc(c.aux||'–')}</td><td ${td}>${esc(c.verb||'–')}</td><td ${td}>${esc(c.rest||'–')}</td></tr>`;
+ const cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
+ const fs=`<span style="color:#7851a9;font-weight:700">${esc(F.conj)} ${esc(j(F.front))}</span>`,ms=`<span style="color:#1d4f9c;font-weight:700">${esc(j(F.main))}</span>`;
+ const line=F.order==='front'?`${cap1(fs.replace(/^(<[^>]+>)(\w)/,(m0,a,b)=>a+b.toUpperCase()))}, ${ms}`:`${cap1(ms)} ${fs}`;
+ return `<p style="font-size:19px">${line}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}></th><th ${td}>Head</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr>${row('<span style="color:#7851a9">Extra</span>',F.front)}${row('Main',F.main)}</table><div style="background:#f6f1ff;border-radius:12px;padding:6px 14px"><p><b>${esc(F.conj)}</b> joins two clauses. The purple clause is <i>extra information</i>: it tells us <b>${q}</b> (${what}).</p><p>The <b>main</b> clause (blue) can stand alone: <i>${esc(cap1(j(F.main)))}.</i></p><p>${F.order==='front'?'When the extra clause comes <b>first</b>, we write a <b>comma</b> after it. You can also put it last, without a comma.':'You can also put the extra clause <b>first</b>, but then we need a <b>comma</b> after it.'}</p></div>`;
+}
+
+const REPV=/^(say|says|said|tell|tells|told|think|thinks|thought|know|knows|knew|believe|believes|believed|hope|hopes|hoped|feel|feels|felt|learn|learns|learned|learnt|hear|hears|heard|see|sees|saw|understand|understands|understood|remember|remembers|remembered|forget|forgets|forgot|decide|decides|decided|wish|wishes|wished|notice|notices|noticed|realise|realises|realised|promise|promises|promised|explain|explains|explained|guess|guesses|guessed|discover|discovers|discovered|mean|means|meant|read|reads|worry|worries|worried|agree|agrees|agreed|expect|expects|expected|suppose|supposes|supposed|imagine|imagines|imagined|show|shows|showed)$/;
+function detectThat(text){
+ if(/[?]\s*$/.test(text.trim()))return null;
+ const t=text.trim().replace(/[.!]+$/,'').split(/\s+/);
+ for(let k=1;k<t.length-1;k++){
+  if(!REPV.test(t[k].toLowerCase()))continue;
+  const main=parseClause(t.slice(0,k+1).join(' '));if(!main)continue;
+  let j=k+1,that=false;if(t[j].toLowerCase()==='that'){that=true;j++}
+  const cl=parseClause(t.slice(j).join(' '));if(!cl||!cl.subj)continue;
+  if(/^(what|who|whom|which|where|when|why|how|whose)$/i.test(t[j]))continue;
+  return {main,cl,that};
+ }
+ return null;
+}
+function thatSVG(T){
+ const U2=x=>x.toUpperCase(),hp=c=>c.verb?{v:c.verb,x:c.rest}:{v:c.rest,x:''};
+ const m=T.main,c=T.cl,ch=hp(c);
+ const mainFig=fig(0,U2(m.subj),U2(m.aux),U2(m.verb),(m.rest?`<text x="${195+m.verb.length*6.4+10}" y="108" text-anchor="start" font-size="14" font-weight="bold" fill="#183c35">${m.rest}</text>`:''),{col:'#183c35',sw:4});
+ const inX=ch.x?`<text x="${195+ch.v.length*6.4+10}" y="108" text-anchor="start" font-size="14" font-weight="bold" fill="#183c35">${ch.x}</text>`:'';
+ const smallFig=fig(0,U2(c.subj),U2(c.aux),U2(ch.v),inX,{col:'#7851a9',sw:4});
+ return `<svg viewBox="0 0 640 345" role="img" aria-label="A Stick Man whose hand holds a smaller clause"><g transform="translate(16,40) scale(1.1)">${mainFig}</g>
+ <path d="M236 175 C262 175 262 175 288 175" stroke="#7851a9" stroke-width="3" stroke-dasharray="5 5" fill="none"/>
+ <rect x="290" y="40" width="340" height="266" rx="24" fill="#f6f1ff" stroke="#7851a9" stroke-width="3"/>
+ <rect x="306" y="52" rx="13" width="${T.that?84:132}" height="30" fill="#7851a9"/><text x="320" y="73" font-size="16" font-weight="bold" fill="#fff">${T.that?'THAT':'(THAT)'}</text>
+ <g transform="translate(300,88) scale(.95)">${smallFig}</g></svg>`;
+}
+function thatHTML(T){
+ const td='style="padding:4px 8px"',j=c=>[c.subj,c.aux,c.verb,c.rest].filter(Boolean).join(' '),cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
+ const row=(a,c)=>`<tr><td ${td}><b>${a}</b></td><td ${td}>${esc(/Main|Extra/.test(a)&&!/Inside/.test(a)&&/Main/.test(a)?c.subj.charAt(0).toUpperCase()+c.subj.slice(1):c.subj)}</td><td ${td}>${esc(c.aux||'–')}</td><td ${td}>${esc(c.verb||'–')}</td><td ${td}>${esc(c.rest||'–')}</td></tr>`;
+ const sent=`<span style="color:#1d4f9c;font-weight:700">${esc(cap1(j(T.main)))}</span> <span style="color:#7851a9;font-weight:700">${T.that?'that ':''}${esc(j(T.cl))}</span>`;
+ return `<p style="font-size:19px">${sent}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}></th><th ${td}>Head</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr>${row('Main',T.main)}${row('<span style="color:#7851a9">Inside</span>',T.cl)}</table><div style="background:#f6f1ff;border-radius:12px;padding:6px 14px"><p>The purple clause is the <b>object</b> of <b>${esc(T.main.verb||T.main.aux)}</b>. Ask: <i>${esc(cap1(j(T.main)))} <b>what</b>?</i> → <b>${T.that?'that ':''}${esc(j(T.cl))}</b>.</p><p>It is a whole sentence (with its own Stick Man) living in the main Stick Man’s hand. We call it a <b>noun clause</b>.</p><p><b>that</b> is a small joining word. We can ${T.that?'leave it out':'add it'}: <i>${esc(cap1(j(T.main)))} ${T.that?'':'that '}${esc(j(T.cl))}.</i></p></div>`;
 }
 const pz=document.createElement('div');pz.id='puz';pz.hidden=true;pz.style.cssText='flex-direction:column;gap:6px;margin:6px 0;display:none';const pzShow=v=>{pz.hidden=!v;pz.style.display=v?'flex':'none'};
 PUZ.forEach(P=>{const b=document.createElement('button');b.type='button';b.textContent=P.n;b.style.cssText='background:#f1ecfa;color:#183c35;border:2px solid #7851a9;text-align:left;margin:0';b.onclick=()=>{$('sentence').value=P.t;$('analyse').click();pzShow(false)};pz.appendChild(b)});
