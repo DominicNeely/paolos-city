@@ -474,17 +474,23 @@ function detectThat(text){
  for(let k=1;k<t.length-1;k++){
   if(!REPV.test(t[k].toLowerCase()))continue;
   const main=parseClause(t.slice(0,k+1).join(' '));if(!main)continue;
-  let j=k+1,that=false;if(t[j].toLowerCase()==='that'){that=true;j++}
+  let j=k+1,that=false,obj='';
+  if(/^(tell|tells|told|show|shows|showed|promise|promises|promised|teach|teaches|taught|warn|warns|warned|remind|reminds|reminded|assure|assures|assured|convince|convinces|convinced)$/i.test(t[k])){
+   for(let e=k+2;e<=Math.min(k+4,t.length-2);e++){if(t[e].toLowerCase()==='that'){obj=t.slice(k+1,e).join(' ');j=e;break}}
+   if(!obj&&/^(me|you|him|her|us|them)$/i.test(t[k+1])){obj=t[k+1];j=k+2}
+   if(!obj||j>=t.length)continue;
+   if(t[j].toLowerCase()==='that'){that=true;j++}
+  }else if(t[j].toLowerCase()==='that'){that=true;j++}
   const cl=parseClause(t.slice(j).join(' '));if(!cl||!cl.subj)continue;
   if(/^(what|who|whom|which|where|when|why|how|whose)$/i.test(t[j]))continue;
-  return {main,cl,that};
+  return {main,cl,that,obj};
  }
  return null;
 }
 function thatSVG(T){
  const U2=x=>x.toUpperCase(),hp=c=>c.verb?{v:c.verb,x:c.rest}:{v:c.rest,x:''};
  const m=T.main,c=T.cl,ch=hp(c);
- const mainFig=fig(0,U2(m.subj),U2(m.aux),U2(m.verb),(m.rest?`<text x="${195+m.verb.length*6.4+10}" y="108" text-anchor="start" font-size="14" font-weight="bold" fill="#183c35">${m.rest}</text>`:''),{col:'#183c35',sw:4});
+ const mainFig=fig(0,U2(m.subj),U2(m.aux),U2(m.verb),(m.rest?`<text x="${195+m.verb.length*6.4+10}" y="108" text-anchor="start" font-size="14" font-weight="bold" fill="#183c35">${m.rest}</text>`:'')+(T.obj?`<text x="175" y="140" text-anchor="middle" font-size="14" font-weight="bold" fill="#965b00">${T.obj}</text>`:''),{col:'#183c35',sw:4});
  const inX=ch.x?`<text x="${195+ch.v.length*6.4+10}" y="108" text-anchor="start" font-size="14" font-weight="bold" fill="#183c35">${ch.x}</text>`:'';
  const smallFig=fig(0,U2(c.subj),U2(c.aux),U2(ch.v),inX,{col:'#7851a9',sw:4});
  return `<svg viewBox="0 0 640 345" role="img" aria-label="A Stick Man whose hand holds a smaller clause"><g transform="translate(16,40) scale(1.1)">${mainFig}</g>
@@ -496,8 +502,8 @@ function thatSVG(T){
 function thatHTML(T){
  const td='style="padding:4px 8px"',j=c=>[c.subj,c.aux,c.verb,c.rest].filter(Boolean).join(' '),cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
  const row=(a,c)=>`<tr><td ${td}><b>${a}</b></td><td ${td}>${esc(/Main|Extra/.test(a)&&!/Inside/.test(a)&&/Main/.test(a)?c.subj.charAt(0).toUpperCase()+c.subj.slice(1):c.subj)}</td><td ${td}>${esc(c.aux||'–')}</td><td ${td}>${esc(c.verb||'–')}</td><td ${td}>${esc(c.rest||'–')}</td></tr>`;
- const sent=`<span style="color:#1d4f9c;font-weight:700">${esc(cap1(j(T.main)))}</span> <span style="color:#7851a9;font-weight:700">${T.that?'that ':''}${esc(j(T.cl))}</span>`;
- return `<p style="font-size:19px">${sent}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}></th><th ${td}>Head</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr>${row('Main',T.main)}${row('<span style="color:#7851a9">Inside</span>',T.cl)}</table><div style="background:#f6f1ff;border-radius:12px;padding:6px 14px"><p>The purple clause is the <b>object</b> of <b>${esc(T.main.verb||T.main.aux)}</b>. Ask: <i>${esc(cap1(j(T.main)))} <b>what</b>?</i> → <b>${T.that?'that ':''}${esc(j(T.cl))}</b>.</p><p>It is a whole sentence (with its own Stick Man) living in the main Stick Man’s hand. We call it a <b>noun clause</b>.</p><p><b>that</b> is a small joining word. We can ${T.that?'leave it out':'add it'}: <i>${esc(cap1(j(T.main)))} ${T.that?'':'that '}${esc(j(T.cl))}.</i></p></div>`;
+ const sent=`<span style="color:#1d4f9c;font-weight:700">${esc(cap1(j(T.main)))}${T.obj?' <span style="color:#965b00">'+esc(T.obj)+'</span>':''}</span> <span style="color:#7851a9;font-weight:700">${T.that?'that ':''}${esc(j(T.cl))}</span>`;
+ return `<p style="font-size:19px">${sent}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}></th><th ${td}>Head</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr>${row('Main',T.obj?Object.assign({},T.main,{rest:T.obj}):T.main)}${row('<span style="color:#7851a9">Inside</span>',T.cl)}</table><div style="background:#f6f1ff;border-radius:12px;padding:6px 14px">${T.obj?`<p><b>${esc(T.obj)}</b> is the first object: it tells us <b>WHO</b> was ${esc(T.main.verb==='told'||/^tell/.test(T.main.verb)?'told':'told')}. We write it under the hand.</p>`:''}<p>The purple clause is the <b>object</b> of <b>${esc(T.main.verb||T.main.aux)}</b>. Ask: <i>${esc(cap1(j(T.main)))} <b>what</b>?</i> → <b>${T.that?'that ':''}${esc(j(T.cl))}</b>.</p><p>It is a whole sentence (with its own Stick Man) living in the main Stick Man’s hand. We call it a <b>noun clause</b>.</p><p><b>that</b> is a small joining word. We can ${T.that?'leave it out':'add it'}: <i>${esc(cap1(j(T.main)))}${T.obj?' '+esc(T.obj):''} ${T.that?'':'that '}${esc(j(T.cl))}.</i></p></div>`;
 }
 const pz=document.createElement('div');pz.id='puz';pz.hidden=true;pz.style.cssText='flex-direction:column;gap:6px;margin:6px 0;display:none';const pzShow=v=>{pz.hidden=!v;pz.style.display=v?'flex':'none'};
 PUZ.forEach(P=>{const b=document.createElement('button');b.type='button';b.textContent=P.n;b.style.cssText='background:#f1ecfa;color:#183c35;border:2px solid #7851a9;text-align:left;margin:0';b.onclick=()=>{$('sentence').value=P.t;$('analyse').click();pzShow(false)};pz.appendChild(b)});
