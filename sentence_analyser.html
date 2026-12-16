@@ -329,14 +329,14 @@ function fig(g,subj,aux,verb,extra,o){ // a Stick Man in a 0..250 x 0..210 box; 
  const c=o.col,sw=o.sw;
  const fs=(txt,max,w)=>Math.max(8,Math.min(max,w/Math.max(1,txt.length)*1.75));
  return `<g stroke="${c}" stroke-width="${sw}" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path d="M75 92L115 120H195"/></g><circle cx="115" cy="120" r="5" fill="#d49a29"/>
- <g font-weight="bold" text-anchor="middle"><text x="75" y="52" font-size="${fs(subj,17,70)}" fill="${c}">${subj}</text>${aux?`<text x="115" y="142" font-size="17" fill="#965b00">${aux}</text>`:''}<text x="195" y="108" font-size="${fs(verb,17,70)}" fill="#176b60">${verb}</text></g>${extra||''}`;
+ <g font-weight="bold" text-anchor="middle">${subj.length>9&&subj.includes(' ')?(()=>{const w=subj.split(' '),h=Math.ceil(w.length/2),a=w.slice(0,h).join(' '),b2=w.slice(h).join(' '),f=Math.max(9,Math.min(14,44/Math.max(a.length,b2.length)*1.75));return `<text x="75" y="${48-1}" font-size="${f}" fill="${c}">${a}</text><text x="75" y="${48+f}" font-size="${f}" fill="${c}">${b2}</text>`})():`<text x="75" y="52" font-size="${fs(subj,17,70)}" fill="${c}">${subj}</text>`}${aux?`<text x="115" y="142" font-size="17" fill="#965b00">${aux}</text>`:''}<text x="195" y="108" font-size="${fs(verb,17,70)}" fill="#176b60">${verb}</text></g>${extra||''}`;
 }
 function nestSVG(S){
  const npT=U(S.np.join(' ')),inner=[S.s,S.ia,S.iv,...(S.ir||[])].filter(Boolean).join(' ');
  const rest=S.rest.join(' ');
  const words=npT.split(' '),half=Math.ceil(words.length/2);
  const lines=npT.length>9&&words.length>1?[words.slice(0,half).join(' '),words.slice(half).join(' ')]:[npT];
- const hf=Math.max(8,Math.min(14,54/Math.max(...lines.map(l=>l.length))*1.75));
+ const hf=Math.max(8,Math.min(14,44/Math.max(...lines.map(l=>l.length))*1.75));
  const hx=S.mv?Math.max(222,195+S.mv.length*3.9+8):170,rf=Math.max(9,Math.min(14,(640-30-hx*1.5)/1.5/Math.max(1,rest.length)*1.7));
  const big=`<g transform="translate(30,40) scale(1.5)"><circle cx="75" cy="48" r="47" fill="none" stroke="#7851a9" stroke-width="2.4" stroke-dasharray="6 5"/>`+
   `<g stroke="#183c35" stroke-width="3.4" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path d="M75 92L115 120H195"/></g><circle cx="115" cy="120" r="4.5" fill="#d49a29"/>`+
@@ -347,7 +347,7 @@ function nestSVG(S){
   `<text x="232" y="58" font-size="21" font-weight="bold" fill="#7851a9">⟨ ${U(inner)} ⟩</text>`;
  const zoom=`<ellipse cx="320" cy="480" rx="290" ry="132" fill="#f6f1ff" stroke="#7851a9" stroke-width="3"/>
   <text x="320" y="372" text-anchor="middle" font-size="19" font-weight="bold" fill="#7851a9">🔍 INSIDE THE HEAD</text>
-  <g transform="translate(195,388) scale(.98)">${fig(0,U(S.s),U(S.ia),U(S.iv),(S.ir&&S.ir.length?`<text x="${195+S.iv.length*4.2+6}" y="108" text-anchor="start" font-size="${Math.max(12,Math.min(17,300/Math.max(1,S.ir.join(' ').length)*1.8))}" font-weight="bold" fill="#183c35">${S.ir.join(' ')}</text>`:''),{col:'#7851a9',sw:4})}</g>`;
+  <g transform="translate(195,388) scale(.98)">${fig(0,U(S.s),U(S.ia),U(S.iv),(S.ir&&S.ir.length?`<text x="${195+S.iv.length*6.4+10}" y="108" text-anchor="start" font-size="${Math.max(12,Math.min(17,300/Math.max(1,S.ir.join(' ').length)*1.8))}" font-weight="bold" fill="#183c35">${S.ir.join(' ')}</text>`:''),{col:'#7851a9',sw:4})}</g>`;
  return `<svg viewBox="0 0 640 625" role="img" aria-label="A Stick Man with a smaller Stick Man inside its head">${big}${zoom}</svg>`;
 }
 const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
@@ -369,12 +369,63 @@ const mainSecs=[...document.querySelectorAll('main > section')].slice(2);const s
 const fb=document.createElement('button');fb.id='famous';fb.type='button';fb.textContent='🧠 Try a famous puzzle sentence';fb.style.cssText='background:#f1ecfa;color:#183c35;border:2px solid #7851a9;margin-top:8px';
 $('status').before(fb);
 function nestRun(){
+ const P=puzzleFor($('sentence').value);
+ if(P){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent=P.S?'🧠 Puzzle: a sentence inside the subject':'🧠 Famous puzzle sentence';$('nestLead').textContent=P.lead;$('nestFig').innerHTML=P.S?nestSVG(P.S):simpleSVG(P);$('nestTxt').innerHTML=(P.S?nestHTML(P.S):simpleHTML(P))+'<div style="background:#f6f1ff;border-radius:12px;padding:6px 14px;margin-top:8px"><b>🧠 Puzzle explained</b>'+P.why+'</div>';$('status').textContent='Famous puzzle sentence recognised.';return}
  const S=detectNest($('sentence').value)||detectRel($('sentence').value);
+ sec.querySelector('h2').textContent='🔍 A sentence inside the subject';
  if(S){sec.hidden=false;setMain(true);$('nestLead').textContent='The subject is long: it has a smaller sentence inside it. The dashed purple ring on the head shows it. Zoom in to see the small Stick Man.';$('nestFig').innerHTML=nestSVG(S);$('nestTxt').innerHTML=nestHTML(S);$('status').textContent='Sentence inside the subject recognised.'}
  else{sec.hidden=true;setMain(false)}
  const cur=window.__cur&&window.__cur();
 }
 $('analyse').addEventListener('click',()=>{setTimeout(()=>{nestRun();if(/^there$/i.test(($('subject').value||'').trim())&&!sec.hidden===false&&document.getElementById('status').textContent.length<60)$('status').textContent+=' THERE is a dummy subject: it takes the subject place, and the real subject is the thing after the verb.'},0)});
-fb.onclick=()=>{$('sentence').value='All the faith he had had had had no effect on his life.';$('analyse').click()};
+
+const PUZ=[
+ {t:'All the faith he had had had had no effect on his life.',n:'🧠 All the faith he had had had had…',auto:true},
+ {t:'Buffalo buffalo Buffalo buffalo buffalo buffalo Buffalo buffalo.',n:'🦬 Buffalo buffalo Buffalo buffalo…',
+  S:{np:['Buffalo','buffalo'],s:'Buffalo buffalo',ia:'',iv:'buffalo',ir:[],ma:'',mv:'buffalo',rest:['Buffalo','buffalo']},
+  lead:'This is a real, correct English sentence made of ONE word! Zoom in to see the small Stick Man inside the head.',
+  why:'<p><b>Three different words:</b> <b>Buffalo</b> (capital B) = a city in New York. <b>buffalo</b> = the animal (a bison). <b>buffalo</b> = a verb meaning “to frighten or bully”.</p><p><b>It means:</b> Bison from Buffalo (that) bison from Buffalo frighten, frighten bison from Buffalo.</p>'},
+ {t:'The horse raced past the barn fell.',n:'🐴 The horse raced past the barn fell.',
+  S:{np:['The','horse'],s:'which',ia:'was',iv:'raced',ir:['past','the','barn'],ma:'',mv:'fell',rest:[],rel:'which'},
+  lead:'Your brain thinks “raced” is the main verb. Then “fell” arrives and the sentence seems broken!',
+  why:'<p><b>The trick:</b> “raced past the barn” is a small sentence hiding inside the subject. It means “<i>which was raced past the barn</i>” (somebody raced the horse).</p><p><b>The main verb is FELL.</b> The horse (that somebody raced past the barn) fell.</p>'},
+ {t:'The old man the boat.',n:'⛵ The old man the boat.',
+  simple:{subj:'The old',aux:'',verb:'man',rest:'the boat'},
+  lead:'It looks wrong, but it is correct. The Stick Man shows why.',
+  why:'<p><b>The trick:</b> “the old” is the subject (old people). <b>man</b> is a VERB here: it means “to work on or run (a ship)”.</p><p><b>It means:</b> The old people work on the boat.</p>'},
+ {t:'The complex houses married and single soldiers and their families.',n:'🏠 The complex houses married…',
+  simple:{subj:'The complex',aux:'',verb:'houses',rest:'married and single soldiers and their families'},
+  lead:'Two words can look like nouns, but one is really a verb.',
+  why:'<p><b>The trick:</b> “complex” is a NOUN (a group of buildings) and “houses” is a VERB (= gives homes to).</p><p><b>It means:</b> The building complex gives homes to married soldiers, single soldiers and their families.</p>'},
+ {t:'Colourless green ideas sleep furiously.',n:'💤 Colourless green ideas sleep furiously.',
+  simple:{subj:'Colourless green ideas',aux:'',verb:'sleep',rest:'furiously'},
+  lead:'The grammar is perfect, but the meaning is silly!',
+  why:'<p><b>Grammar is not the same as meaning.</b> Subject (head) + verb (hand) + adverb = a correct sentence, even if ideas cannot really sleep.</p><p>A famous linguist, Noam Chomsky, used this sentence in 1957 to show exactly that.</p>'}
+];
+const pkey=x=>norm(x).replace(/[.!?]/g,'').trim();
+const puzzleFor=x=>PUZ.find(P=>(P.S||P.simple)&&pkey(P.t)===pkey(x));
+function simpleSVG(P){
+ const c=P.simple,words=U(c.subj).split(' '),half=Math.ceil(words.length/2);
+ const sl=U(c.subj).length>9&&words.length>1?[words.slice(0,half).join(' '),words.slice(half).join(' ')]:[U(c.subj)];
+ const hf=Math.max(8,Math.min(14,44/Math.max(...sl.map(l=>l.length))*1.75));
+ const hx=195+c.verb.length*3.9+8,rw=c.rest.split(' '),rl=[];let cur='';
+ rw.forEach(w=>{if((cur+' '+w).trim().length>22){rl.push(cur.trim());cur=w}else cur+=' '+w});if(cur.trim())rl.push(cur.trim());
+ const rf=Math.max(9,Math.min(14,(610-30-hx*1.5)/1.5/Math.max(...rl.map(l=>l.length))*1.7));
+ return `<svg viewBox="0 0 640 330" role="img" aria-label="A Stick Man showing the sentence"><g transform="translate(30,40) scale(1.5)"><g stroke="#183c35" stroke-width="3.4" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path d="M75 92L115 120H195"/></g><circle cx="115" cy="120" r="4.5" fill="#d49a29"/><g font-weight="bold" text-anchor="middle">`+
+ sl.map((l,i)=>`<text x="75" y="${sl.length===1?52:46+i*(hf+1)}" font-size="${hf}" fill="#183c35">${l}</text>`).join('')+
+ (c.aux?`<text x="115" y="141" font-size="13" fill="#965b00">${U(c.aux)}</text>`:'')+
+ `<text x="195" y="108" font-size="13" fill="#176b60">${U(c.verb)}</text>`+
+ rl.map((l,i)=>`<text x="${hx}" y="${108+i*(rf+3)}" text-anchor="start" font-size="${rf}" fill="#183c35">${l}</text>`).join('')+`</g></g></svg>`;
+}
+function simpleHTML(P){
+ const c=P.simple,td='style="padding:4px 8px"';
+ return `<p style="font-size:19px"><span style="color:#1d4f9c;font-weight:700">${esc(c.subj)}</span> <span style="color:#176b60;font-weight:700">${esc(c.verb)}</span> ${esc(c.rest)}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}>Subject (head)</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr><tr><td ${td}>${esc(c.subj)}</td><td ${td}>–</td><td ${td}>${esc(c.verb)}</td><td ${td}>${esc(c.rest)}</td></tr></table>`;
+}
+const pz=document.createElement('div');pz.id='puz';pz.hidden=true;pz.style.cssText='display:flex;flex-direction:column;gap:6px;margin:6px 0';
+PUZ.forEach(P=>{const b=document.createElement('button');b.type='button';b.textContent=P.n;b.style.cssText='background:#f1ecfa;color:#183c35;border:2px solid #7851a9;text-align:left;margin:0';b.onclick=()=>{$('sentence').value=P.t;$('analyse').click();pz.hidden=true};pz.appendChild(b)});
+fb.after(pz);
+fb.textContent='🧠 Famous puzzle sentences ▾';
+fb.onclick=()=>{pz.hidden=!pz.hidden};
+
 })();
 </script></html>
