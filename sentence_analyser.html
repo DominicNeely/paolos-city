@@ -19,11 +19,13 @@ const regular=`explain describe express discuss mention answer ask accept agree 
 regular.push(...`abandon absorb abuse access accompany accomplish accuse achieve acknowledge acquire activate address administer adopt advance advertise advocate allocate alter amaze amuse anticipate appeal appoint appreciate approach approve assess assign assist associate assure attach attempt attract audit authorise authorize await back ban bathe beg bend blame bless block bloom boast book boost bother bounce bow brake branch broadcast budget bump burn burst bury calculate capture carve cast cater caution certify chart chat cheat claim clarify classify click coach collapse colour color comfort commit compete compose compromise conceal conclude conduct confess confront conserve consist construct consult consume contact contain contest contribute convert convince cope cost cough counsel crack crash crawl criticise criticize crop cure curl cycle debate decay deceive declare decline defeat defend define demonstrate depart deposit deserve detect determine devote diagnose differ direct disagree disappoint discharge disclose discourage discriminate dismiss display dispose dispute disturb dive donate double doubt drag drain draw drift drown dump edit elect eliminate embarrass emerge emphasise emphasize encounter engage enhance ensure establish estimate evaluate exchange exclude excuse expand experiment export expose extend extract fade fancy farm favour favor feature fence file finance fire float flood flourish flow focus fool forbid forecast forgive frame freeze frighten fry fund furnish govern graduate grant grasp grind guarantee guard guide hammer harm harvest heal hesitate highlight hire honour honor hook host hunt illustrate import impress imprison incorporate indicate influence inherit injure inspect inspire install instruct insure integrate intend interpret interrupt interview invest investigate isolate issue jail jam joke justify label launch leak lease level license lick lighten load locate lodge log maintain manufacture march massage master melt migrate minimise minimize model modify mount multiply murder negotiate nominate nurse object occupy offend operate oppose opt outline overcome owe own paddle participate patrol pedal peel persuade photograph pile pin pitch place plug polish possess postpone praise pray preserve pretend process prohibit project promote propose prosecute purchase qualify question quit quote rank react reassure rebuild recall recognise recommend reconcile recover recruit recycle refer reform register regret regulate reject release relieve rely renew repay represent reproduce research reserve resign resist resolve restore restrict retire review revise reward risk roast rob rock rotate row ruin sack sail satisfy scan scare scatter schedule scratch scream screen seal secure seize sense sentence shelter shift ship shock shoot shop shrink signal simplify sink sketch ski slice slide slip smash sniff soak soar spin split spoil sponsor spray stamp stare steer stir store strengthen strike struggle submit subscribe subtract supervise suspend swallow swear sweep swell tackle tap target tease telephone tempt tend terminate terrify tick tie tolerate toss trace trade transfer transform transport trap trim twist underline undertake unite unpack urge vanish vary verify volunteer vote wander warm water whisper withdraw witness worship wound yield zoom`.split(/\s+/));
 const irregular=`break broke breaks broken|bring brought brings brought|catch caught catches caught|choose chose chooses chosen|feel felt feels felt|hold held holds held|keep kept keeps kept|leave left leaves left|lose lost loses lost|pay paid pays paid|send sent sends sent|sit sat sits sat|stand stood stands stood|wear wore wears worn|win won wins won|begin began begins begun|fall fell falls fallen|fly flew flies flown|grow grew grows grown|hear heard hears heard|hurt hurt hurts hurt|let let lets let|ride rode rides ridden|rise rose rises risen|sell sold sells sold|show showed shows shown|shut shut shuts shut|throw threw throws thrown|understand understood understands understood|wake woke wakes woken|build built builds built|feed fed feeds fed|hide hid hides hidden|lead led leads led|lend lent lends lent|mean meant means meant|shake shook shakes shaken|spread spread spreads spread|hang hung hangs hung|prove proved proves proven`.split('|').map(x=>x.split(' '));
 irregular.push(...`bend bent bends bent|broadcast broadcast broadcasts broadcast|burn burnt burns burnt|burst burst bursts burst|cast cast casts cast|cost cost costs cost|draw drew draws drawn|dive dived dives dived|forbid forbade forbids forbidden|forecast forecast forecasts forecast|forgive forgave forgives forgiven|freeze froze freezes frozen|grind ground grinds ground|overcome overcame overcomes overcome|quit quit quits quit|rebuild rebuilt rebuilds rebuilt|repay repaid repays repaid|shoot shot shoots shot|shrink shrank shrinks shrunk|sink sank sinks sunk|slide slid slides slid|spin spun spins spun|split split splits split|spoil spoilt spoils spoilt|strike struck strikes struck|swear swore swears sworn|sweep swept sweeps swept|swell swelled swells swollen|undertake undertook undertakes undertaken|withdraw withdrew withdraws withdrawn`.split('|').map(x=>x.split(' ')));
+irregular.push(...`beat beat beats beaten|bite bit bites bitten|bleed bled bleeds bled|dig dug digs dug|dream dreamed dreams dreamed|hit hit hits hit|ring rang rings rung|seek sought seeks sought|spend spent spends spent|smell smelled smells smelled|boo booed boos booed|dial dialled dials dialled|sweep swept sweeps swept|hang hung hangs hung|spin spun spins spun|stick stuck sticks stuck|swing swung swings swung|shine shone shines shone|tear tore tears torn|wear wore wears worn|lend lent lends lent|lay laid lays laid|lie lay lies lain|let let lets let|shut shut shuts shut|set set sets set|put put puts put|hurt hurt hurts hurt|quit quit quits quit|split split splits split|spread spread spreads spread|forgive forgave forgives forgiven|freeze froze freezes frozen|steal stole steals stolen|shake shook shakes shaken|throw threw throws thrown|blow blew blows blown|grow grew grows grown|know knew knows known|fly flew flies flown|swear swore swears sworn|ride rode rides ridden|rise rose rises risen|drive drove drives driven|wake woke wakes woken`.split('|').map(x=>x.split(' ')));
 for(const l of irregular)if(!lex.some(x=>x[0]===l[0]))lex.push(l);
-for(const b of regular){if(lex.some(x=>x[0]===b))continue;let third=/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ies':/(s|sh|ch|x|z|o)$/.test(b)?b+'es':b+'s';let past=/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ied':/e$/.test(b)?b+'d':/^(plan|drop|rub|nod|skip|wrap|step|prefer|occur|cancel|travel|admit|commit|submit|regret|refer|transfer|patrol|label|model|pin|plug|tap|trap|trim|slip|shop|rob|jam|bat|beg|ban|stop|chat|clap|drag|grip|hug|hop|rip|slam|snap|spot|stir|swap)$/.test(b)?b+b.at(-1)+'ed':b+'ed';lex.push([b,past,third,past]);}
+regular.push(...`adore applaud bandage bark blink button buzz chant chew chop clap comb congratulate delete dislike download dry email envy fish glance grate grill growl hiss hop hug hum iron jog lack meow miaow mop nap peek pinch plant post punch queue race rinse roam score shave shiver skate sneeze snore splash stomp suppose surf sweat text tickle tiptoe toast tremble trip tumble unplug untie wag whistle wink yawn zip`.split(' '));
+for(const b of regular){if(lex.some(x=>x[0]===b))continue;let third=/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ies':/(s|sh|ch|x|z|o)$/.test(b)?b+'es':b+'s';let past=/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ied':/e$/.test(b)?b+'d':/^(chop|clap|jog|nap|zip|wag|trip|hum|mop|hop|hug|unplug|grip|plan|drop|rub|nod|skip|wrap|step|prefer|occur|cancel|travel|admit|commit|submit|regret|refer|transfer|patrol|label|model|pin|plug|tap|trap|trim|slip|shop|rob|jam|bat|beg|ban|stop|chat|clap|drag|grip|hug|hop|rip|slam|snap|spot|stir|swap)$/.test(b)?b+b.at(-1)+'ed':b+'ed';lex.push([b,past,third,past]);}
 
 const auxSet=new Set('am is are was were do does did have has had can could will would shall should may might must'.split(' '));
-function guessOld(raw,isQ){let t=raw.split(' '),neg=false,con=false,a='',sub=[],tail=[];const inv=Object.fromEntries(Object.entries(contractions).map(([k,v])=>[v,k]));inv["shan't"]='shall';function expand(w){if(inv[w]){neg=con=true;return inv[w]}if(w==='cannot'){neg=true;return 'can'}return w}t=t.map(expand);if(isQ){a=t.shift();if(!auxSet.has(a))return null;}const pron=/^(i|you|he|she|it|we|they|there)$/;const det=/^(the|a|an|my|your|his|her|its|our|their|this|that|these|those|some)$/;const verbish=w=>auxSet.has(w)||lex.some(l=>l.includes(w))||/ing$/.test(w||'');if(pron.test(t[0]))sub=[t.shift()];else if(det.test(t[0])){sub.push(t.shift());if(!t.length)return null;sub.push(t.shift());while(t.length&&!verbish(t[0])&&t[0]!=='not'&&sub.length<4&&!isQ)sub.push(t.shift());if(isQ&&t.length>1&&!verbish(t[0])&&verbish(t[1]))sub.push(t.shift());}else return null;if(!isQ&&auxSet.has(t[0])){const hv=(['has','have','had'].includes(t[0])&&t[1]!=='not'&&t[1]!=='been'&&!lex.some(x=>x[3]===t[1]))||(['do','does','did'].includes(t[0])&&t[1]!=='not'&&!lex.some(x=>x[0]===t[1]));if(!hv||neg)a=t.shift()}if(t[0]==='not'){neg=true;t.shift()}if(!t.length)return null;let subject=cap(sub.join(' '));let third=/^(he|she|it)$/.test(sub[0])||(det.test(sub[0])&&!/s$/.test(sub.at(-1))&&!/^(these|those)$/.test(sub[0]));let v='',o='',base='',d='';let w=t[0],l=lex.find(x=>x.includes(w));if(['do','does','did'].includes(a)&&(isQ||neg||!l||w!==l[0])){if(!l||w!==l[0])return null;d=a;base=w;v=a==='did'?l[1]:a==='does'?l[2]:w;a='';t.shift();}else if(!a){if(!l)return null;v=t.shift();base=l[0];d=v===l[1]&&v!==l[0]?'did':third?'does':'do';}else if(['am','is','are','was','were'].includes(a)&&!(/ing$/.test(w)||lex.some(x=>x[3]===w))){v='';}else if(['has','have','had'].includes(a)&&!(/^(been)$/.test(w)||lex.some(x=>x[3]===w))){return null;}else{let chain=[];while(t.length&&/^(be|been|being|have)$/.test(t[0]))chain.push(t.shift());if(t.length)chain.push(t.shift());v=chain.join(' ');}o=t.join(' ');return {r:[subject,a,v,o,base,d],q:isQ,n:neg,c:con};}
+function guessOld(raw,isQ){let t=raw.split(' '),neg=false,con=false,a='',sub=[],tail=[];const inv=Object.fromEntries(Object.entries(contractions).map(([k,v])=>[v,k]));inv["shan't"]='shall';function expand(w){if(inv[w]){neg=con=true;return inv[w]}if(w==='cannot'){neg=true;return 'can'}return w}t=t.map(expand);if(isQ){a=t.shift();if(!auxSet.has(a))return null;}const pron=/^(i|you|he|she|it|we|they|there)$/;const det=/^(the|a|an|my|your|his|her|its|our|their|this|that|these|those|some)$/;const verbish=w=>auxSet.has(w)||lex.some(l=>l.includes(w))||/ing$/.test(w||'');if(pron.test(t[0])||(/^(this|that|these|those)$/.test(t[0])&&/^(is|are|was|were)$/.test(t[1]||'')))sub=[t.shift()];else if(det.test(t[0])){sub.push(t.shift());if(!t.length)return null;sub.push(t.shift());while(t.length&&!verbish(t[0])&&t[0]!=='not'&&sub.length<4&&!isQ)sub.push(t.shift());if(isQ&&t.length>1&&!verbish(t[0])&&verbish(t[1]))sub.push(t.shift());}else return null;if(!isQ&&auxSet.has(t[0])){const hv=(['has','have','had'].includes(t[0])&&t[1]!=='not'&&t[1]!=='been'&&!lex.some(x=>x[3]===t[1]))||(['do','does','did'].includes(t[0])&&t[1]!=='not'&&!lex.some(x=>x[0]===t[1]));if(!hv||neg)a=t.shift()}if(t[0]==='not'){neg=true;t.shift()}if(!t.length)return null;let subject=cap(sub.join(' '));let third=/^(he|she|it)$/.test(sub[0])||(det.test(sub[0])&&!/s$/.test(sub.at(-1))&&!/^(these|those)$/.test(sub[0]));let v='',o='',base='',d='';let w=t[0],l=lex.find(x=>x.includes(w));if(['do','does','did'].includes(a)&&(isQ||neg||!l||w!==l[0])){if(!l||w!==l[0])return null;d=a;base=w;v=a==='did'?l[1]:a==='does'?l[2]:w;a='';t.shift();}else if(!a){if(!l)return null;v=t.shift();base=l[0];d=v===l[1]&&v!==l[0]?'did':third?'does':'do';}else if(['am','is','are','was','were'].includes(a)&&!(/ing$/.test(w)||lex.some(x=>x[3]===w))){v='';}else if(['has','have','had'].includes(a)&&!(/^(been)$/.test(w)||lex.some(x=>x[3]===w))){return null;}else{let chain=[];while(t.length&&/^(be|been|being|have)$/.test(t[0]))chain.push(t.shift());if(t.length)chain.push(t.shift());v=chain.join(' ');}o=t.join(' ');return {r:[subject,a,v,o,base,d],q:isQ,n:neg,c:con};}
 
 const NOTSUBJ=/^(i|you|he|she|it|we|they|me|him|her|us|them|am|is|are|was|were|be|been|being|do|does|did|have|has|had|can|could|will|would|shall|should|may|might|must|not|no|yes|please|maybe|perhaps|and|or|but|so|if|when|while|because|then|than|who|whom|whose|what|where|why|how|which|yesterday|today|tomorrow|tonight|now|always|never|often|usually|sometimes|every|last|next|there|here|let|dont|doesnt|didnt|isnt|arent|wasnt|werent|cant|wont|first|later|soon|again|also|just|still|even|only|once|twice|already|almost|really|very|too|well|okay|ok|hello|hi|oh)$/;
 function openNoun(sub){
@@ -41,7 +43,7 @@ function guess(raw,isQ){
  const pron=/^(i|you|he|she|it|we|they|there)$/;
  const prep=/^(in|on|at|with|near|of|from|under|behind|beside|by|for)$/;
  const nouns=/^(children|people|men|women|students|teachers|dogs|cats|boys|girls|friends|parents|workers|birds|robots|brothers|sisters|family|everyone|someone|nobody)$/;
- if(pron.test(tokens[offset])&&!['and','or'].includes(tokens[offset+1]))return guessOld(raw,isQ);
+ if((pron.test(tokens[offset])||(/^(this|that|these|those)$/.test(tokens[offset])&&/^(is|are|was|were)$/.test(tokens[offset+1]||'')))&&!['and','or'].includes(tokens[offset+1]))return guessOld(raw,isQ);
  for(let end=offset+1;end<tokens.length;end++){
   const sub=tokens.slice(offset,end), next=tokens[end];
   const knownStart=det.test(sub[0])||nouns.test(sub[0])||pron.test(sub[0]);
@@ -376,6 +378,7 @@ function nestRun(){
  if(F){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent='🔗 Two clauses joined';$('nestLead').textContent='This sentence has two Stick Men: a purple one for the extra clause and a main one.';$('nestFig').innerHTML=clauseSVG(F.front,F.conj)+simpleSVG({simple:{subj:F.main.subj,aux:F.main.aux,verb:F.main.verb,rest:F.main.rest}});$('nestTxt').innerHTML=frontHTML(F);$('status').textContent='Two clauses recognised.';return}
  const TH=F?null:detectThat($('sentence').value);
  if(TH){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent='💬 A sentence in the hand';$('nestLead').textContent='The big Stick Man holds a whole smaller sentence in his hand. That smaller sentence has its own Stick Man.';$('nestFig').innerHTML=thatSVG(TH);$('nestTxt').innerHTML=thatHTML(TH);$('status').textContent='Noun clause recognised.';return}
+ if(typeof current!=='undefined'&&current===null){const X=extraRun($('sentence').value);if(X){sec.hidden=false;setMain(true);sec.querySelector('h2').textContent=X.h2;$('nestLead').textContent=X.lead;$('nestFig').innerHTML=X.fig;$('nestTxt').innerHTML=X.txt;$('status').textContent=X.status;return}}
  const S=detectNest($('sentence').value)||detectRel($('sentence').value);
  sec.querySelector('h2').textContent='🔍 A sentence inside the subject';
  if(S){sec.hidden=false;setMain(true);$('nestLead').textContent='The subject is long: it has a smaller sentence inside it. The dashed purple ring on the head shows it. Zoom in to see the small Stick Man.';$('nestFig').innerHTML=nestSVG(S);$('nestTxt').innerHTML=nestHTML(S);$('status').textContent='Sentence inside the subject recognised.'}
@@ -481,6 +484,7 @@ function detectThat(text){
    if(!obj||j>=t.length)continue;
    if(t[j].toLowerCase()==='that'){that=true;j++}
   }else if(t[j].toLowerCase()==='that'){that=true;j++}
+  if(/\b(who|which|that|whom)\b/i.test(t.slice(j).join(' ')))continue;
   const cl=parseClause(t.slice(j).join(' '));if(!cl||!cl.subj)continue;
   if(/^(what|who|whom|which|where|when|why|how|whose)$/i.test(t[j]))continue;
   return {main,cl,that,obj};
@@ -489,14 +493,14 @@ function detectThat(text){
 }
 function thatSVG(T){
  const U2=x=>x.toUpperCase(),hp=c=>c.verb?{v:c.verb,x:c.rest}:{v:c.rest,x:''};
- const m=T.main,c=T.cl,ch=hp(c);
+ let m=T.main;if(!m.verb&&m.rest)m=Object.assign({},m,{verb:m.rest,rest:''});const c=T.cl,ch=hp(c);if(T.relKind==='obj'&&!ch.x&&c.verb)ch.x='( ___ )';
  const mainFig=fig(0,U2(m.subj),U2(m.aux),U2(m.verb),(m.rest?`<text x="${195+m.verb.length*6.4+10}" y="108" text-anchor="start" font-size="14" font-weight="bold" fill="#183c35">${m.rest}</text>`:'')+(T.obj?`<text x="175" y="140" text-anchor="middle" font-size="14" font-weight="bold" fill="#965b00">${T.obj}</text>`:''),{col:'#183c35',sw:4});
  const inX=ch.x?`<text x="${195+ch.v.length*6.4+10}" y="108" text-anchor="start" font-size="14" font-weight="bold" fill="#183c35">${ch.x}</text>`:'';
  const smallFig=fig(0,U2(c.subj),U2(c.aux),U2(ch.v),inX,{col:'#7851a9',sw:4});
  return `<svg viewBox="0 0 640 345" role="img" aria-label="A Stick Man whose hand holds a smaller clause"><g transform="translate(16,40) scale(1.1)">${mainFig}</g>
  <path d="M236 175 C262 175 262 175 288 175" stroke="#7851a9" stroke-width="3" stroke-dasharray="5 5" fill="none"/>
  <rect x="290" y="40" width="340" height="266" rx="24" fill="#f6f1ff" stroke="#7851a9" stroke-width="3"/>
- <rect x="306" y="52" rx="13" width="${T.that?84:132}" height="30" fill="#7851a9"/><text x="320" y="73" font-size="16" font-weight="bold" fill="#fff">${T.that?'THAT':'(THAT)'}</text>
+ <rect x="306" y="52" rx="13" width="${T.that?Math.max(84,28+(T.rel||'that').length*13):132}" height="30" fill="#7851a9"/><text x="320" y="73" font-size="16" font-weight="bold" fill="#fff">${T.rel?T.rel.toUpperCase():T.that?'THAT':'(THAT)'}</text>
  <g transform="translate(300,88) scale(.95)">${smallFig}</g></svg>`;
 }
 function thatHTML(T){
@@ -504,6 +508,252 @@ function thatHTML(T){
  const row=(a,c)=>`<tr><td ${td}><b>${a}</b></td><td ${td}>${esc(/Main|Extra/.test(a)&&!/Inside/.test(a)&&/Main/.test(a)?c.subj.charAt(0).toUpperCase()+c.subj.slice(1):c.subj)}</td><td ${td}>${esc(c.aux||'–')}</td><td ${td}>${esc(c.verb||'–')}</td><td ${td}>${esc(c.rest||'–')}</td></tr>`;
  const sent=`<span style="color:#1d4f9c;font-weight:700">${esc(cap1(j(T.main)))}${T.obj?' <span style="color:#965b00">'+esc(T.obj)+'</span>':''}</span> <span style="color:#7851a9;font-weight:700">${T.that?'that ':''}${esc(j(T.cl))}</span>`;
  return `<p style="font-size:19px">${sent}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}></th><th ${td}>Head</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr>${row('Main',T.obj?Object.assign({},T.main,{rest:T.obj}):T.main)}${row('<span style="color:#7851a9">Inside</span>',T.cl)}</table><div style="background:#f6f1ff;border-radius:12px;padding:6px 14px">${T.obj?`<p><b>${esc(T.obj)}</b> is the first object: it tells us <b>WHO</b> was ${esc(T.main.verb==='told'||/^tell/.test(T.main.verb)?'told':'told')}. We write it under the hand.</p>`:''}<p>The purple clause is the <b>object</b> of <b>${esc(T.main.verb||T.main.aux)}</b>. Ask: <i>${esc(cap1(j(T.main)))} <b>what</b>?</i> → <b>${T.that?'that ':''}${esc(j(T.cl))}</b>.</p><p>It is a whole sentence (with its own Stick Man) living in the main Stick Man’s hand. We call it a <b>noun clause</b>.</p><p><b>that</b> is a small joining word. We can ${T.that?'leave it out':'add it'}: <i>${esc(cap1(j(T.main)))}${T.obj?' '+esc(T.obj):''} ${T.that?'':'that '}${esc(j(T.cl))}.</i></p></div>`;
+}
+
+/* ===== extra patterns: fixed phrases, orders, opening phrases, inversion, special subjects, adjective+that, relative after the verb ===== */
+const stemOK=w=>{w=w.toLowerCase();if(w==='being')return true;if(!/ing$/.test(w)||w.length<5)return false;const b=w.slice(0,-3),c=[b,b+'e'];if(/(.)\1$/.test(b))c.push(b.slice(0,-1));if(/y$/.test(w.slice(0,-3)+'x'))c.push(b);return c.some(x=>x&&lex.some(l=>l[0]===x))};
+const ghost=sv=>sv.replace('<circle cx="75" cy="48" r="35"/>','<circle cx="75" cy="48" r="35" stroke-dasharray="7 6"/>');
+const addPill=(sv,text,col)=>sv.replace(/^(<svg[^>]*>)/,`$1<rect x="8" y="6" rx="14" width="${28+text.length*13}" height="32" fill="${col||'#7851a9'}"/><text x="22" y="28" font-size="17" font-weight="bold" fill="#fff">${esc(text.toUpperCase())}</text>`);
+const tdS='style="padding:4px 8px"';
+const tblX=rows=>`<table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${tdS}></th><th ${tdS}>Head</th><th ${tdS}>Elbow</th><th ${tdS}>Hand</th><th ${tdS}>Then</th></tr>${rows.map(r=>`<tr><td ${tdS}><b>${r[0]}</b></td><td ${tdS}>${esc(r[1]||'–')}</td><td ${tdS}>${esc(r[2]||'–')}</td><td ${tdS}>${esc(r[3]||'–')}</td><td ${tdS}>${esc(r[4]||'–')}</td></tr>`).join('')}</table>`;
+const noteBox=h=>`<div style="background:#f6f1ff;border-radius:12px;padding:6px 14px">${h}</div>`;
+const cap1x=x=>x.charAt(0).toUpperCase()+x.slice(1);
+const jn=c=>[c.subj,c.aux,c.verb,c.rest].filter(Boolean).join(' ');
+const clean=text=>norm(text).replace(/[.!?]+$/,'').replace(/’/g,"'").trim();
+
+/* fixed phrases */
+const FIXP=[
+ [/^(hello|hi|hey)$/,'A greeting','We say it when we meet someone. It has no subject and no verb, so the Stick Man has nothing to hold. Learn it as one block.'],
+ [/^(goodbye|bye|bye bye|see you|see you later|see you soon|see you tomorrow)$/,'A goodbye','We say it when we leave. Learn it as one block.'],
+ [/^good (morning|afternoon|evening|night)$/,'A greeting','A short greeting (a noun phrase). It is not a full sentence, so there is no Stick Man hand.'],
+ [/^(please|sorry|excuse me|pardon|pardon me|cheers|welcome|congratulations|well done|good luck|good job|happy birthday|happy new year|merry christmas|nice to meet you|no problem|never mind|here you are|of course|not at all|me too|so do i|so am i|yes|no|ok|okay|wow|oh no)$/,'A fixed expression','A polite or friendly phrase that people say as one block. It is not a full sentence with a subject and a verb.']
+];
+function detectFixed(text){
+ const c=clean(text);
+ for(const f of FIXP)if(f[0].test(c))return {phrase:cap1x(c),title:f[1],note:f[2]};
+ const m=c.match(/^(thank you|thanks)(?: (very much|so much|a lot|very very much))?$/);
+ if(m&&m[1]==='thank you')return {hidden:{subj:'(I)',aux:'',verb:'thank',rest:'you'+(m[2]?' '+m[2]:'')},title:'A polite order-like phrase',note:'<b>Thank you</b> is short for <b>I thank you</b>. The subject <b>I</b> is hidden, so the head is empty.'};
+ if(m)return {phrase:cap1x(c),title:'A fixed expression',note:'<b>Thanks</b> is short for “(I give) thanks”. We say it as one block.'};
+ return null;
+}
+function fixedSVG(P){
+ const ph=esc(P.phrase),w=Math.min(300,40+P.phrase.length*13);
+ return `<svg viewBox="0 0 640 300" role="img" aria-label="A Stick Man saying a phrase"><g transform="translate(30,40) scale(1.1)"><g stroke="#183c35" stroke-width="3.6" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path d="M75 92L115 120H195"/></g><circle cx="115" cy="120" r="4.5" fill="#d49a29"/></g><g transform="translate(240,30)"><rect x="0" y="0" rx="22" width="${Math.max(w,120)}" height="84" fill="#f6f1ff" stroke="#7851a9" stroke-width="3"/><path d="M20 84 L4 112 L50 84Z" fill="#f6f1ff" stroke="#7851a9" stroke-width="3" stroke-linejoin="round"/><text x="${Math.max(w,120)/2}" y="52" text-anchor="middle" font-size="26" font-weight="bold" fill="#183c35">${ph}</text></g></svg>`;
+}
+
+/* orders */
+function detectImp(text){
+ let t=clean(text).split(' ').filter(Boolean);if(!t.length)return null;
+ let please=false;if(t[0]==='please'){please=true;t.shift()}
+ if(t.length&&t[t.length-1]==='please'){please=true;t.pop()}
+ if(!t.length)return null;
+ if(/^(let's|lets)$/.test(t[0])&&t[1]&&lex.some(l=>l[0]===t[1]))return {kind:'lets',head:'(we)',aux:"LET'S",verb:t[1],rest:t.slice(2).join(' '),please};
+ if(t[0]==='let'&&t[1]==='us'&&t[2]&&lex.some(l=>l[0]===t[2]))return {kind:'lets',head:'(we)',aux:'LET US',verb:t[2],rest:t.slice(3).join(' '),please};
+ let neg=false;
+ if(/^(don't|dont)$/.test(t[0])&&t[1]&&(lex.some(l=>l[0]===t[1])||t[1]==='be')){neg=true;t=t.slice(1)}
+ else if(t[0]==='do'&&t[1]==='not'&&t[2]&&lex.some(l=>l[0]===t[2])){neg=true;t=t.slice(2)}
+ const v=t[0];
+ if(!(v==='be'||(lex.some(l=>l[0]===v)&&!auxSet.has(v))))return null;
+ if(!neg&&t.length===1&&!/^(stop|wait|look|listen|run|go|come|sit|stand|help|jump|stay|sleep|eat|drink|read|write|sing|dance|play|hurry|relax|smile|think|try|move|speak|breathe|swim|fly|walk|watch|quiet)$/.test(v))return null;
+ if(!neg&&t[1]&&/^(is|are|was|were|has|have|had|does|did|will|would|can|could|should|may|might|must|am)$/.test(t[1]))return null;
+ return {kind:'order',head:'(you)',aux:neg?"DON'T":'',verb:v,rest:t.slice(1).join(' '),please};
+}
+function impOut(I){
+ const sm={subj:I.head,aux:I.aux,verb:I.verb,rest:I.rest};
+ const fig=addPill(ghost(simpleSVG({simple:sm})),I.kind==='lets'?'Suggestion':'Order','#7851a9');
+ const sent=`<p style="font-size:19px">${I.please?'<span style="color:#965b00;font-weight:700">Please</span> ':''}<span style="color:#7851a9;font-weight:700">${esc(I.head)}</span> ${I.aux?'<b>'+esc(I.aux.toLowerCase())+'</b> ':''}<span style="color:#176b60;font-weight:700">${esc(I.verb)}</span> ${esc(I.rest)}</p>`;
+ let n=I.fixed?`<p>${I.fixed.note}</p>`:I.kind==='lets'?`<p><b>Let’s</b> = <b>let us</b>. We make a suggestion for all of us, so the hidden head is <b>(we)</b>.</p><p>The verb that follows (<b>${esc(I.verb)}</b>) stays in its base form.</p>`
+  :`<p>An <b>order</b> (imperative) talks to the listener, so the subject is <b>(you)</b>. We do not say it, so the Stick Man’s head is empty (the dashed circle).</p><p>The verb <b>${esc(I.verb)}</b> is in its base form${I.aux?', and <b>don’t</b> sits at the elbow to make the order negative':''}.</p>`;
+ if(I.please)n+=`<p><b>Please</b> makes it polite. It can go at the start or at the end.</p>`;
+ return {h2:I.kind==='lets'?'💡 A suggestion':'📢 An order with a hidden subject',lead:'Nobody is named in the head, but the Stick Man is still there. The dashed circle shows the hidden subject.',fig,txt:sent+tblX([['Sentence',I.head,I.aux?I.aux.toLowerCase():'',I.verb,I.rest]])+noteBox(n),status:'Order recognised.'};
+}
+
+/* opening phrases */
+const OPENK={after:['WHEN?','a time'],before:['WHEN?','a time'],while:['WHEN?','a time'],when:['WHEN?','a time'],on:['WHEN?','a time'],in:['WHEN?','a time'],until:['WHEN?','a time'],since:['WHEN?','a time'],upon:['WHEN?','a time'],by:['HOW?','a way'],without:['HOW?','a way'],'':['WHEN? WHY? HOW?','the situation']};
+function detectOpen(text){
+ const raw=text.trim().replace(/[.!]+$/,'');if(/\?$/.test(raw))return null;
+ const hasC=raw.indexOf(',')>0,toks=raw.replace(/,/g,' , ').split(/\s+/).filter(Boolean);
+ const tryAt=(k)=>{
+  const p1=toks.slice(0,k).filter(x=>x!==','),p2=toks.slice(hasC?k+1:k).filter(x=>x!==',');
+  if(!p1.length||!p2.length)return null;
+  let prep='',i=0;if(OPENK[p1[0].toLowerCase()]&&p1.length>1){prep=p1[0].toLowerCase();i=1}
+  const w=p1[i];if(!w)return null;
+  let verb='',kind='ing',rest;
+  if(w.toLowerCase()==='to'&&!prep&&p1[i+1]&&lex.some(l=>l[0]===p1[i+1].toLowerCase())){kind='to';verb='to '+p1[i+1].toLowerCase();rest=p1.slice(i+2).join(' ')}
+  else if(stemOK(w)){verb=w.toLowerCase();rest=p1.slice(i+1).join(' ')}
+  else return null;
+  const mn=parseClause(p2.join(' '));if(!mn)return null;
+  if(!norm(p2.join(' ')).startsWith(norm(mn.subj)))return null;
+  return {prep,kind,verb,rest,main:mn,comma:hasC};
+ };
+ if(hasC){const k=toks.indexOf(',');return tryAt(k)}
+ for(let k=1;k<toks.length-1;k++){const r=tryAt(k);if(r)return r}
+ return null;
+}
+function openOut(O){
+ const sub=O.main.subj,hid='('+sub+')',label=O.kind==='to'?'TO…':O.prep?O.prep.toUpperCase():'-ING PHRASE';
+ const front={subj:hid,aux:'',verb:O.verb,rest:O.rest};
+ const fg=ghost(clauseSVG(front,label)),mg=simpleSVG({simple:{subj:O.main.subj,aux:O.main.aux,verb:O.main.verb,rest:O.main.rest}});
+ const q=O.kind==='to'?['WHY?','a purpose']:OPENK[O.prep];
+ const phrase=[O.prep,O.verb,O.rest].filter(Boolean).join(' ');
+ const sent=`<p style="font-size:19px"><span style="color:#7851a9;font-weight:700">${esc(cap1x(phrase))}</span>, <span style="color:#1d4f9c;font-weight:700">${esc(jn(O.main))}</span></p>`;
+ const n=`<p>The purple part is a <b>phrase</b>, not a full clause. It has <b>no subject of its own</b>. It borrows the subject of the main clause: <b>${esc(hid)}</b> ${esc(phrase)}.</p><p>It gives extra information: it tells us <b>${q[0]}</b> (${q[1]}).</p><p>${O.comma?'We write a <b>comma</b> after an opening phrase.':'We should write a <b>comma</b> after an opening phrase: <i>'+esc(cap1x(phrase))+'<b>,</b></i>'}</p>`;
+ return {h2:'🧩 An opening phrase',lead:'The purple Stick Man has a dashed (borrowed) head. His subject is the same as the main Stick Man’s.',fig:fg+mg,txt:sent+tblX([['<span style="color:#7851a9">Extra</span>',hid,'',O.verb,O.rest],['Main',cap1x(O.main.subj),O.main.aux,O.main.verb,O.main.rest]])+noteBox(n),status:'Opening phrase recognised.'};
+}
+
+/* inversion after negative adverbs, and not only … but */
+const NEGADV=['hardly ever','scarcely ever','never','rarely','seldom','hardly','scarcely','barely','not once','nowhere','no sooner'];
+const AUXI=/^(do|does|did|have|has|had|can|could|will|would|is|are|was|were|must|should|shall|may|might)$/;
+function inv2stmt(tokens){ // tokens = aux subject... rest  -> parsed statement
+ if(!AUXI.test(tokens[0]))return null;
+ for(let n=1;n<=3&&n<tokens.length-0;n++){
+  const subj=tokens.slice(1,1+n),rest=tokens.slice(1+n);
+  const st=[...subj,tokens[0],...rest].join(' ');
+  const pr=parseClause(st);if(pr&&norm(pr.subj)===norm(subj.join(' ')))return pr;
+ }
+ return null;
+}
+function detectInv(text){
+ if(/\?\s*$/.test(text.trim()))return null;
+ const c=clean(text);
+ let m=c.match(/^not only (.+?),? but (?:also )?(.+)$/);
+ if(m){const a=inv2stmt(m[1].split(' ')),b=parseClause(m[2].replace(/^also /,'').replace(/ also /,' '))||parseClause(m[2]);if(a&&b)return {kind:'notonly',a,b}}
+ for(const adv of NEGADV){
+  if(c.startsWith(adv+' ')){const mn=inv2stmt(c.slice(adv.length+1).split(' '));if(mn)return {kind:'neg',adv,main:mn}}
+ }
+ return null;
+}
+function invOut(I){
+ if(I.kind==='notonly'){
+  const fg=clauseSVG(I.a,'NOT ONLY'),mg=addPill(simpleSVG({simple:I.b}),'BUT','#1d4f9c');
+  const n=`<p><b>Not only … but (also)</b> joins two pieces of good news. <b>Not only</b> comes first, so the elbow jumps in front of the head: <b>${esc(I.a.aux)} ${esc(I.a.subj)}</b> (like a question, but it is <b>not</b> a question).</p><p>Normal order: <i>${esc(cap1x(jn(I.a)))}.</i></p>`;
+  return {h2:'🔗 Not only … but also',lead:'Two Stick Men: the purple one says the first thing, the blue one adds more.',fig:fg+mg,txt:`<p style="font-size:19px"><span style="color:#7851a9;font-weight:700">Not only ${esc(I.a.aux)} ${esc(I.a.subj)} ${esc([I.a.verb,I.a.rest].filter(Boolean).join(' '))}</span>, <span style="color:#1d4f9c;font-weight:700">but ${esc(jn(I.b))}</span></p>`+tblX([['<span style="color:#7851a9">Not only</span>',I.a.subj,I.a.aux,I.a.verb,I.a.rest],['But',cap1x(I.b.subj),I.b.aux,I.b.verb,I.b.rest]])+noteBox(n),status:'Not only … but recognised.'};
+ }
+ const M=I.main,fg=addPill(simpleSVG({simple:M}),I.adv,'#7851a9');
+ const n=`<p>Normal order: <i>${esc(cap1x(M.subj))} ${esc(M.aux)} <b>${esc(I.adv)}</b> ${esc([M.verb,M.rest].filter(Boolean).join(' '))}.</i></p><p>When <b>${esc(I.adv)}</b> goes to the <b>front</b>, it is a very strong word, and the <b>elbow</b> (<b>${esc(M.aux)}</b>) jumps in front of the head: <b>${esc(cap1x(I.adv))} ${esc(M.aux)} ${esc(M.subj)}</b>.</p><p>It looks like a question, but it is <b>not</b> a question. We use this in formal or dramatic English.</p>`;
+ return {h2:'⚡ A strong word at the front',lead:'The Stick Man is the same as in a normal sentence. Only the elbow word moves.',fig:fg,txt:`<p style="font-size:19px"><span style="color:#7851a9;font-weight:700">${esc(cap1x(I.adv))}</span> <span style="color:#965b00;font-weight:700">${esc(M.aux)}</span> <span style="color:#1d4f9c;font-weight:700">${esc(M.subj)}</span> ${esc([M.verb,M.rest].filter(Boolean).join(' '))}</p>`+tblX([['Normal order',M.subj,M.aux,M.verb,M.rest]])+noteBox(n),status:'Fronted negative word recognised.'};
+}
+
+/* special subjects: neither of them, hardly anyone, to learn English, learning English */
+const SPR=/^((?:neither|either|each|none|one|both|all|some|many|most|few|several|any) of (?:them|us|you|the [a-z]+|my [a-z]+|your [a-z]+|his [a-z]+|her [a-z]+|our [a-z]+|their [a-z]+|these [a-z]+|those [a-z]+)|(?:hardly|almost|nearly|not) (?:anyone|anybody|everyone|everybody|anything|everything)|(?:only|just) (?:one|two|three|a few|a little)(?: [a-z]+)?|a lot of [a-z]+|lots of [a-z]+|a few [a-z]+|a number of [a-z]+|the rest of (?:the |my |our |your )?[a-z]+)\s+(.+)$/;
+function detectSpecial(text){
+ if(/\?\s*$/.test(text.trim()))return null;
+ const c=clean(text);let subjPhrase=null,rest=null,kind='';
+ const m=c.match(SPR);
+ if(m){subjPhrase=m[1];rest=m[2];kind='phrase'}
+ else{
+  const t=c.split(' ');
+  if((t[0]==='to'&&t[1]&&lex.some(l=>l[0]===t[1]))||stemOK(t[0])){
+   for(let k=2;k<=6&&k<t.length;k++){
+    const r=t.slice(k).join(' ');
+    for(const pr of ['it','they']){const pc=parseClause(pr+' '+r);if(pc&&pc.aux||pc&&pc.verb){subjPhrase=t.slice(0,k).join(' ');rest=r;kind=t[0]==='to'?'inf':'ger';break}}
+    if(subjPhrase)break;
+   }
+  }
+ }
+ if(!subjPhrase)return null;
+ for(const pr of ['he','they','it','we','you','I']){const pc=parseClause(pr+' '+rest);if(pc)return {subj:subjPhrase,aux:pc.aux,verb:pc.verb,rest:pc.rest,kind}}
+ return null;
+}
+function specOut(Sx){
+ const n=Sx.kind==='inf'?`<p><b>to + verb</b> is called the <b>infinitive</b>. A whole infinitive phrase (<b>${esc(Sx.subj)}</b>) can be the <b>subject</b>, so it goes in the head.</p>`
+  :Sx.kind==='ger'?`<p>An <b>-ing</b> phrase (<b>${esc(Sx.subj)}</b>) works like a noun. A whole -ing phrase can be the <b>subject</b>, so it goes in the head.</p>`
+  :`<p>The subject is a <b>long phrase</b>: <b>${esc(Sx.subj)}</b>. The whole phrase goes in the head.</p><p>The verb agrees with the key word, not with the word nearest to it.</p>`;
+ return {h2:'📦 A long subject',lead:'The whole phrase fits in the head.',fig:simpleSVG({simple:{subj:Sx.subj,aux:Sx.aux,verb:Sx.verb,rest:Sx.rest}}),txt:`<p style="font-size:19px"><span style="color:#1d4f9c;font-weight:700">${esc(cap1x(Sx.subj))}</span> ${esc([Sx.aux,Sx.verb,Sx.rest].filter(Boolean).join(' '))}</p>`+tblX([['Sentence',Sx.subj,Sx.aux,Sx.verb,Sx.rest]])+noteBox(n),status:'Long subject recognised.'};
+}
+
+/* adjective + that-clause, relative clause after the verb */
+function detectAdjThat(text){
+ if(/\?\s*$/.test(text.trim()))return null;
+ const t=text.trim().replace(/[.!]+$/,'').split(/\s+/);
+ for(let k=2;k<t.length-2;k++){
+  if(t[k+1].toLowerCase()!=='that')continue;
+  const main=parseClause(t.slice(0,k+1).join(' '));if(!main)continue;
+  if(!main.aux||!/^(is|are|am|was|were|'s)$/.test(main.aux)||main.verb)continue;if(/^(the|a|an|my|your|his|her|our|their|this|that|these|those|some|any)\b/i.test(main.rest))continue;
+  const cl=parseClause(t.slice(k+2).join(' '));if(!cl)continue;
+  return {main,cl,that:true,adj:true,obj:''};
+ }
+ return null;
+}
+function detectRelComp(text){
+ if(/\?\s*$/.test(text.trim()))return null;
+ const t=text.trim().replace(/[.!]+$/,'').split(/\s+/);
+ for(let k=3;k<t.length-1;k++){
+  const rel=t[k].toLowerCase();if(!/^(that|which|who|whom)$/.test(rel))continue;
+  const main=parseClause(t.slice(0,k).join(' '));if(!main||!main.rest)continue;
+  const after=t.slice(k+1).join(' ');
+  let cl=parseClause(after),kind='obj';
+  if(!cl||/^(who|that|which)$/.test(rel)&&cl&&!cl.verb&&!cl.aux){cl=null}
+  if(!cl){for(const pr of ['it','he','they']){const pc=parseClause(pr+' '+after);if(pc){cl=Object.assign({},pc,{subj:rel});kind='subj';break}}}
+  if(!cl)continue;
+  if(kind==='obj'&&rel==='who')continue;
+  return {main,cl,that:true,rel,relKind:kind,obj:''};
+ }
+ return null;
+}
+
+function thatHTML2(T){
+ const j=c=>[c.subj,c.aux,c.verb,c.rest].filter(Boolean).join(' ');
+ const adjw=T.main.rest;
+ const sent=`<p style="font-size:19px"><span style="color:#1d4f9c;font-weight:700">${esc(cap1x(j(T.main)))}</span> <span style="color:#7851a9;font-weight:700">${esc(T.rel||'that')} ${esc(j(T.cl))}</span></p>`;
+ const rows=tblX([['Main',cap1x(T.main.subj),T.main.aux,T.main.verb,T.main.rest],['<span style="color:#7851a9">Inside</span>',T.cl.subj,T.cl.aux,T.cl.verb,T.cl.rest]]);
+ let n;
+ if(T.adj)n=`<p><b>${esc(adjw)}</b> is the adjective. Ask: <i>${esc(adjw)} <b>what</b>?</i> → <b>that ${esc(j(T.cl))}</b>.</p>${/^it$/i.test(T.main.subj)?'<p><b>It</b> is a “dummy” subject: it only fills the head. The real information is in the purple clause.</p>':''}<p>The purple clause is a whole sentence with its own Stick Man. We call it a <b>noun clause</b>.</p>`;
+ else n=`<p><b>${esc(T.rel)}</b> is a <i>relative pronoun</i>. It stands for <b>${esc((T.main.rest||'').replace(/^(the|a|an|my|your|his|her|our|their)\s+/i,'the '))}</b>, and the purple clause <b>describes</b> it.</p>${T.relKind==='obj'?`<p>The thing we talk about is the <b>object</b> of the small Stick Man’s verb (<b>${esc(T.cl.verb)}</b>), so we do not say it again. The gap is shown as ( ___ ).</p>`:`<p><b>${esc(T.rel)}</b> is the <b>subject</b> of the small clause, so it sits in the small Stick Man’s head.</p>`}`;
+ return sent+rows+noteBox(n);
+}
+
+/* openers without a verb: time / place phrases, time words, greetings, names */
+const PREPO=/^(in|on|at|during|for|from|under|over|behind|near|beside|between|across|through|inside|outside|with|without|by|next to|in front of|at the end of|at the beginning of)$/;
+const TIMEW=/\b(morning|afternoon|evening|night|day|days|week|weekend|month|year|summer|winter|spring|autumn|school|lunch|breakfast|dinner|class|lesson|lessons|holiday|holidays|christmas|birthday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|time|midnight|noon|[0-9]+)\b/i;
+const ADV0=/^(yesterday|today|tomorrow|tonight|now|then|later|soon|finally|suddenly|first|next|recently|afterwards|meanwhile|(?:last|next|this) (?:night|week|month|year|summer|winter|spring|autumn|morning|afternoon|evening|weekend)|(?:one|every) (?:day|morning|evening|night))$/i;
+const INTERJ=/^(hello|hi|hey|well|oh|yes|no|sorry|please|thanks|thank you|dear [a-z]+|excuse me|look|listen)$/i;
+function detectAdvl(text){
+ const raw=text.trim().replace(/[.!]+$/,'');if(/\?$/.test(raw))return null;
+ const mainOf=str=>{const m=parseClause(str);if(m&&norm(str).startsWith(norm(m.subj)))return {kind:'clause',m};const im=detectImp(str);if(im)return {kind:'imp',m:im};return null};
+ const lab=(p1)=>{
+  const w=p1.toLowerCase();
+  if(INTERJ.test(w))return {label:p1.toUpperCase(),q:['A WORD TO GET ATTENTION','it is not part of the sentence'],t:'inter'};
+  if(/^[A-Z][a-z]+$/.test(p1)&&p1!=='I'&&!ADV0.test(w)&&!/^(Yesterday|Today|Tomorrow|Tonight|Now|Then|Later|Soon|Finally|Suddenly|First|Next|Recently|Afterwards|Meanwhile)$/.test(p1))return {label:p1.toUpperCase(),q:['WHO IS SPOKEN TO?','a name (we call it a vocative)'],t:'name'};
+  if(ADV0.test(w))return {label:p1.toUpperCase(),q:['WHEN?','a time'],t:'adv'};
+  const fw=w.split(' ')[0],two=w.split(' ').slice(0,2).join(' '),three=w.split(' ').slice(0,3).join(' ');
+  const pr=PREPO.test(fw)?fw:PREPO.test(two)?two:PREPO.test(three)?three:/^(after|before|until|since)$/.test(fw)?fw:'';
+  if(pr&&w.split(' ').length>1){
+   const q=TIMEW.test(w)||/^(after|before|until|since)$/.test(pr)?['WHEN?','a time']:/^(with|without|by)$/.test(pr)?['HOW?','a way']:/^for$/.test(pr)?['HOW LONG? or WHY?','a length of time or a reason']:['WHERE?','a place'];
+   return {label:p1.toUpperCase(),q,t:'prep'};
+  }
+  return null;
+ };
+ const hasC=raw.indexOf(',')>0;
+ if(hasC){const i=raw.indexOf(',');const p1=raw.slice(0,i).trim(),L=lab(p1),M=L&&mainOf(raw.slice(i+1).trim());return L&&M?Object.assign({},L,{main:M,comma:true,p1}):null}
+ const toks=raw.split(/\s+/);
+ for(let k=1;k<toks.length-1;k++){const p1=toks.slice(0,k).join(' ');
+  if(!(ADV0.test(p1.toLowerCase())||/^(in|on|at|during|for|from|under|behind|near|beside|between|across|through|inside|outside|with|without|by|after|before)\s/i.test(p1)))continue;
+  const L=lab(p1);if(!L||L.t==='inter')continue;const M=mainOf(toks.slice(k).join(' '));if(M)return Object.assign({},L,{main:M,comma:false,p1})}
+ return null;
+}
+function advlOut(A){
+ const Q=A.q,cap=cap1x(A.p1);
+ let fig,mainTxt,body;
+ if(A.main.kind==='imp'){const X=impOut(A.main.m);fig=X.fig;mainTxt=X.txt}
+ else{fig=simpleSVG({simple:A.main.m});mainTxt=tblX([['Main',cap1x(A.main.m.subj),A.main.m.aux,A.main.m.verb,A.main.m.rest]])}
+ fig=addPill(fig,A.label.length>26?A.label.slice(0,25)+'…':A.label,'#7851a9');
+ const what=A.t==='inter'?`<p><b>${esc(cap)}</b> is a word we say to get attention. It is <b>not part of the sentence</b>, so it has no Stick Man.</p>`:A.t==='name'?`<p><b>${esc(cap)}</b> is the name of the person we are speaking to. It is not the subject: it only tells us who is spoken to.</p>`:`<p><b>${esc(cap)}</b> has <b>no verb</b>, so it has no Stick Man of its own. It is extra information (an <i>adverbial</i>) and it tells us <b>${Q[0]}</b> (${Q[1]}).</p>`;
+ const com=A.comma?'<p>We put a <b>comma</b> after it.</p>':`<p>We usually write a <b>comma</b> after it: <i>${esc(cap)}<b>,</b></i></p>`;
+ return {h2:A.t==='inter'||A.t==='name'?'🏷️ A word before the sentence':'🏷️ Extra information at the front',lead:'The purple tag is not a Stick Man. It only adds information. The main Stick Man is the sentence itself.',fig,txt:`<p style="font-size:19px"><span style="color:#7851a9;font-weight:700">${esc(cap)}</span>${A.comma?',':''} <span style="color:#1d4f9c;font-weight:700">${esc(A.main.kind==='imp'?[A.main.m.head,A.main.m.aux&&A.main.m.aux.toLowerCase(),A.main.m.verb,A.main.m.rest].filter(Boolean).join(' '):jn(A.main.m))}</span></p>`+mainTxt+noteBox(what+com),status:'Opening word or phrase recognised.'};
+}
+function extraRun(text){
+ let r;
+ if(r=detectFixed(text))return r.hidden?Object.assign(impOut({kind:'order',head:r.hidden.subj,aux:'',verb:r.hidden.verb,rest:r.hidden.rest,please:false,hid:true,fixed:r}),{h2:'💬 A polite phrase with a hidden subject',lead:'The subject (I) is hidden, so the head is a dashed circle.',status:'Polite phrase recognised.'}):{h2:'💬 '+r.title,lead:'This is a short expression, not a full sentence.',fig:fixedSVG(r),txt:noteBox('<p>'+r.note+'</p>'),status:'Fixed expression recognised.'};
+ if(r=detectAdvl(text))return advlOut(r);
+ if(r=detectImp(text))return impOut(r);
+ if(!/,/.test(text)&&(r=detectSpecial(text)))return specOut(r);
+ if(r=detectOpen(text))return openOut(r);
+ if(r=detectInv(text))return invOut(r);
+ if(r=detectSpecial(text))return specOut(r);
+ if(r=detectAdjThat(text))return {h2:'💬 A sentence after the adjective',lead:'The adjective in the hand is followed by a whole smaller sentence.',fig:thatSVG(r),txt:thatHTML2(r),status:'Adjective + that-clause recognised.'};
+ if(r=detectRelComp(text))return {h2:'🏠 A describing clause',lead:'A small Stick Man describes a noun. The purple box shows it.',fig:thatSVG(r),txt:thatHTML2(r),status:'Relative clause recognised.'};
+ return null;
 }
 const pz=document.createElement('div');pz.id='puz';pz.hidden=true;pz.style.cssText='flex-direction:column;gap:6px;margin:6px 0;display:none';const pzShow=v=>{pz.hidden=!v;pz.style.display=v?'flex':'none'};
 PUZ.forEach(P=>{const b=document.createElement('button');b.type='button';b.textContent=P.n;b.style.cssText='background:#f1ecfa;color:#183c35;border:2px solid #7851a9;text-align:left;margin:0';b.onclick=()=>{$('sentence').value=P.t;$('analyse').click();pzShow(false)};pz.appendChild(b)});
