@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Passive · Paolo’s City</title>
+<style>
+:root{--bg:#f7f1e3;--ink:#203e39;--g:#226957;--gl:#e7f0e5;--ok:#d7f0d2;--no:#fbdcd5;--mut:#52645d;--line:#d9e2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+h1{font-size:28px;margin:8px 0 0}
+p,small{color:var(--mut);margin:0}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:14px;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+button:disabled{cursor:default}
+.card{display:grid;gap:2px}
+.card span{color:#d99a00;letter-spacing:2px}
+.primary{background:var(--g);border-color:var(--g);color:#fff;font-weight:700;text-align:center}
+.top{display:flex;align-items:center;gap:12px}
+.top .x{padding:6px 12px}
+.bar{flex:1;height:14px;background:#e2e9e2;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.pic{font-size:54px;text-align:center;line-height:1.1;padding:8px 0}
+.q{font-size:21px;font-weight:700;text-align:center;margin:0}
+.opts{display:grid;gap:10px}
+.opt.right{background:var(--ok);border-color:#5aa65a}
+.opt.wrong{background:var(--no);border-color:#d9665a}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:8px 0}
+.line{border-bottom:3px solid var(--line);min-height:58px}
+.tile{padding:10px 14px;text-align:center}
+input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-radius:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{text-align:center}
+.sel{border-color:var(--g);background:var(--gl)}
+.done{opacity:.4}
+.fb{border-radius:16px;padding:0;overflow:hidden}
+.fb.ok,.fb.no{padding:14px;display:grid;gap:8px}
+.fb.ok{background:var(--ok)}.fb.no{background:var(--no)}
+.back{color:var(--g);font-weight:700}
+.big{font-size:48px;text-align:center;letter-spacing:6px;color:#d99a00}
+.voice{display:grid;gap:8px;margin-top:4px}.voice small{color:var(--mut)}#vn{color:#a33;text-align:center}
+.stats{display:flex;justify-content:center;gap:24px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.face{text-align:center;padding:10px 2px;display:grid;gap:2px;justify-items:center}.face span{font-size:34px;line-height:1.1}.sent{font-size:24px;font-weight:700;text-align:center;min-height:36px;color:var(--g)}
+.pic svg{width:100%;max-width:440px;height:auto}.stickbox svg{width:100%;height:auto;display:block}</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="paolo_streak.js"></script>
+<script>/* ============ DATA ============ */
+const QW=400,QH=400,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+/* Passive on the Stick Man. Active: head = doer, hand = verb. Passive: the OBJECT moves into the head, BE appears at the elbow,
+   the verb becomes the past participle on the hand and the doer goes after BY. p: 0 active, 1 passive. */
+function vScene(c,p,pulse){
+ const e=ease(p),isP=p>=.5,fade=Math.max(0,Math.min(1,(e-.4)*2.2)),g=6,cw=8.5;
+ const lab={S:[c.s,'BY '+c.s],V:[c.v,c.pp],O:[c.o,c.o],B:['',c.be]};
+ const L=(k,i)=>lab[k][i].length;
+ const W=(k,i)=>Math.max(L(k,i),k==='B'?2:3)*cw+18;
+ const A=['S','V','O'],Q=['O','B','V','S'];
+ const pos=(o,i)=>{let x=0,m={};o.forEach(k=>{m[k]=x;x+=W(k,i)+g});m.P=x;return m};
+ const mA=pos(A,0),mB=pos(Q,1),tot=mA.P+(mB.P-mA.P)*e,x0=(QW-tot+g)/2;
+ const X=k=>(k in mA&&k in mB)?x0+mA[k]+(mB[k]-mA[k])*e:x0+mB[k];
+ const Wd=k=>(k in mA)?W(k,0)+(W(k,1)-W(k,0))*e:W(k,1);
+ const tile=(k,fill,stroke,op=1)=>{const x=X(k),w=Wd(k),t=lab[k][isP?1:0];return `<g opacity="${op}"><rect x="${x}" y="338" width="${w}" height="40" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text x="${x+w/2}" y="363" text-anchor="middle" font-size="13" font-weight="900" fill="#111">${t}</text></g>`};
+ const title=isP?c.P:c.A;
+ const pill=(cx,cy,w,tx,fill,stroke,s=1,op=1,fs=24)=>`<g opacity="${op}" transform="translate(${cx} ${cy}) scale(${s})"><rect x="${-w/2}" y="-18" width="${w}" height="36" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text y="${fs>20?9:6}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${tx}</text></g>`;
+ const hf=t=>Math.min(22,Math.floor(78/(t.length*.78)));
+ const hp=(t,op)=>pill(120,148,Math.min(88,Math.max(44,t.length*13+16)),t,'#fff','#111',1,op,hf(t));
+ const vw=t=>t.length*13+28;
+ const hv=(t,op)=>`<g opacity="${op}">${pill(246+vw(t)/2,244,vw(t),t,'#fff','#111',1,1,19)}</g>`;
+ const byw=(c.sh.length+3)*11+26;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QW} ${QH}" role="img" aria-label="${title}" font-family="Arial Black,Arial,Helvetica,sans-serif" style="width:100%;max-width:400px;display:block;margin:auto">
+ <defs><linearGradient id="vbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ee"/><stop offset="1" stop-color="#b9e2ff"/></linearGradient></defs>
+ <rect width="${QW}" height="${QH}" rx="14" fill="url(#vbg)"/>
+ <rect x="10" y="12" width="380" height="50" rx="22" fill="#1d4f9c" stroke="#123a78" stroke-width="3"/>
+ <circle cx="38" cy="37" r="20" fill="#ffd23f" stroke="#123a78" stroke-width="3"/><text x="38" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#123a78">${isP?'2':'1'}</text>
+ <text x="222" y="45" text-anchor="middle" font-size="${Math.min(20,Math.floor(340/(title.length*.56)))}" font-weight="900" fill="#fff">${title}</text>
+ <g stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 196V282L92 340M120 282L150 340"/><path d="M120 212L158 244H228"/></g>
+ <circle cx="120" cy="148" r="46" fill="#e9f6ff" stroke="#111" stroke-width="6"/>
+ <path d="M138 172Q150 180 160 168" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ ${hp(c.sh,1-fade)}${hp(c.oh,fade)}
+ ${hv(c.v,1-fade)}${hv(c.pp,fade)}
+ <circle cx="236" cy="244" r="14" fill="#fff" stroke="#7952a0" stroke-width="0"/>
+ ${pill(300,198,byw,'BY '+c.sh,'#fff','#7952a0',1,fade,15)}
+ ${pill(180,286,Math.max(70,c.be.length*18+30),c.be,'#ffd23f','#e08a00',1+pulse*.1,fade,22)}
+ <circle cx="158" cy="244" r="7" fill="#ffd23f" stroke="#e08a00" stroke-width="3"/>
+ <rect x="10" y="326" width="380" height="64" rx="26" fill="#fff6cf" stroke="#e6c34a" stroke-width="3"/>
+ ${tile('S','#fff','#111')}${tile('V','#fff','#111')}${tile('O','#fff','#111')}${tile('B','#ffd23f','#e08a00',fade)}
+ </svg>`}
+
+const SP=c=>vScene(c,0,0).replace('max-width:400px','max-width:260px');
+const CA=c=>{c={...c,k:'v'};return {pic:SP(c),anim:c}};
+const SENT=[
+ {s:'THE CHILDREN',sh:'CHILDREN',v:'ATE',o:'THE CAKE',oh:'CAKE',be:'WAS',pp:'EATEN',A:'The children ate the cake.',P:'The cake was eaten by the children.'},
+ {s:'MY MUM',sh:'MUM',v:'COOKS',o:'DINNER',oh:'DINNER',be:'IS',pp:'COOKED',A:'My mum cooks dinner.',P:'Dinner is cooked by my mum.'},
+ {s:'THE DOG',sh:'DOG',v:'CHASED',o:'THE CAT',oh:'CAT',be:'WAS',pp:'CHASED',A:'The dog chased the cat.',P:'The cat was chased by the dog.'},
+ {s:'ANA',sh:'ANA',v:'BROKE',o:'THE WINDOW',oh:'WINDOW',be:'WAS',pp:'BROKEN',A:'Ana broke the window.',P:'The window was broken by Ana.'},
+ {s:'WORKERS',sh:'WORKERS',v:'BUILD',o:'HOUSES',oh:'HOUSES',be:'ARE',pp:'BUILT',A:'Workers build houses.',P:'Houses are built by workers.'}];
+const baseText=c=>c.A,sentText=c=>c.P;
+const M=topic=>({level:'B1',skill:'grammar',topic});
+const TW=(i,prompt)=>{const c=SENT[i],txt=c.P.replace('.','');return {type:'tiles',...CA(c),prompt,words:txt.split(' '),answer:txt,why:c.P+' The object goes first, then be + past participle, then by + the doer.',...M('passive')}};
+const CH=(prompt,options,answer,why,topic)=>({type:'choose',prompt,options,answer,why,...M(topic||'passive')});
+const TY=(prompt,answer,why,accept)=>({type:'type',prompt,answer,why,...(accept?{accept}:{}),...M('passive')});
+const CHECKS=[{id:'b1-passive',icon:'🔄',title:'The Passive',level:'B1',items:[
+ CH('The cake ___ eaten by the children.',['was','were','has'],'was','The cake is singular and the action is in the past: was eaten.'),
+ CH('The windows ___ broken yesterday.',['were','was','are'],'were','Windows is plural and it was yesterday: were broken.'),
+ CH('Dinner ___ cooked by my mum every day.',['is','are','was'],'is','Dinner is singular and every day is the present: is cooked.'),
+ CH('Houses ___ built by workers.',['are','is','was'],'are','Houses is plural and it is the present: are built.'),
+ CH('Which sentence is passive?',['The cat was chased by the dog.','The dog chased the cat.','The dog is chasing the cat.'],'The cat was chased by the dog.','Passive = be + past participle. The cat is the subject now.'),
+ CH('What is the past participle of break?',['broken','broke','breaked'],'broken','break, broke, broken. We use broken in the passive.','passive-forms'),
+ CH('What is the past participle of write?',['written','wrote','writed'],'written','write, wrote, written.','passive-forms'),
+ CH('Which sentence is correct?',['The window was broke by Ana.','The window was broken by Ana.','The window broken by Ana.'],'The window was broken by Ana.','We need be + the past participle: was broken.'),
+ CH('In “The cake was eaten by the children”, who did the action?',['the children','the cake','eaten'],'the children','The doer comes after by: by the children.'),
+ CH('When do we use the passive?',['When the action is more important than who did it','For plans for tomorrow','For imaginary situations'],'When the action is more important than who did it','We often use the passive when the doer is not important or not known: My bike was stolen.'),
+ CH('My bike ___ stolen yesterday.',['was','were','is'],'was','We do not say who did it. Bike is singular and yesterday is the past: was stolen.'),
+ TW(0,'Make the passive. The children ate the cake.'),
+ TW(1,'Make the passive. My mum cooks dinner.'),
+ TW(2,'Make the passive. The dog chased the cat.'),
+ TW(3,'Make the passive. Ana broke the window.'),
+ TW(4,'Make the passive. Workers build houses.'),
+ TY('The cake was ___ by the children. (eat)','eaten','eat, ate, eaten.'),
+ TY('The window was ___ by Ana. (break)','broken','break, broke, broken.'),
+ TY('Dinner is ___ by my mum. (cook)','cooked','Regular verb: cook + -ed.'),
+ TY('The letter was ___ yesterday. (write)','written','write, wrote, written.'),
+ TY('English ___ spoken here. (be)','is','English is singular and it is the present: is spoken.'),
+ {type:'tiles',prompt:'Ask the question. Was the window broken by Ana?',words:['Was','the','window','broken','by','Ana'],answer:'Was the window broken by Ana',why:'In a question, be goes first: Was the window broken by Ana?',...M('passive')},
+ {type:'tiles',prompt:'Say it. My bike was stolen.',words:['My','bike','was','stolen'],answer:'My bike was stolen',why:'My bike was stolen. We do not need by when we do not know who did it.',...M('passive')},
+ {type:'listen',say:'The cake was eaten by the children.',prompt:'Listen and choose.',options:['The cake was eaten by the children.','The cake was ate by the children.','The cake is eaten by the children.'],answer:'The cake was eaten by the children.',why:'The cake was eaten by the children.',...M('passive')},
+ {type:'listen',say:'The window was broken by Ana.',prompt:'Listen and choose.',options:['The window was broken by Ana.','The window was broke by Ana.','The window were broken by Ana.'],answer:'The window was broken by Ana.',why:'The window was broken by Ana.',...M('passive')}]}];
+
+/* ============ ENGINE ============ */
+const app=document.getElementById('app'),KEY='paoloChecksV1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}try{window.PAOLO_STREAK&&PAOLO_STREAK.mark()}catch(e){}};
+/* Missed questions are remembered so the learner can practise them later (review.html). A first-time correct answer clears the question. */
+const hashQ=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'q'+(h>>>0).toString(36)};
+const qKey=it=>hashQ([it.type,it.prompt,it.answer||'',it.say||'',JSON.stringify(it.pairs||it.words||it.options||'')].join('|'));
+function mem(ok,it){try{const m=store.mistakes=store.mistakes||{},k=qKey(it);
+  if(ok){if(!it.retry)delete m[k];return}
+  const o={...it};delete o.retry;const old=m[k];m[k]={item:o,c:old?old.c:S.c.id,t:old?old.t:S.c.title,n:(old?old.n:0)+1,at:Date.now()};
+  const ks=Object.keys(m);if(ks.length>60){ks.sort((a,b)=>m[a].at-m[b].at).slice(0,ks.length-60).forEach(x=>delete m[x])}}catch(e){}}
+function silentHint(){let d=document.getElementById('silenthint');if(!d){d=document.createElement('div');d.id='silenthint';d.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;background:#183c35;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;text-align:center;z-index:99';document.body.appendChild(d)}
+  d.textContent='🔇 No sound? Check the silent switch on the side of your phone and turn the volume up.';d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},7000)}
+/* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
+   Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
+const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ukVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang))}catch(e){return[]}};
+const pickVoice=()=>{const v=ukVoices();return v.find(x=>x.voiceURI===rd(VK))||v[0]||null};
+const noVoiceMsg='No British English voice found. On iPhone: Settings > Accessibility > Spoken Content > Voices > English, then download a United Kingdom voice.';
+function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name+' · No sound? Check the silent switch and the volume.':'⚠️ '+noVoiceMsg}
+const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getElementById('vn');if(m)m.textContent=noVoiceMsg;return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;let st=false;u.onstart=()=>{st=true};u.onerror=()=>{st=true;silentHint()};speechSynthesis.speak(u);setTimeout(()=>{if(!st)silentHint()},2500)}catch(e){}};
+try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+const $=s=>document.querySelector(s);
+let S;
+
+function home(){
+  const r=store[CHECKS[0].id]||{stars:0};let si=0,tk=0;
+  app.innerHTML=`<h1>🔄 The Passive</h1><p>Turn it round! The object moves into the head. Tap a sentence and watch the Stick Man.</p>
+  <div class="stickbox" id="fig" style="background:#fff;border:2px solid #dfe6dc;border-radius:14px;padding:6px"></div>
+  <div id="sent" class="sent" aria-live="polite"></div>
+  <p><b>Active → passive</b></p><div class="faces" style="grid-template-columns:repeat(2,1fr)">${SENT.map((c,i)=>`<button class="face" data-s="${i}"><b>${baseText(c)}</b></button>`).join('')}</div>
+  <div class="tip" id="tip" style="background:#fff;border:2px solid #dfe6dc;border-radius:14px;padding:12px 14px;font-size:17px"><b>Passive = be + past participle.</b><br>The object moves into the head. BE goes at the elbow and the verb becomes the past participle. The doer goes after BY, and we can leave it out.</div>
+  <div class="faces" style="grid-template-columns:repeat(2,1fr)"><button class="face" id="again"><b>▶ Watch again</b></button><button class="face" id="lis"><b>🔊 Listen</b></button></div>
+  <button class="primary" id="go">Start the check ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</button>
+  <div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div>
+  <a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  const cur=()=>({...SENT[si],k:'v'});
+  const play=()=>{const id=++tk,t0=performance.now(),D=1100,c=cur();const loop=now=>{if(id!==tk||!document.getElementById('fig'))return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;$('#fig').innerHTML=vScene(c,t,pu);if(t<1||now-t0<D+1500)requestAnimationFrame(loop)};requestAnimationFrame(loop)};
+  const mark=()=>{const c=cur();app.querySelectorAll('[data-s]').forEach(x=>x.style.outline=+x.dataset.s===si?'3px solid #176b60':'none');$('#sent').textContent=baseText(c)+'  →  '+sentText(c)};
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{si=+b.dataset.s;mark();play();say(sentText(cur()))});
+  $('#again').onclick=play;$('#lis').onclick=()=>say(baseText(cur())+' ... '+sentText(cur()));
+  mark();$('#fig').innerHTML=vScene(cur(),0,0);
+  $('#go').onclick=()=>start(CHECKS[0]);
+  $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
+}
+let FULLRUN=false;function start(c){const QK=!FULLRUN&&/[?&]quick=1/.test(location.search),n0=c.items.length,items=QK&&n0>8?Array.from({length:8},(_,i)=>c.items[Math.round(i*(n0-1)/7)]):[...c.items];S={c,quick:QK,q:items,n:items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
+
+
+/* After a question-building item is checked, the picture shows the move once and stays in question position. */
+function animPlay(a){const el=document.querySelector('#body .pic');if(!el)return;const t0=performance.now(),D=900;let last=0;
+ const loop=now=>{if(!el.isConnected)return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;
+  if(now-last>33||t>=1){last=now;el.innerHTML=vScene(a,t,pu).replace('max-width:400px','max-width:260px')}
+  if(t<1||now-t0<D+1500)requestAnimationFrame(loop);else el.innerHTML=vScene(a,1,0).replace('max-width:400px','max-width:260px')};requestAnimationFrame(loop)}
+function next(){
+  if(!S.q.length)return end();
+  const it=S.q[0];S.locked=false;
+  app.innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${S.done/S.n*100}%"></i></div><b id="hp" aria-label="${S.hearts} hearts left">${'❤️'.repeat(S.hearts)}</b></div>
+  <div id="body" style="display:grid;gap:12px"></div><div id="fb" class="fb" aria-live="polite"></div>`;
+  $('#quit').onclick=home;
+  const b=$('#body');
+  const head=(pic)=>`${pic?`<div class="pic">${pic}</div>`:''}<p class="q">${it.prompt}</p>`;
+  if(it.type==='choose'||it.type==='listen'){
+    b.innerHTML=(it.type==='listen'?`<button class="primary" id="spk">🔊 Listen again</button><small id="vn"></small><p class="q">${it.prompt}</p>`:head(it.pic))+`<div class="opts">${shuffle(it.options).map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
+    if(it.type==='listen'){$('#spk').onclick=()=>say(it.say);setTimeout(()=>say(it.say),300)}
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if(S.locked)return;
+      b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===it.answer)x.classList.add('right')});
+      const ok=btn.textContent===it.answer;if(!ok)btn.classList.add('wrong');grade(ok,it)});
+  }
+  if(it.type==='type'){
+    b.innerHTML=head(it.pic)+`<input id="inp" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="primary" id="chk">Check</button>`;
+    const go=()=>{if(S.locked)return;const v=norm($('#inp').value);if(!v)return;
+      grade([it.answer,...(it.accept||[])].some(a=>norm(a)===v),it)};
+    $('#chk').onclick=go;$('#inp').onkeydown=e=>{if(e.key==='Enter')go()};$('#inp').focus();
+  }
+  if(it.type==='tiles'){
+    let built=[];const bank=shuffle(it.words.map((w,i)=>({w,i})));
+    b.innerHTML=head(it.pic)+`<div class="tiles line" id="ln"></div><div class="tiles" id="bk"></div><button class="primary" id="chk">Check</button>`;
+    const draw=()=>{
+      $('#ln').innerHTML=built.map(t=>`<button class="tile" data-i="${t.i}">${t.w}</button>`).join('');
+      $('#bk').innerHTML=bank.map(t=>`<button class="tile${built.includes(t)?' done':''}" data-i="${t.i}" ${built.includes(t)?'disabled':''}>${t.w}</button>`).join('');
+      $('#ln').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built=built.filter(t=>t.i!=x.dataset.i);draw()});
+      $('#bk').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built.push(bank.find(t=>t.i==x.dataset.i));draw()});
+    };draw();
+    $('#chk').onclick=()=>{if(S.locked||!built.length)return;grade(norm(built.map(t=>t.w).join(' '))===norm(it.answer),it)};
+  }
+  if(it.type==='match'){
+    let sel=null,found=0,slip=false;
+    const L=shuffle(it.pairs.map((p,i)=>({t:p[0],i}))),R=shuffle(it.pairs.map((p,i)=>({t:p[1],i})));
+    b.innerHTML=`<p class="q">${it.prompt}</p><div class="cols"><div class="opts" id="L">${L.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div><div class="opts" id="R">${R.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div></div>`;
+    $('#L').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||x.classList.contains('done'))return;
+      $('#L').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));sel=x;x.classList.add('sel')});
+    $('#R').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||!sel||x.classList.contains('done'))return;
+      if(sel.dataset.i===x.dataset.i){sel.classList.remove('sel');sel.classList.add('done');x.classList.add('done');sel=null;
+        if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
+      else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
+  }
+}
+
+function grade(ok,it){
+  S.locked=true;
+  if(it.anim&&typeof animPlay==='function')animPlay(it.anim);
+  mem(ok,it);
+  if(ok){S.xp+=10;if(!it.retry)S.first++;S.q.shift();S.done++}
+  else{S.hearts--;S.q.shift();S.q.push({...it,retry:1});const k=it.level+'/'+it.skill+'/'+it.topic;S.missed[k]=(S.missed[k]||0)+1}
+  $('#hp').textContent='❤️'.repeat(Math.max(S.hearts,0));
+  const f=$('#fb');f.className='fb '+(ok?'ok':'no');
+  f.innerHTML=`<b>${ok?'Correct!':'Not quite.'}</b><span>${it.why||''}${ok?'':' Answer: '+(it.answer==='all the pairs'?'all the pairs':it.answer)}</span><button class="primary" id="go">Continue</button>`;
+  $('#go').focus();$('#go').onclick=()=>S.hearts<=0?fail():next();
+}
+
+function fail(){
+  try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
+  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>${S.quick?'<a class="back" href="index.html">Back to Paolo’s City</a>':''}`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+function end(){
+  const acc=S.first/S.n,stars=acc>=.9?3:acc>=.7?2:1,prev=store[S.c.id]||{};
+  if(S.quick){const st=prev.stars||(acc>=.7?1:0);if(st||prev.at)store[S.c.id]={...prev,stars:st,best:prev.best||0,at:Date.now(),quick:{acc:Math.round(acc*100),at:Date.now()}}}else store[S.c.id]={stars:Math.max(stars,prev.stars||0),best:Math.max(Math.round(acc*100),prev.best||0),at:Date.now()};
+  const rev=store.review||{};Object.keys(S.missed).forEach(k=>rev[k]=(rev[k]||0)+S.missed[k]);store.review=rev;persist();
+  app.innerHTML=`<h1>${S.c.icon} ${S.c.title}: ${S.quick?'today’s lesson done!':'complete!'}</h1><div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <div class="stats"><span>${S.xp} XP</span><span>${Math.round(acc*100)}% first time</span></div>
+  ${S.quick?'<button class="primary" id="full">Play the full check ★★★</button><button id="again">Play this short lesson again</button>':'<button class="primary" id="again">Play again</button>'}<button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>${S.quick?'<a class="back" href="index.html">Back to Paolo’s City</a>':''}`;
+  $('#again').onclick=()=>start(S.c);const fb=$('#full');if(fb)fb.onclick=()=>{FULLRUN=true;start(S.c)};$('#h').onclick=home;
+}
+
+home();if(/[?&]quick=1/.test(location.search)){const b=document.createElement('div');b.style.cssText='background:#fff4c2;border:2px solid #e6c34a;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700';b.textContent='⏱ Today’s 5-minute lesson: look at the pictures, then answer 8 questions.';app.prepend(b)}
+</script>
+</body>
+</html>

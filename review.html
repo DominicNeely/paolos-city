@@ -349,7 +349,44 @@ function cScene(c,p,pulse){
  ${tile('S',c.subj,'#fff','#111')}${tile('V',verb,'#fff','#111')}${tile('O',c.tail,'#fff','#111')}${tile('B','WOULD','#ffd23f','#e08a00',fade)}
  <text x="${x0+mA.P+(mB.P-mA.P)*e+10}" y="368" text-anchor="middle" font-size="30" font-weight="900" fill="#111">.</text></svg>`}
 
-function animPlay(a){try{const el=document.querySelector('#body .pic');if(!el)return;const F=a.k==='w'?wScene:a.k==='d'?dScene:a.k==='h'?hScene:a.k==='s'?sScene:a.k==='p'?pScene:a.k==='c'?cScene:qScene,t0=performance.now(),D=900;let last=0;
+function vScene(c,p,pulse){
+ const e=ease(p),isP=p>=.5,fade=Math.max(0,Math.min(1,(e-.4)*2.2)),g=6,cw=8.5;
+ const lab={S:[c.s,'BY '+c.s],V:[c.v,c.pp],O:[c.o,c.o],B:['',c.be]};
+ const L=(k,i)=>lab[k][i].length;
+ const W=(k,i)=>Math.max(L(k,i),k==='B'?2:3)*cw+18;
+ const A=['S','V','O'],Q=['O','B','V','S'];
+ const pos=(o,i)=>{let x=0,m={};o.forEach(k=>{m[k]=x;x+=W(k,i)+g});m.P=x;return m};
+ const mA=pos(A,0),mB=pos(Q,1),tot=mA.P+(mB.P-mA.P)*e,x0=(QW-tot+g)/2;
+ const X=k=>(k in mA&&k in mB)?x0+mA[k]+(mB[k]-mA[k])*e:x0+mB[k];
+ const Wd=k=>(k in mA)?W(k,0)+(W(k,1)-W(k,0))*e:W(k,1);
+ const tile=(k,fill,stroke,op=1)=>{const x=X(k),w=Wd(k),t=lab[k][isP?1:0];return `<g opacity="${op}"><rect x="${x}" y="338" width="${w}" height="40" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text x="${x+w/2}" y="363" text-anchor="middle" font-size="13" font-weight="900" fill="#111">${t}</text></g>`};
+ const title=isP?c.P:c.A;
+ const pill=(cx,cy,w,tx,fill,stroke,s=1,op=1,fs=24)=>`<g opacity="${op}" transform="translate(${cx} ${cy}) scale(${s})"><rect x="${-w/2}" y="-18" width="${w}" height="36" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text y="${fs>20?9:6}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${tx}</text></g>`;
+ const hf=t=>Math.min(22,Math.floor(78/(t.length*.78)));
+ const hp=(t,op)=>pill(120,148,Math.min(88,Math.max(44,t.length*13+16)),t,'#fff','#111',1,op,hf(t));
+ const vw=t=>t.length*13+28;
+ const hv=(t,op)=>`<g opacity="${op}">${pill(246+vw(t)/2,244,vw(t),t,'#fff','#111',1,1,19)}</g>`;
+ const byw=(c.sh.length+3)*11+26;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QW} ${QH}" role="img" aria-label="${title}" font-family="Arial Black,Arial,Helvetica,sans-serif" style="width:100%;max-width:400px;display:block;margin:auto">
+ <defs><linearGradient id="vbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ee"/><stop offset="1" stop-color="#b9e2ff"/></linearGradient></defs>
+ <rect width="${QW}" height="${QH}" rx="14" fill="url(#vbg)"/>
+ <rect x="10" y="12" width="380" height="50" rx="22" fill="#1d4f9c" stroke="#123a78" stroke-width="3"/>
+ <circle cx="38" cy="37" r="20" fill="#ffd23f" stroke="#123a78" stroke-width="3"/><text x="38" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#123a78">${isP?'2':'1'}</text>
+ <text x="222" y="45" text-anchor="middle" font-size="${Math.min(20,Math.floor(340/(title.length*.56)))}" font-weight="900" fill="#fff">${title}</text>
+ <g stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 196V282L92 340M120 282L150 340"/><path d="M120 212L158 244H228"/></g>
+ <circle cx="120" cy="148" r="46" fill="#e9f6ff" stroke="#111" stroke-width="6"/>
+ <path d="M138 172Q150 180 160 168" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ ${hp(c.sh,1-fade)}${hp(c.oh,fade)}
+ ${hv(c.v,1-fade)}${hv(c.pp,fade)}
+ <circle cx="236" cy="244" r="14" fill="#fff" stroke="#7952a0" stroke-width="0"/>
+ ${pill(300,198,byw,'BY '+c.sh,'#fff','#7952a0',1,fade,15)}
+ ${pill(180,286,Math.max(70,c.be.length*18+30),c.be,'#ffd23f','#e08a00',1+pulse*.1,fade,22)}
+ <circle cx="158" cy="244" r="7" fill="#ffd23f" stroke="#e08a00" stroke-width="3"/>
+ <rect x="10" y="326" width="380" height="64" rx="26" fill="#fff6cf" stroke="#e6c34a" stroke-width="3"/>
+ ${tile('S','#fff','#111')}${tile('V','#fff','#111')}${tile('O','#fff','#111')}${tile('B','#ffd23f','#e08a00',fade)}
+ </svg>`}
+
+function animPlay(a){try{const el=document.querySelector('#body .pic');if(!el)return;const F=a.k==='w'?wScene:a.k==='d'?dScene:a.k==='h'?hScene:a.k==='s'?sScene:a.k==='p'?pScene:a.k==='c'?cScene:a.k==='v'?vScene:qScene,t0=performance.now(),D=900;let last=0;
  const draw=(p,pu)=>{el.innerHTML=F(a,p,pu,0).replace('max-width:400px','max-width:260px')};
  const loop=now=>{if(!el.isConnected)return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;
   if(now-last>33||t>=1){last=now;draw(t,pu)}
