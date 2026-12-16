@@ -421,11 +421,11 @@ function simpleHTML(P){
  const c=P.simple,td='style="padding:4px 8px"';
  return `<p style="font-size:19px"><span style="color:#1d4f9c;font-weight:700">${esc(c.subj)}</span> <span style="color:#176b60;font-weight:700">${esc(c.verb)}</span> ${esc(c.rest)}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}>Subject (head)</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr><tr><td ${td}>${esc(c.subj)}</td><td ${td}>–</td><td ${td}>${esc(c.verb)}</td><td ${td}>${esc(c.rest)}</td></tr></table>`;
 }
-const pz=document.createElement('div');pz.id='puz';pz.hidden=true;pz.style.cssText='display:flex;flex-direction:column;gap:6px;margin:6px 0';
-PUZ.forEach(P=>{const b=document.createElement('button');b.type='button';b.textContent=P.n;b.style.cssText='background:#f1ecfa;color:#183c35;border:2px solid #7851a9;text-align:left;margin:0';b.onclick=()=>{$('sentence').value=P.t;$('analyse').click();pz.hidden=true};pz.appendChild(b)});
+const pz=document.createElement('div');pz.id='puz';pz.hidden=true;pz.style.cssText='flex-direction:column;gap:6px;margin:6px 0;display:none';const pzShow=v=>{pz.hidden=!v;pz.style.display=v?'flex':'none'};
+PUZ.forEach(P=>{const b=document.createElement('button');b.type='button';b.textContent=P.n;b.style.cssText='background:#f1ecfa;color:#183c35;border:2px solid #7851a9;text-align:left;margin:0';b.onclick=()=>{$('sentence').value=P.t;$('analyse').click();pzShow(false)};pz.appendChild(b)});
 fb.after(pz);
 fb.textContent='🧠 Famous puzzle sentences ▾';
-fb.onclick=()=>{pz.hidden=!pz.hidden};
+fb.onclick=()=>pzShow(pz.style.display==='none');
 
 })();
 </script></html>
