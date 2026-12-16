@@ -333,7 +333,12 @@ function fig(g,subj,aux,verb,extra,o){ // a Stick Man in a 0..250 x 0..210 box; 
  return `<g stroke="${c}" stroke-width="${sw}" fill="none" stroke-linecap="round"><circle cx="75" cy="48" r="35"/><path d="M75 83V155L50 205M75 155L100 205"/><path ${o.tag?'data-arm="1" ':''}d="M75 92L${o.ex||115} 120H195"/></g><circle ${o.tag?'data-dot="1" ':''}cx="${o.ex||115}" cy="120" r="5" fill="#d49a29"/>
  <g font-weight="bold" text-anchor="middle">${subj.length>9&&subj.includes(' ')?(()=>{const w=subj.split(' '),h=Math.ceil(w.length/2),a=w.slice(0,h).join(' '),b2=w.slice(h).join(' '),f=Math.max(9,Math.min(14,44/Math.max(a.length,b2.length)*1.75));return `<text x="75" y="${48-1}" font-size="${f}" fill="${c}">${a}</text><text x="75" y="${48+f}" font-size="${f}" fill="${c}">${b2}</text>`})():`<text x="75" y="52" font-size="${fs(subj,17,70)}" fill="${c}">${subj}</text>`}${aux?`<text ${o.tag?'data-aux="1" ':''}x="${o.ex||115}" y="142" font-size="17" fill="#965b00">${aux}</text>`:''}${o.notl?`<text data-not="1" x="${((o.ex||115)+195)/2}" y="108" font-size="15" fill="#965b00">${o.notl}</text>`:''}<text x="195" y="108" font-size="${fs(verb,17,70)}" fill="#176b60">${verb}</text></g>${extra||''}`;
 }
+
+const hcs=c=>{if(c&&!c.verb&&c.rest&&(c.aux||c.pull)){if(c.rest.length<=16)return Object.assign({},c,{verb:c.rest,rest:''});const w=c.rest.split(' ');return Object.assign({},c,{verb:w[0],rest:w.slice(1).join(' ')})}return c};
+const hc=hcs;
+const hcN=S=>{if(S&&!S.mv&&S.rest&&S.rest.length&&S.ma){const r=S.rest.join(' ');if(r.length<=16)return Object.assign({},S,{mv:r,rest:[]});return Object.assign({},S,{mv:S.rest[0],rest:S.rest.slice(1)})}return S};
 function nestSVG(S){
+ S=hcN(S);
  const npT=U(S.np.join(' ')),inner=[S.s,S.ia,S.iv,...(S.ir||[])].filter(Boolean).join(' ');
  const rest=S.rest.join(' ');
  const words=npT.split(' '),half=Math.ceil(words.length/2);
@@ -354,6 +359,7 @@ function nestSVG(S){
 }
 const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
 function nestHTML(S){
+ S=hcN(S);
  const inner=[S.s,S.ia,S.iv,...(S.ir||[])].filter(Boolean).join(' '),main=[S.ma,S.mv].filter(Boolean).join(' ');
  const sentence=`<span style="color:#1d4f9c;font-weight:700">${esc(S.np.join(' '))}</span> <span style="color:#7851a9;font-weight:700">${S.rel?'':'(that) '}${esc(inner)}</span> <span style="color:#965b00;font-weight:700">${esc(main)}</span> ${esc(S.rest.join(' '))}`;
  let note=`<p><b>Big Stick Man:</b> head = <b>${esc(S.np.join(' '))}</b> (with a sentence inside), ${S.ma?`elbow = <b>${esc(S.ma)}</b>`:'elbow = the dot (no helper word)'}${S.mv?`, hand = <b>${esc(S.mv)}</b>`:''}${S.rest.length?` + ${esc(S.rest.join(' '))}`:''}.</p><p><b>Small Stick Man (inside the head):</b> head = <b>${esc(S.s)}</b>${S.ia?`, elbow = <b>${esc(S.ia)}</b>`:''}, hand = <b>${esc([S.iv,...(S.ir||[])].join(' '))}</b>.</p>`;
@@ -440,7 +446,7 @@ const PUZ=[
 const pkey=x=>norm(x).replace(/[.!?]/g,'').trim();
 const puzzleFor=x=>PUZ.find(P=>(P.S||P.simple)&&pkey(P.t)===pkey(x));
 function simpleSVG(P){
- const c=P.simple,words=U(c.subj).split(' '),half=Math.ceil(words.length/2);
+ const c=hcs(P.simple),words=U(c.subj).split(' '),half=Math.ceil(words.length/2);
  const sl=U(c.subj).length>9&&words.length>1?[words.slice(0,half).join(' '),words.slice(half).join(' ')]:[U(c.subj)];
  const hf=Math.max(8,Math.min(14,44/Math.max(...sl.map(l=>l.length))*1.75));
  const hx=195+c.verb.length*3.9+8,rw=c.rest.split(' '),rl=[];let cur='';
@@ -490,7 +496,7 @@ function clauseSVG(c,conj){
 function frontHTML(F){
  const [q,what]=CONJ[F.conj],td='style="padding:4px 8px"';
  const j=c=>(c.pull?[c.pull,c.subj,c.aux,c.verb,c.rest]:[c.subj,c.aux,c.verb,c.rest]).filter(Boolean).join(' ');
- const row=(a,c)=>`<tr><td ${td}><b>${a}</b></td><td ${td}>${esc(/Main|Extra/.test(a)&&!/Inside/.test(a)&&/Main/.test(a)?c.subj.charAt(0).toUpperCase()+c.subj.slice(1):c.subj)}</td><td ${td}>${esc([c.pull,c.aux].filter(Boolean).join(' … ')||'–')}</td><td ${td}>${esc(c.verb||'–')}</td><td ${td}>${esc(c.rest||'–')}</td></tr>`;
+ const row=(a,c0,c=hcs(c0))=>`<tr><td ${td}><b>${a}</b></td><td ${td}>${esc(/Main|Extra/.test(a)&&!/Inside/.test(a)&&/Main/.test(a)?c.subj.charAt(0).toUpperCase()+c.subj.slice(1):c.subj)}</td><td ${td}>${esc([c.pull,c.aux].filter(Boolean).join(' … ')||'–')}</td><td ${td}>${esc(c.verb||'–')}</td><td ${td}>${esc(c.rest||'–')}</td></tr>`;
  const cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
  const fs=`<span style="color:#7851a9;font-weight:700">${esc(F.conj)} ${esc(j(F.front))}</span>`,ms=`<span style="color:#1d4f9c;font-weight:700">${esc(F.order==='back'?cap1(j(F.main)):j(F.main))}</span>`;
  const line=F.order==='front'?`${cap1(fs.replace(/^(<[^>]+>)(\w)/,(m0,a,b)=>a+b.toUpperCase()))}, ${ms}`:`${ms} ${fs}`;
@@ -532,7 +538,7 @@ function thatSVG(T){
 }
 function thatHTML(T){
  const td='style="padding:4px 8px"',j=c=>(c.pull?[c.pull,c.subj,c.aux,c.verb,c.rest]:[c.subj,c.aux,c.verb,c.rest]).filter(Boolean).join(' '),cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
- const row=(a,c)=>`<tr><td ${td}><b>${a}</b></td><td ${td}>${esc(/Main|Extra/.test(a)&&!/Inside/.test(a)&&/Main/.test(a)?c.subj.charAt(0).toUpperCase()+c.subj.slice(1):c.subj)}</td><td ${td}>${esc([c.pull,c.aux].filter(Boolean).join(' … ')||'–')}</td><td ${td}>${esc(c.verb||'–')}</td><td ${td}>${esc(c.rest||'–')}</td></tr>`;
+ const row=(a,c0,c=hcs(c0))=>`<tr><td ${td}><b>${a}</b></td><td ${td}>${esc(/Main|Extra/.test(a)&&!/Inside/.test(a)&&/Main/.test(a)?c.subj.charAt(0).toUpperCase()+c.subj.slice(1):c.subj)}</td><td ${td}>${esc([c.pull,c.aux].filter(Boolean).join(' … ')||'–')}</td><td ${td}>${esc(c.verb||'–')}</td><td ${td}>${esc(c.rest||'–')}</td></tr>`;
  const sent=`<span style="color:#1d4f9c;font-weight:700">${esc(cap1(j(T.main)))}${T.obj?' <span style="color:#965b00">'+esc(T.obj)+'</span>':''}</span> <span style="color:#7851a9;font-weight:700">${T.that?'that ':''}${esc(j(T.cl))}</span>`;
  return `<p style="font-size:19px">${sent}</p><table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${td}></th><th ${td}>Head</th><th ${td}>Elbow</th><th ${td}>Hand</th><th ${td}>Then</th></tr>${row('Main',T.obj?Object.assign({},T.main,{rest:T.obj}):T.main)}${row('<span style="color:#7851a9">Inside</span>',T.cl)}</table><div style="background:#f6f1ff;border-radius:12px;padding:6px 14px">${T.obj?`<p><b>${esc(T.obj)}</b> is the first object: it tells us <b>WHO</b> was ${esc(T.main.verb==='told'||/^tell/.test(T.main.verb)?'told':'told')}. We write it under the hand.</p>`:''}<p>The purple clause is the <b>object</b> of <b>${esc(T.main.verb||T.main.aux)}</b>. Ask: <i>${esc(cap1(j(T.main)))} <b>what</b>?</i> → <b>${T.that?'that ':''}${esc(j(T.cl))}</b>.</p><p>It is a whole sentence (with its own Stick Man) living in the main Stick Man’s hand. We call it a <b>noun clause</b>.</p><p><b>that</b> is a small joining word. We can ${T.that?'leave it out':'add it'}: <i>${esc(cap1(j(T.main)))}${T.obj?' '+esc(T.obj):''} ${T.that?'':'that '}${esc(j(T.cl))}.</i></p></div>`;
 }
@@ -542,7 +548,7 @@ const stemOK=w=>{w=w.toLowerCase();if(w==='being')return true;if(!/ing$/.test(w)
 const ghost=sv=>sv.replace('<circle cx="75" cy="48" r="35"/>','<circle cx="75" cy="48" r="35" stroke-dasharray="7 6"/>');
 const addPill=(sv,text,col)=>{let x0=8;const pm=[...sv.matchAll(/<rect x="(\d+)" y="6" rx="14" width="(\d+)"/g)];if(pm.length){const l=pm[pm.length-1];x0=+l[1]+ +l[2]+10}return sv.replace(/^(<svg[^>]*>)/,`$1<rect x="${x0}" y="6" rx="14" width="${28+text.length*13}" height="32" fill="${col||'#7851a9'}"/><text x="${x0+14}" y="28" font-size="17" font-weight="bold" fill="#fff">${esc(text.toUpperCase())}</text>`)};
 const tdS='style="padding:4px 8px"';
-const tblX=rows=>`<table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${tdS}></th><th ${tdS}>Head</th><th ${tdS}>Elbow</th><th ${tdS}>Hand</th><th ${tdS}>Then</th></tr>${rows.map(r=>`<tr><td ${tdS}><b>${r[0]}</b></td><td ${tdS}>${esc(r[1]||'–')}</td><td ${tdS}>${esc(r[2]||'–')}</td><td ${tdS}>${esc(r[3]||'–')}</td><td ${tdS}>${esc(r[4]||'–')}</td></tr>`).join('')}</table>`;
+const tblX=rows0=>{const rows=rows0.map(r=>{r=r.slice();if(!r[3]&&r[4]&&r[2]){const t=hcs({aux:r[2],verb:'',rest:r[4]});r[3]=t.verb;r[4]=t.rest}return r});return `<table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th ${tdS}></th><th ${tdS}>Head</th><th ${tdS}>Elbow</th><th ${tdS}>Hand</th><th ${tdS}>Then</th></tr>${rows.map(r=>`<tr><td ${tdS}><b>${r[0]}</b></td><td ${tdS}>${esc(r[1]||'–')}</td><td ${tdS}>${esc(r[2]||'–')}</td><td ${tdS}>${esc(r[3]||'–')}</td><td ${tdS}>${esc(r[4]||'–')}</td></tr>`).join('')}</table>`};
 const noteBox=h=>`<div style="background:#f6f1ff;border-radius:12px;padding:6px 14px">${h}</div>`;
 const cap1x=x=>x.charAt(0).toUpperCase()+x.slice(1);
 const jn=c=>(c.pull?[c.pull,c.subj,c.aux,c.verb,c.rest]:[c.subj,c.aux,c.verb,c.rest]).filter(Boolean).join(' ');
