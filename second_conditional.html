@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Conditional · Paolo’s City</title>
+<style>
+:root{--bg:#f7f1e3;--ink:#203e39;--g:#226957;--gl:#e7f0e5;--ok:#d7f0d2;--no:#fbdcd5;--mut:#52645d;--line:#d9e2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+h1{font-size:28px;margin:8px 0 0}
+p,small{color:var(--mut);margin:0}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:14px;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+button:disabled{cursor:default}
+.card{display:grid;gap:2px}
+.card span{color:#d99a00;letter-spacing:2px}
+.primary{background:var(--g);border-color:var(--g);color:#fff;font-weight:700;text-align:center}
+.top{display:flex;align-items:center;gap:12px}
+.top .x{padding:6px 12px}
+.bar{flex:1;height:14px;background:#e2e9e2;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.pic{font-size:54px;text-align:center;line-height:1.1;padding:8px 0}
+.q{font-size:21px;font-weight:700;text-align:center;margin:0}
+.opts{display:grid;gap:10px}
+.opt.right{background:var(--ok);border-color:#5aa65a}
+.opt.wrong{background:var(--no);border-color:#d9665a}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:8px 0}
+.line{border-bottom:3px solid var(--line);min-height:58px}
+.tile{padding:10px 14px;text-align:center}
+input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-radius:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{text-align:center}
+.sel{border-color:var(--g);background:var(--gl)}
+.done{opacity:.4}
+.fb{border-radius:16px;padding:0;overflow:hidden}
+.fb.ok,.fb.no{padding:14px;display:grid;gap:8px}
+.fb.ok{background:var(--ok)}.fb.no{background:var(--no)}
+.back{color:var(--g);font-weight:700}
+.big{font-size:48px;text-align:center;letter-spacing:6px;color:#d99a00}
+.voice{display:grid;gap:8px;margin-top:4px}.voice small{color:var(--mut)}#vn{color:#a33;text-align:center}
+.stats{display:flex;justify-content:center;gap:24px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.face{text-align:center;padding:10px 2px;display:grid;gap:2px;justify-items:center}.face span{font-size:34px;line-height:1.1}.sent{font-size:24px;font-weight:700;text-align:center;min-height:36px;color:var(--g)}
+.pic svg{width:100%;max-width:440px;height:auto}.stickbox svg{width:100%;height:auto;display:block}</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="paolo_streak.js"></script>
+<script>/* ============ DATA ============ */
+const QW=400,QH=400,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+/* Who-questions on the Stick Man. c: {subj,aux('CAN'|''),verbS,verbQ,obj,mode:'subject'|'object'}. p: 0 statement, 1 question.
+   subject: WHO replaces the subject in the head, the elbow stays.  object: WHO goes to the front, the elbow crosses the body (does/can), the verb loses its -s. */
+function cScene(c,p,pulse){
+ const e=ease(p),isI=p>=.5,fade=Math.max(0,Math.min(1,(e-.4)*2.2)),g=7,cw=11;
+ const W=k=>({S:Math.max(c.subj.length,3),V:Math.max(c.baseS.length,c.would.length),O:Math.max(c.tail.length,3),B:5}[k])*cw+18;
+ const A=['S','V','O'],Q=['S','B','V','O'];
+ const pos=o=>{let x=0,m={};o.forEach(k=>{m[k]=x;x+=W(k)+g});m.P=x;return m};
+ const mA=pos(A),mB=pos(Q),tA=mA.P+20,tB=mB.P+20,tot=tA+(tB-tA)*e,x0=(QW-tot)/2;
+ const X=k=>(k in mA&&k in mB)?x0+mA[k]+(mB[k]-mA[k])*e:x0+(mB[k]!==undefined?mB[k]:mA[k]);
+ const tile=(k,label,fill,stroke,op=1)=>{const x=X(k),w=W(k);return `<g opacity="${op}"><rect x="${x}" y="338" width="${w}" height="40" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text x="${x+w/2}" y="364" text-anchor="middle" font-size="17" font-weight="900" fill="#111">${label}</text></g>`};
+ const verb=isI?c.would:c.baseS;
+ const title=isI?`${c.cond}, ${c.subj} WOULD ${c.would} ${c.tail}.`:`Real life: ${c.subj} ${c.baseS} ${c.tail}.`;
+ const pill=(cx,cy,w,tx,fill,stroke,s=1,op=1,fs=24)=>`<g opacity="${op}" transform="translate(${cx} ${cy}) scale(${s})"><rect x="${-w/2}" y="-18" width="${w}" height="36" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text y="9" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${tx}</text></g>`;
+ const brain=[[92,112],[110,100],[130,98],[148,104],[160,118]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="16" fill="#f6a9c6" stroke="#d9709b" stroke-width="2.5"/>`).join('');
+ const hw=verb.length*13+28,cwid=Math.min(196,c.cond.length*10+30);
+ const cloud=`<g opacity="${fade}"><circle cx="172" cy="150" r="4" fill="#fff" stroke="#7952a0" stroke-width="2"/><circle cx="181" cy="143" r="6" fill="#fff" stroke="#7952a0" stroke-width="2"/>${pill(196+cwid/2,130,cwid,c.cond,'#fff','#7952a0',1,1,16)}</g>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QW} ${QH}" role="img" aria-label="${title}" font-family="Arial Black,Arial,Helvetica,sans-serif" style="width:100%;max-width:400px;display:block;margin:auto">
+ <defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ee"/><stop offset="1" stop-color="#b9e2ff"/></linearGradient></defs>
+ <rect width="${QW}" height="${QH}" rx="14" fill="url(#cbg)"/>
+ <rect x="10" y="12" width="380" height="50" rx="22" fill="#1d4f9c" stroke="#123a78" stroke-width="3"/>
+ <circle cx="38" cy="37" r="20" fill="#ffd23f" stroke="#123a78" stroke-width="3"/><text x="38" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#123a78">${isI?'?':'1'}</text>
+ <text x="232" y="45" text-anchor="middle" font-size="${Math.min(22,Math.floor(300/(title.length*.64)))}" font-weight="900" fill="#fff">${title}</text>
+ <g stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 196V282L92 340M120 282L150 340"/><path d="M120 212L158 244H228"/></g>
+ ${brain}<circle cx="120" cy="148" r="46" fill="#e9f6ff" stroke="#111" stroke-width="6"/>
+ <path d="M138 168Q150 176 160 164" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ ${pill(120,134,Math.max(44,c.subj.length*14+22),c.subj,'#fff','#111',c.subj.length>2?.8:1,1,c.subj.length>3?20:24)}
+ ${cloud}
+ ${pill(246+hw/2,244,hw,verb,'#fff','#111',1,1,19)}
+ <circle cx="236" cy="244" r="14" fill="#fff" stroke="#111" stroke-width="4"/>
+ ${pill(180,286,109,'WOULD','#ffd23f','#e08a00',1+pulse*.1,fade,22)}
+ <circle cx="158" cy="244" r="7" fill="#ffd23f" stroke="#e08a00" stroke-width="3"/>
+ <rect x="14" y="326" width="372" height="64" rx="26" fill="#fff6cf" stroke="#e6c34a" stroke-width="3"/>
+ ${tile('S',c.subj,'#fff','#111')}${tile('V',verb,'#fff','#111')}${tile('O',c.tail,'#fff','#111')}${tile('B','WOULD','#ffd23f','#e08a00',fade)}
+ <text x="${x0+mA.P+(mB.P-mA.P)*e+10}" y="368" text-anchor="middle" font-size="30" font-weight="900" fill="#111">.</text></svg>`}
+
+
+const SP=c=>cScene(c,0,0).replace('max-width:400px','max-width:260px');
+const CA=c=>{c={...c,k:'c'};return {pic:SP(c),anim:c}};
+const SENT=[
+ {subj:'I',baseS:'DRIVE',would:'DRIVE',tail:'TO SCHOOL',cond:'IF I HAD A CAR',condT:'If I had a car'},
+ {subj:'SHE',baseS:'HELPS',would:'HELP',tail:'YOU',cond:'IF SHE HAD TIME',condT:'If she had time'},
+ {subj:'WE',baseS:'WALK',would:'WALK',tail:'EVERY DAY',cond:'IF WE HAD A DOG',condT:'If we had a dog'},
+ {subj:'HE',baseS:'BUYS',would:'BUY',tail:'A BIG HOUSE',cond:'IF HE WERE RICH',condT:'If he were rich'},
+ {subj:'THEY',baseS:'INVITE',would:'INVITE',tail:'HIM',cond:'IF THEY KNEW HIM',condT:'If they knew him'}];
+const low=w=>w.toLowerCase();
+const subjT=c=>c.subj==='I'?'I':low(c.subj);
+const subjC=c=>c.subj==='I'?'I':c.subj.charAt(0)+low(c.subj).slice(1);
+const baseText=c=>subjC(c)+' '+low(c.baseS)+' '+low(c.tail)+'.';
+const sentText=c=>c.condT+', '+subjT(c)+' would '+low(c.would)+' '+low(c.tail)+'.';
+const M=topic=>({level:'B1',skill:'grammar',topic});
+const TW=(i,prompt)=>{const c=SENT[i],txt=sentText(c).replace(',','').replace('.','');return {type:'tiles',...CA(c),prompt,words:txt.split(' ').map((w,j)=>j===0?w.charAt(0).toUpperCase()+w.slice(1):w),answer:txt,why:sentText(c)+' If + past simple, would + the simple verb.',...M('second-conditional')}};
+const CH=(prompt,options,answer,why,topic)=>({type:'choose',prompt,options,answer,why,...M(topic||'second-conditional')});
+const CHECKS=[{id:'b1-cond2',icon:'💭',title:'Second Conditional',level:'B1',items:[
+ CH('If I ___ a car, I would drive to school.',['had','have','would have'],'had','After if we use the past simple: had. It is imaginary.'),
+ CH('If she had time, she ___ you.',['would help','helps','will help'],'would help','The result part uses would + the simple verb.'),
+ CH('If we ___ a dog, we would walk every day.',['had','have','would have'],'had','If + past simple: had.'),
+ CH('If he were rich, he ___ a big house.',['would buy','buys','will buy'],'would buy','Would + the simple verb: would buy.'),
+ CH('If they knew him, they ___ him.',['would invite','invite','will invite'],'would invite','Would + invite. No -s and no will.'),
+ CH('Which sentence is imaginary or unlikely?',['If I won the lottery, I would buy a boat.','If it rains, I will stay at home.','If I am tired, I go to bed.'],'If I won the lottery, I would buy a boat.','Winning the lottery is unlikely, so we use if + past simple and would.'),
+ CH('If I ___ you, I would say sorry.',['were','am','will be'],'were','In “If I were you…” we say were, even with I.'),
+ TW(0,'Make the sentence. Imagine you have a car.'),
+ TW(1,'Make the sentence. Imagine she has time.'),
+ TW(3,'Make the sentence. Imagine he is rich.'),
+ TW(4,'Make the sentence. Imagine they know him.'),
+ CH('Which sentence is correct?',['If I had a car, I would drive.','If I would have a car, I would drive.','If I have a car, I would drive.'],'If I had a car, I would drive.','We do not use would in the if part: If I had…'),
+ CH('Which sentence is correct?',['If she had time, she would helps you.','If she had time, she would help you.','If she had time, she will help you.'],'If she had time, she would help you.','After would the verb is simple: would help.'),
+ CH('When do we use the second conditional?',['For imaginary or unlikely situations','For things that always happen','For plans for tomorrow'],'For imaginary or unlikely situations','The second conditional is for imaginary or unlikely situations.'),
+ {type:'type',prompt:'If I ___ a car, I would drive. (have)',answer:'had',why:'If + past simple: If I had a car…',...M('second-conditional')},
+ {type:'type',prompt:'If she had time, she would ___ you. (help)',answer:'help',why:'would + simple verb: would help.',...M('second-conditional')},
+ {type:'type',prompt:'If he ___ rich, he would buy a big house. (be)',answer:'were',accept:['was'],why:'If he were rich… (was is also used in informal English).',...M('second-conditional')},
+ {type:'tiles',prompt:'Ask the question. What would you do if you won the lottery?',words:['What','would','you','do','if','you','won','the','lottery'],answer:'What would you do if you won the lottery',why:'What would you do if you won the lottery? would + you + do, then if + past simple.',...M('second-conditional')},
+ {type:'tiles',prompt:'Say it politely: If I were you, I would wait.',words:['If','I','were','you','I','would','wait'],answer:'If I were you I would wait',why:'If I were you, I would wait. A good way to give advice.',...M('second-conditional')},
+ {type:'listen',say:'If I had a car, I would drive to school.',prompt:'Listen and choose.',options:['If I had a car, I would drive to school.','If I have a car, I would drive to school.','If I had a car, I will drive to school.'],answer:'If I had a car, I would drive to school.',why:'If I had a car, I would drive to school.',...M('second-conditional')},
+ {type:'listen',say:'If she had time, she would help you.',prompt:'Listen and choose.',options:['If she had time, she would help you.','If she has time, she would help you.','If she would have time, she helps you.'],answer:'If she had time, she would help you.',why:'If she had time, she would help you.',...M('second-conditional')}]}];
+
+/* ============ ENGINE ============ */
+const app=document.getElementById('app'),KEY='paoloChecksV1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}try{window.PAOLO_STREAK&&PAOLO_STREAK.mark()}catch(e){}};
+/* Missed questions are remembered so the learner can practise them later (review.html). A first-time correct answer clears the question. */
+const hashQ=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'q'+(h>>>0).toString(36)};
+const qKey=it=>hashQ([it.type,it.prompt,it.answer||'',it.say||'',JSON.stringify(it.pairs||it.words||it.options||'')].join('|'));
+function mem(ok,it){try{const m=store.mistakes=store.mistakes||{},k=qKey(it);
+  if(ok){if(!it.retry)delete m[k];return}
+  const o={...it};delete o.retry;const old=m[k];m[k]={item:o,c:old?old.c:S.c.id,t:old?old.t:S.c.title,n:(old?old.n:0)+1,at:Date.now()};
+  const ks=Object.keys(m);if(ks.length>60){ks.sort((a,b)=>m[a].at-m[b].at).slice(0,ks.length-60).forEach(x=>delete m[x])}}catch(e){}}
+function silentHint(){let d=document.getElementById('silenthint');if(!d){d=document.createElement('div');d.id='silenthint';d.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;background:#183c35;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;text-align:center;z-index:99';document.body.appendChild(d)}
+  d.textContent='🔇 No sound? Check the silent switch on the side of your phone and turn the volume up.';d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},7000)}
+/* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
+   Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
+const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ukVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang))}catch(e){return[]}};
+const pickVoice=()=>{const v=ukVoices();return v.find(x=>x.voiceURI===rd(VK))||v[0]||null};
+const noVoiceMsg='No British English voice found. On iPhone: Settings > Accessibility > Spoken Content > Voices > English, then download a United Kingdom voice.';
+function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name+' · No sound? Check the silent switch and the volume.':'⚠️ '+noVoiceMsg}
+const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getElementById('vn');if(m)m.textContent=noVoiceMsg;return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;let st=false;u.onstart=()=>{st=true};u.onerror=()=>{st=true;silentHint()};speechSynthesis.speak(u);setTimeout(()=>{if(!st)silentHint()},2500)}catch(e){}};
+try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+const $=s=>document.querySelector(s);
+let S;
+
+function home(){
+  const r=store[CHECKS[0].id]||{stars:0};let si=0,tk=0;
+  app.innerHTML=`<h1>💭 Second Conditional</h1><p>Imagine! If I had a car, I would drive. Tap a sentence and watch the Stick Man.</p>
+  <div class="stickbox" id="fig" style="background:#fff;border:2px solid #dfe6dc;border-radius:14px;padding:6px"></div>
+  <div id="sent" class="sent" aria-live="polite"></div>
+  <p><b>Real life → imagine it</b></p><div class="faces" style="grid-template-columns:repeat(2,1fr)">${SENT.map((c,i)=>`<button class="face" data-s="${i}"><b>${baseText(c)}</b></button>`).join('')}</div>
+  <div class="tip" id="tip" style="background:#fff;border:2px solid #dfe6dc;border-radius:14px;padding:12px 14px;font-size:17px"><b>If + past simple, would + simple verb.</b><br>It is imaginary or unlikely. The thought cloud is the IF part. WOULD goes at the elbow and the verb loses its -s.</div>
+  <div class="faces" style="grid-template-columns:repeat(2,1fr)"><button class="face" id="again"><b>▶ Watch again</b></button><button class="face" id="lis"><b>🔊 Listen</b></button></div>
+  <button class="primary" id="go">Start the check ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</button>
+  <div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div>
+  <a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  const cur=()=>({...SENT[si],k:'c'});
+  const play=()=>{const id=++tk,t0=performance.now(),D=1100,c=cur();const loop=now=>{if(id!==tk||!document.getElementById('fig'))return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;$('#fig').innerHTML=cScene(c,t,pu);if(t<1||now-t0<D+1500)requestAnimationFrame(loop)};requestAnimationFrame(loop)};
+  const mark=()=>{const c=cur();app.querySelectorAll('[data-s]').forEach(x=>x.style.outline=+x.dataset.s===si?'3px solid #176b60':'none');$('#sent').textContent=baseText(c)+'  →  '+sentText(c)};
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{si=+b.dataset.s;mark();play();say(sentText(cur()))});
+  $('#again').onclick=play;$('#lis').onclick=()=>say(baseText(cur())+' ... '+sentText(cur()));
+  mark();$('#fig').innerHTML=cScene(cur(),0,0);
+  $('#go').onclick=()=>start(CHECKS[0]);
+  $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
+}
+function start(c){S={c,q:[...c.items],n:c.items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
+
+
+/* After a question-building item is checked, the picture shows the move once and stays in question position. */
+function animPlay(a){const el=document.querySelector('#body .pic');if(!el)return;const t0=performance.now(),D=900;let last=0;
+ const loop=now=>{if(!el.isConnected)return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;
+  if(now-last>33||t>=1){last=now;el.innerHTML=cScene(a,t,pu).replace('max-width:400px','max-width:260px')}
+  if(t<1||now-t0<D+1500)requestAnimationFrame(loop);else el.innerHTML=cScene(a,1,0).replace('max-width:400px','max-width:260px')};requestAnimationFrame(loop)}
+function next(){
+  if(!S.q.length)return end();
+  const it=S.q[0];S.locked=false;
+  app.innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${S.done/S.n*100}%"></i></div><b id="hp" aria-label="${S.hearts} hearts left">${'❤️'.repeat(S.hearts)}</b></div>
+  <div id="body" style="display:grid;gap:12px"></div><div id="fb" class="fb" aria-live="polite"></div>`;
+  $('#quit').onclick=home;
+  const b=$('#body');
+  const head=(pic)=>`${pic?`<div class="pic">${pic}</div>`:''}<p class="q">${it.prompt}</p>`;
+  if(it.type==='choose'||it.type==='listen'){
+    b.innerHTML=(it.type==='listen'?`<button class="primary" id="spk">🔊 Listen again</button><small id="vn"></small><p class="q">${it.prompt}</p>`:head(it.pic))+`<div class="opts">${shuffle(it.options).map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
+    if(it.type==='listen'){$('#spk').onclick=()=>say(it.say);setTimeout(()=>say(it.say),300)}
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if(S.locked)return;
+      b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===it.answer)x.classList.add('right')});
+      const ok=btn.textContent===it.answer;if(!ok)btn.classList.add('wrong');grade(ok,it)});
+  }
+  if(it.type==='type'){
+    b.innerHTML=head(it.pic)+`<input id="inp" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="primary" id="chk">Check</button>`;
+    const go=()=>{if(S.locked)return;const v=norm($('#inp').value);if(!v)return;
+      grade([it.answer,...(it.accept||[])].some(a=>norm(a)===v),it)};
+    $('#chk').onclick=go;$('#inp').onkeydown=e=>{if(e.key==='Enter')go()};$('#inp').focus();
+  }
+  if(it.type==='tiles'){
+    let built=[];const bank=shuffle(it.words.map((w,i)=>({w,i})));
+    b.innerHTML=head(it.pic)+`<div class="tiles line" id="ln"></div><div class="tiles" id="bk"></div><button class="primary" id="chk">Check</button>`;
+    const draw=()=>{
+      $('#ln').innerHTML=built.map(t=>`<button class="tile" data-i="${t.i}">${t.w}</button>`).join('');
+      $('#bk').innerHTML=bank.map(t=>`<button class="tile${built.includes(t)?' done':''}" data-i="${t.i}" ${built.includes(t)?'disabled':''}>${t.w}</button>`).join('');
+      $('#ln').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built=built.filter(t=>t.i!=x.dataset.i);draw()});
+      $('#bk').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built.push(bank.find(t=>t.i==x.dataset.i));draw()});
+    };draw();
+    $('#chk').onclick=()=>{if(S.locked||!built.length)return;grade(norm(built.map(t=>t.w).join(' '))===norm(it.answer),it)};
+  }
+  if(it.type==='match'){
+    let sel=null,found=0,slip=false;
+    const L=shuffle(it.pairs.map((p,i)=>({t:p[0],i}))),R=shuffle(it.pairs.map((p,i)=>({t:p[1],i})));
+    b.innerHTML=`<p class="q">${it.prompt}</p><div class="cols"><div class="opts" id="L">${L.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div><div class="opts" id="R">${R.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div></div>`;
+    $('#L').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||x.classList.contains('done'))return;
+      $('#L').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));sel=x;x.classList.add('sel')});
+    $('#R').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||!sel||x.classList.contains('done'))return;
+      if(sel.dataset.i===x.dataset.i){sel.classList.remove('sel');sel.classList.add('done');x.classList.add('done');sel=null;
+        if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
+      else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
+  }
+}
+
+function grade(ok,it){
+  S.locked=true;
+  if(it.anim&&typeof animPlay==='function')animPlay(it.anim);
+  mem(ok,it);
+  if(ok){S.xp+=10;if(!it.retry)S.first++;S.q.shift();S.done++}
+  else{S.hearts--;S.q.shift();S.q.push({...it,retry:1});const k=it.level+'/'+it.skill+'/'+it.topic;S.missed[k]=(S.missed[k]||0)+1}
+  $('#hp').textContent='❤️'.repeat(Math.max(S.hearts,0));
+  const f=$('#fb');f.className='fb '+(ok?'ok':'no');
+  f.innerHTML=`<b>${ok?'Correct!':'Not quite.'}</b><span>${it.why||''}${ok?'':' Answer: '+(it.answer==='all the pairs'?'all the pairs':it.answer)}</span><button class="primary" id="go">Continue</button>`;
+  $('#go').focus();$('#go').onclick=()=>S.hearts<=0?fail():next();
+}
+
+function fail(){
+  try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
+  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+function end(){
+  const acc=S.first/S.n,stars=acc>=.9?3:acc>=.7?2:1,prev=store[S.c.id]||{};
+  store[S.c.id]={stars:Math.max(stars,prev.stars||0),best:Math.max(Math.round(acc*100),prev.best||0),at:Date.now()};
+  const rev=store.review||{};Object.keys(S.missed).forEach(k=>rev[k]=(rev[k]||0)+S.missed[k]);store.review=rev;persist();
+  app.innerHTML=`<h1>${S.c.icon} ${S.c.title}: complete!</h1><div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <div class="stats"><span>${S.xp} XP</span><span>${Math.round(acc*100)}% first time</span></div>
+  <button class="primary" id="again">Play again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+home();
+
+</script>
+</body>
+</html>
