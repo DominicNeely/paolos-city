@@ -15,7 +15,11 @@ PAOLO_ROUTE.stages.forEach(function(s){s[1].forEach(function(t){if(PLACES[t[0]])
 /* Activities whose completion is read automatically from the page's own saved progress.
    'article-detective' is lesson 1 in Beginner Adventure (saved in the english-adventure-connected-vNN key). */
 PAOLO_ROUTE.AUTO={'article-detective':{lesson:1}};
+/* Beginner Adventure games that are not numbered lessons record 'finished' in paoloActivitiesV1 (see actDone in beginner_adventure.html). */
+PAOLO_ROUTE.ACT={'classroom-words':'school','my-bag':'bag'};
 PAOLO_ROUTE.autoDone=function(id){
+  var ac=PAOLO_ROUTE.ACT[id];
+  if(ac){try{var dd=JSON.parse(localStorage.getItem('paoloActivitiesV1')||'{}')||{};if(dd[ac])return true}catch(e){}}
   var a=PAOLO_ROUTE.AUTO[id];if(!a)return false;
   try{
     var keys=['english-adventure-connected-v12','english-adventure-connected-v11','english-adventure-connected-v10','english-adventure-connected-v9','english-adventure-connected-v8','english-adventure-connected-v7','english-adventure-connected-v6','english-adventure-connected-v5','english-adventure-connected-v4','english-adventure-connected-v3','english-adventure-connected-v2','english-adventure-connected-v1'];
@@ -25,4 +29,17 @@ PAOLO_ROUTE.autoDone=function(id){
     }
   }catch(e){}
   return false;
+};
+/* The next stop that is not done yet (same rule as the homepage Next stop). */
+PAOLO_ROUTE.nextStop=function(){
+  function rd(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}}
+  var R=PAOLO_ROUTE,stamps=rd('paoloPassportV1'),checks=rd('paoloChecksV1'),next=null;
+  function done(t){
+    if(stamps[t[0]])return true;
+    if(t[3]&&checks[t[3]]&&checks[t[3]].stars>0)return true;
+    if(R.autoDone&&R.autoDone(t[0]))return true;
+    return Object.keys(R.legacy).some(function(k){return R.legacy[k]===t[0]&&stamps[k]});
+  }
+  R.stages.some(function(st){return st[1].some(function(t){if(!done(t)){next=t;return true}})});
+  return next;
 };
