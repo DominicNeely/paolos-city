@@ -312,18 +312,20 @@ function nestHTML(S){
  let note=`<p><b>Big Stick Man:</b> head = <b>${esc(S.np.join(' '))}</b> (with a sentence inside), elbow = <b>${esc(S.ma)}</b>${S.mv?`, hand = <b>${esc(S.mv)}</b>`:''}${S.rest.length?` + ${esc(S.rest.join(' '))}`:''}.</p><p><b>Small Stick Man (inside the head):</b> head = <b>${esc(S.s)}</b>${S.ia?`, elbow = <b>${esc(S.ia)}</b>`:''}, hand = <b>${esc(S.iv)}</b>.</p>`;
  if(S.ia==='had'&&S.iv==='had')note+=`<p><b>had had</b> inside the head = <i>had</i> (elbow, past perfect) + <i>had</i> (hand, the verb “to have”). It means “had (before)”.</p>`;
  if(S.ma==='had'&&S.mv==='had')note+=`<p><b>had had</b> on the big Stick Man works the same way: elbow <i>had</i> + hand <i>had</i> (“had no effect”).</p>`;
- return `<p style="font-size:19px">${sentence}</p>`+note;
+ const row=(a,b,c,d,e)=>`<tr><td style="padding:4px 8px;font-weight:700">${a}</td><td style="padding:4px 8px">${b}</td><td style="padding:4px 8px">${c}</td><td style="padding:4px 8px">${d}</td><td style="padding:4px 8px">${e}</td></tr>`;
+ const table=`<table style="border-collapse:collapse;width:100%;font-size:16px;margin:10px 0"><tr style="background:#eef5ef"><th style="padding:4px 8px;text-align:left"></th><th style="padding:4px 8px;text-align:left">Subject (head)</th><th style="padding:4px 8px;text-align:left">Elbow</th><th style="padding:4px 8px;text-align:left">Hand</th><th style="padding:4px 8px;text-align:left">Then</th></tr>`+row('Big',esc(S.np.join(' '))+' ⟨'+esc(inner)+'⟩',esc(S.ma),esc(S.mv||'–'),esc(S.rest.join(' ')||'–'))+row('<span style="color:#7851a9">Small</span>',esc(S.s),esc(S.ia||'–'),esc(S.iv),'–')+`</table>`;
+ return `<p style="font-size:19px">${sentence}</p>`+table+note;
 }
 const sec=document.createElement('section');sec.id='nest';sec.hidden=true;
 sec.innerHTML='<h2 style="margin-top:0">🔍 A sentence inside the subject</h2><p id="nestLead"></p><div id="nestFig"></div><div id="nestTxt"></div>';
 const first=document.querySelector('main > section');first.after(sec);
-const mainSec=document.querySelectorAll('main > section')[2];
+const mainSecs=[...document.querySelectorAll('main > section')].slice(2);const setMain=h=>mainSecs.forEach(x=>x.hidden=h);
 const fb=document.createElement('button');fb.id='famous';fb.type='button';fb.textContent='🧠 Try a famous puzzle sentence';fb.style.cssText='background:#f1ecfa;color:#183c35;border:2px solid #7851a9;margin-top:8px';
 $('status').before(fb);
 function nestRun(){
  const S=detectNest($('sentence').value);
- if(S){sec.hidden=false;mainSec&&(mainSec.hidden=true);$('nestLead').textContent='The subject is long: it has a smaller sentence inside it. The dashed purple ring on the head shows it. Zoom in to see the small Stick Man.';$('nestFig').innerHTML=nestSVG(S);$('nestTxt').innerHTML=nestHTML(S);$('status').textContent='Sentence inside the subject recognised.'}
- else{sec.hidden=true;mainSec&&(mainSec.hidden=false)}
+ if(S){sec.hidden=false;setMain(true);$('nestLead').textContent='The subject is long: it has a smaller sentence inside it. The dashed purple ring on the head shows it. Zoom in to see the small Stick Man.';$('nestFig').innerHTML=nestSVG(S);$('nestTxt').innerHTML=nestHTML(S);$('status').textContent='Sentence inside the subject recognised.'}
+ else{sec.hidden=true;setMain(false)}
  const cur=window.__cur&&window.__cur();
 }
 $('analyse').addEventListener('click',()=>{setTimeout(()=>{nestRun();if(/^there$/i.test(($('subject').value||'').trim())&&!sec.hidden===false&&document.getElementById('status').textContent.length<60)$('status').textContent+=' THERE is a dummy subject: it takes the subject place, and the real subject is the thing after the verb.'},0)});
