@@ -1,6 +1,235 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wake Up the Elbow!</title><style>*{box-sizing:border-box}body{font:18px system-ui;background:#edf5fa;color:#18354a;margin:0}main{max-width:680px;margin:auto;padding:18px 18px 150px}section{background:white;border-radius:20px;padding:20px;box-shadow:0 4px 20px #1232}button{font:inherit;padding:12px 16px;border:1px solid #a5bac9;border-radius:12px;background:white;color:#18354a;cursor:pointer;margin:4px}button:hover,button.active{background:#dcecf8}button:disabled{opacity:.45}h1{margin:8px 0;font-size:30px}small{color:#526b7b}svg{width:100%;max-height:280px;touch-action:none}#sentence{font-size:25px;font-weight:700;text-align:center;min-height:64px}#feedback{min-height:55px}#elbow{cursor:grab;touch-action:none} .controls{text-align:center}#next{background:#176b60;color:white}#arm,#elbow,#aux{transition:all .3s} </style><main><small>PAOLO’S CITY · GRAMMAR MACHINE</small><h1>Wake Up the Elbow! · V3.1</h1><section><div id="progress"></div><p id="task"></p><svg viewBox="0 0 460 245" aria-label="Stick Man grammar diagram"><g fill="none" stroke="#18354a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="155" cy="65" r="23"/><path d="M155 88 V174 L125 226 M155 174 L185 226"/><path id="arm" d="M155 103 L195 137 L250 137"/></g><circle id="elbow" cx="195" cy="137" r="8" fill="#d58b26"/><circle id="hand" cx="250" cy="137" r="5" fill="#176b60"/><g font-size="15" font-weight="bold" text-anchor="middle"><text id="subject" x="155" y="70" fill="#245eaa"/><text id="aux" x="195" y="160" fill="#a15c00"/><text id="verb" x="250" y="158" fill="#176b60"/><text id="rest" x="290" y="158" fill="#18354a"/></g></svg><div id="sentence" aria-live="polite"></div><div class="controls"><button id="affirm">Push · Affirm</button><button id="question">Pull · Question</button><button id="neg">Add NOT</button><button id="contract">Use contraction</button></div><div id="choices" class="controls"></div><p id="feedback" aria-live="polite"></p><button id="next" disabled>Next round →</button><button id="reset">Restart</button></section><p><a href="index.html">← Back to Paolo’s City</a></p><p><small>Head = subject · Elbow = auxiliary / finite BE · Hand = main verb. With BE alone, the hand has no separate verb.</small></p></main><script>
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wake Up the Elbow · Paolo’s City</title>
+<style>
+:root{--bg:#f7f1e3;--ink:#203e39;--g:#226957;--gl:#e7f0e5;--ok:#d7f0d2;--no:#fbdcd5;--mut:#52645d;--line:#d9e2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+h1{font-size:28px;margin:8px 0 0}
+p,small{color:var(--mut);margin:0}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:14px;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+button:disabled{cursor:default}
+.card{display:grid;gap:2px}
+.card span{color:#d99a00;letter-spacing:2px}
+.primary{background:var(--g);border-color:var(--g);color:#fff;font-weight:700;text-align:center}
+.top{display:flex;align-items:center;gap:12px}
+.top .x{padding:6px 12px}
+.bar{flex:1;height:14px;background:#e2e9e2;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.pic{font-size:54px;text-align:center;line-height:1.1;padding:8px 0}
+.q{font-size:21px;font-weight:700;text-align:center;margin:0}
+.opts{display:grid;gap:10px}
+.opt.right{background:var(--ok);border-color:#5aa65a}
+.opt.wrong{background:var(--no);border-color:#d9665a}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:8px 0}
+.line{border-bottom:3px solid var(--line);min-height:58px}
+.tile{padding:10px 14px;text-align:center}
+input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-radius:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{text-align:center}
+.sel{border-color:var(--g);background:var(--gl)}
+.done{opacity:.4}
+.fb{border-radius:16px;padding:0;overflow:hidden}
+.fb.ok,.fb.no{padding:14px;display:grid;gap:8px}
+.fb.ok{background:var(--ok)}.fb.no{background:var(--no)}
+.back{color:var(--g);font-weight:700}
+.big{font-size:48px;text-align:center;letter-spacing:6px;color:#d99a00}
+.voice{display:grid;gap:8px;margin-top:4px}.voice small{color:var(--mut)}#vn{color:#a33;text-align:center}
+.stats{display:flex;justify-content:center;gap:24px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.face{text-align:center;padding:10px 2px;display:grid;gap:2px;justify-items:center}.face span{font-size:34px;line-height:1.1}.sent{font-size:24px;font-weight:700;text-align:center;min-height:36px;color:var(--g)}
+.pic svg{width:100%;max-width:440px;height:auto}.stickbox svg{width:100%;height:auto;display:block}</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="paolo_streak.js"></script>
+<script>/* ============ DATA ============ */
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const rounds=[['She','is','','happy','question'],['He','is','','tired','negative'],['He','is','','tired','negative question'],['I','can','swim','','question'],['They','can','dance','','negative'],['She','does','like','football','question','likes'],['He','does','play','tennis','negative','plays'],['She','does','like','football','negative question','likes'],['They','do','eat','apples','question','eat'],['We','do','like','music','negative','like'],['You','are','','ready','affirm'],['She','can','ride','a bike','affirm'],['They','can','swim','','negative question'],['He','will','come','','negative question']];
-const $=id=>document.getElementById(id), contractions={is:"isn't",are:"aren't",can:"can't",do:"don't",does:"doesn't",will:"won't"};let i=0,q=false,n=false,c=true,selected='',finished=false;const cap=s=>s[0].toUpperCase()+s.slice(1),low=s=>s==='I'?s:s.toLowerCase();
-function render(check=true){const [s,a,v,r,target,inf]=rounds[i],need=!!inf&&(q||n),aux=inf?(need?selected:''):a,main=inf&&!need?inf:v, contracted=n&&c&&contractions[aux],x=q?95:195,h=x+115; $('arm').setAttribute('d',`M155 103 L${x} 137 H${h}`);for(const [id,pos] of [['elbow',x],['hand',h],['aux',x],['verb',h]])$(id).setAttribute('x',pos);$('elbow').setAttribute('cx',x);$('hand').setAttribute('cx',h);$('aux').setAttribute('y',q?119:160);$('aux').textContent=(contracted||aux||(need?'___':'')).toUpperCase()+(n&&!contracted&&(!q||!aux)?' NOT':'');$('subject').textContent=s.toUpperCase();$('verb').setAttribute('text-anchor','start');$('verb').setAttribute('x',h+5);$('verb').setAttribute('y',142);$('rest').setAttribute('y',142);$('verb').textContent=main||r;$('rest').setAttribute('x',h+10);$('rest').setAttribute('text-anchor','start');$('rest').textContent=main?r:'';if(main&&r){$('rest').setAttribute('x',h+main.length*9+12)}$('sentence').textContent=cap((q?[contracted||aux||'___',low(s),n&&!contracted?'not':'',main,r]:[s,contracted||aux||(need?'___':''),n&&!contracted?'not':'',main,r]).filter(Boolean).join(' ').replace('can not','cannot'))+(q?'?':'.');$('neg').textContent=n?'Remove NOT':'Add NOT';$('contract').textContent=c?'Use full form':'Use contraction';$('contract').disabled=!n;for(const [id,on] of [['affirm',!q],['question',q],['neg',n],['contract',n&&c]])$(id).classList.toggle('active',on);$('choices').replaceChildren();if(need&&!selected){for(const word of ['do','does']){const b=document.createElement('button');b.textContent=word.toUpperCase();b.onclick=()=>{if(word!==a){$('feedback').textContent='Use DOES with he, she or it; DO with I, you, we or they.';return}selected=word;render()};$('choices').append(b)}}const form=q?(n?'negative question':'question'):(n?'negative':'affirm');const ok=form===target&&(!need||!!selected);$('next').disabled=!ok||finished;if(check&&!finished)$('feedback').textContent=need&&!selected?'Wake up the elbow! Choose DO or DOES.':ok?(q&&n?(c?'Correct! The contracted auxiliary moves before the subject.':'Correct! In the full form, NOT follows the subject.'):'Correct! You made the requested form.'):'Good transformation. Now make the form requested above.';}
-function start(){finished=false;selected='';q=rounds[i][4]==='affirm';n=false;c=true;$('progress').textContent=`Round ${i+1} of ${rounds.length}`;$('task').textContent='Make '+({affirm:'an affirmative sentence.',negative:'a negative sentence.',question:'a question.','negative question':'a negative question.'}[rounds[i][4]]);$('next').textContent=i===rounds.length-1?'Finish':'Next round →';render(false);$('feedback').textContent='Move the elbow or use the buttons.';}
-$('affirm').onclick=()=>{q=false;render()};$('question').onclick=()=>{q=true;render()};$('neg').onclick=()=>{n=!n;render()};$('contract').onclick=()=>{c=!c;render()};$('reset').onclick=()=>{i=0;start()};$('next').onclick=()=>{if(i<rounds.length-1){i++;start()}else{finished=true;$('feedback').textContent='Excellent! All fourteen rounds complete.';$('next').disabled=true}};let drag=null;$('elbow').onpointerdown=e=>{drag=e.clientX;$('elbow').setPointerCapture(e.pointerId)};$('elbow').onpointerup=e=>{if(drag!==null&&Math.abs(e.clientX-drag)>15){q=e.clientX<drag;render()}drag=null};start();</script></html>
+const CON={is:"isn't",are:"aren't",can:"can't",do:"don't",does:"doesn't",will:"won't"};
+const cap=s=>s[0].toUpperCase()+s.slice(1),low=s=>s==='I'?s:s.toLowerCase();
+/* The original machine state, unchanged: head=subject, elbow=auxiliary/BE (a dot always stays), hand=main verb; the forearm keeps its length. */
+function st(rd,q,n,c){const [s,a,v,r,,inf]=rd,need=!!inf&&(q||n),aux=inf?(need?a:''):a,main=inf&&!need?inf:v,ct=n&&c&&CON[aux],x=q?95:195;
+ const label=((ct||aux||'')).toUpperCase()+(n&&!ct&&(!q||!aux)?' NOT':'');
+ const sent=cap((q?[ct||aux,low(s),n&&!ct?'not':'',main,r]:[s,ct||aux,n&&!ct?'not':'',main,r]).filter(Boolean).join(' ').replace('can not','cannot'))+(q?'?':'.');
+ return {s,x,q,label,verb:main||r,rest:main?r:'',sent}}
+function eScene(c,p,pu){const A=c.a,B=c.b,e=ease(p),x=A.x+(B.x-A.x)*e,h=x+115,S=p>=.5?B:A,y=A.q+(B.q-A.q)*e;
+ const ay=160+(119-160)*(A.q+(B.q-A.q)*e),vx=h+5,rx=S.verb?h+S.verb.length*9+12:h+10;
+ const sf=Math.min(21,Math.floor(430/(S.sent.length*.58)));
+ return `<svg viewBox="0 0 460 245" role="img" aria-label="${S.sent}" style="width:100%;max-width:420px;display:block;margin:auto" font-family="system-ui,Arial,sans-serif"><g fill="none" stroke="#18354a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="155" cy="65" r="23"/><path d="M155 88V174L125 226M155 174L185 226"/><path d="M155 103L${x} 137H${h}"/></g>
+ <text x="230" y="26" text-anchor="middle" font-size="${sf}" font-weight="800" fill="#18354a">${S.sent}</text>
+ <circle cx="${x}" cy="137" r="${8+pu*3}" fill="#d58b26"/><circle cx="${h}" cy="137" r="5" fill="#176b60"/>
+ <g font-size="15" font-weight="bold" text-anchor="middle"><text x="155" y="70" fill="#245eaa">${S.s.toUpperCase()}</text><text x="${x}" y="${ay}" fill="#a15c00">${S.label}</text></g>
+ <g font-size="15" font-weight="bold"><text x="${vx}" y="142" fill="#176b60">${S.verb.toUpperCase()}</text><text x="${S.verb?h+S.verb.length*9+12:h+10}" y="142" fill="#18354a">${S.rest}</text></g></svg>`}
+const EA=(rd,q,n,c,q0)=>({a:st(rd,q0,false,true),b:st(rd,q,n,c)});
+const TASK={affirm:'Make an affirmative sentence.',negative:'Make a negative sentence.',question:'Make a question.','negative question':'Make a negative question.'};
+const FULLR=[1,2,6,7];
+const M=topic=>({level:'A1',skill:'grammar',topic});
+const TW=(i)=>{const rd=rounds[i],tg=rd[4],q=tg==='question'||tg==='negative question',n=tg.includes('negative'),c=!FULLR.includes(i),q0=tg==='affirm';
+ const an=EA(rd,q,n,c,q0),txt=an.b.sent.replace(/[?.]$/,'');
+ return {type:'tiles',pic:eScene({a:an.a,b:an.a},0,0).replace('max-width:420px','max-width:300px'),anim:{k:'e',...an},prompt:`${an.a.sent}  →  ${TASK[tg]}${n?(c?' Use a contraction.':' Use the full form (not).'):''}`,words:txt.split(' '),answer:txt,why:an.b.sent+(q?' In a question the elbow moves before the subject.':n?' NOT comes after the elbow.':' The elbow goes back after the subject.')+(rd[5]&&(q||n)?' DO or DOES wakes up at the elbow, and the main verb goes back to its base form.':''),...M('elbow')}};
+const CH=(prompt,options,answer,why)=>({type:'choose',prompt,options,answer,why,...M('elbow')});
+const TY=(prompt,answer,why,accept)=>({type:'type',prompt,answer,why,...(accept?{accept}:{}),...M('elbow')});
+const LI=(say,options)=>({type:'listen',say,prompt:'Listen and choose.',options,answer:say,why:say,...M('elbow')});
+const CHECKS=[{id:'a1-elbow',icon:'💪',title:'Wake Up the Elbow',level:'A1',items:[
+ TW(0),TW(1),TW(3),TW(4),
+ CH('Which word is at the elbow in “She can swim”?',['can','swim','she'],'can','The elbow holds the auxiliary or BE: can.'),
+ CH('Which word is at the elbow in “He is tired”?',['is','tired','he'],'is','BE at the elbow, and the hand holds the rest: tired.'),
+ TW(5),TW(8),
+ CH('She likes football. ___ she like football?',['Does','Do','Is'],'Does','She = he, she, it: DOES wakes up. Then likes goes back to like.'),
+ CH('They eat apples. ___ they eat apples?',['Do','Does','Are'],'Do','They = I, you, we, they: DO wakes up.'),
+ TW(2),TW(6),
+ CH('In a question, the elbow moves ___ the subject.',['before','after','away from'],'before','Pull the elbow before the subject: Is she happy?'),
+ CH('Which is correct?',['Does he play tennis?','Does he plays tennis?','Do he play tennis?'],'Does he play tennis?','After DOES the main verb is in its base form: play.'),
+ TW(9),TW(10),TW(11),
+ CH('Which is correct?',['She doesn’t like football.','She doesn’t likes football.','She don’t like football.'],'She doesn’t like football.','doesn’t + base verb: like.'),
+ TY('He ___ play tennis. (negative)','doesn’t','He doesn’t play tennis.',['does not','doesnt']),
+ TY('They ___ like this song. (negative)','don’t','They don’t like this song.',['do not','dont']),
+ TW(7),TW(12),TW(13),
+ TY('___ she like football? (question)','does','Does she like football?'),
+ TY('I ___ swim. (negative)','can’t','I can’t swim.',['cannot','can not','cant']),
+ LI('Does she like football?',['Does she like football?','Do she like football?','Is she like football?']),
+ LI('He isn’t tired.',['He isn’t tired.','He is tired.','Isn’t he tired?']),
+ LI('Can’t they swim?',['Can’t they swim?','They can’t swim.','Can they swim?'])]}];
+(function(){const f=x=>x.replace(/’/g,"'");CHECKS[0].items.forEach(it=>{if(it.type==='type'){it.answer=f(it.answer)}if(it.type==='listen'){it.options=it.options.map(f);it.say=f(it.say);it.answer=f(it.answer)}})})();
+/* ============ ENGINE ============ */
+const app=document.getElementById('app'),KEY='paoloChecksV1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}try{window.PAOLO_STREAK&&PAOLO_STREAK.mark()}catch(e){}};
+/* Missed questions are remembered so the learner can practise them later (review.html). A first-time correct answer clears the question. */
+const hashQ=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'q'+(h>>>0).toString(36)};
+const qKey=it=>hashQ([it.type,it.prompt,it.answer||'',it.say||'',JSON.stringify(it.pairs||it.words||it.options||'')].join('|'));
+function mem(ok,it){try{const m=store.mistakes=store.mistakes||{},k=qKey(it);
+  if(ok){if(!it.retry)delete m[k];return}
+  const o={...it};delete o.retry;const old=m[k];m[k]={item:o,c:old?old.c:S.c.id,t:old?old.t:S.c.title,n:(old?old.n:0)+1,at:Date.now()};
+  const ks=Object.keys(m);if(ks.length>60){ks.sort((a,b)=>m[a].at-m[b].at).slice(0,ks.length-60).forEach(x=>delete m[x])}}catch(e){}}
+function silentHint(){let d=document.getElementById('silenthint');if(!d){d=document.createElement('div');d.id='silenthint';d.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;background:#183c35;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;text-align:center;z-index:99';document.body.appendChild(d)}
+  d.textContent='🔇 No sound? Check the silent switch on the side of your phone and turn the volume up.';d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},7000)}
+/* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
+   Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
+const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ukVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang))}catch(e){return[]}};
+const pickVoice=()=>{const v=ukVoices();return v.find(x=>x.voiceURI===rd(VK))||v[0]||null};
+const noVoiceMsg='No British English voice found. On iPhone: Settings > Accessibility > Spoken Content > Voices > English, then download a United Kingdom voice.';
+function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name+' · No sound? Check the silent switch and the volume.':'⚠️ '+noVoiceMsg}
+const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getElementById('vn');if(m)m.textContent=noVoiceMsg;return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;let st=false;u.onstart=()=>{st=true};u.onerror=()=>{st=true;silentHint()};speechSynthesis.speak(u);setTimeout(()=>{if(!st)silentHint()},2500)}catch(e){}};
+try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+const $=s=>document.querySelector(s);
+let S;
+
+function home(){
+  const r=store[CHECKS[0].id]||{stars:0};let ri=[0,3,5,8,11][0],q=false,n=false,c=true,prev=null;
+  const ex=[['She is happy.',0],['I can swim.',3],['She likes football.',5],['They eat apples.',8],['He will come.',13]];
+  app.innerHTML=`<h1>💪 Wake Up the Elbow!</h1><p>Pull the elbow to make a question. Add NOT to make a negative. Tap a sentence to start.</p>
+  <div class="faces" id="bs" style="grid-template-columns:repeat(2,1fr)"></div>
+  <div class="faces" id="bt" style="grid-template-columns:repeat(2,1fr)"></div>
+  <div class="stickbox" id="fig" style="background:#fff;border:2px solid #dfe6dc;border-radius:14px;padding:6px"></div>
+  <div class="tip" id="tip" style="background:#fff;border:2px solid #dfe6dc;border-radius:14px;padding:12px 14px;font-size:17px"></div>
+  <div class="faces" style="grid-template-columns:1fr"><button class="face" id="lis"><b>🔊 Listen</b></button></div>
+  <button class="primary" id="go">Start the check ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</button>
+  <div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div>
+  <a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  const rd=()=>rounds[ri],now=()=>st(rd(),q,n,c);
+  const btn=(id,items,fn)=>{$('#'+id).innerHTML=items.map((x,i)=>`<button class="face${x[2]?' sel':''}" data-i="${i}"${x[3]?' disabled':''}><b>${x[0]}</b></button>`).join('');$('#'+id).querySelectorAll('button').forEach(b=>b.onclick=()=>fn(+b.dataset.i))};
+  const draw=(animate)=>{const cur=now();btn('bs',ex.map(e=>[e[0],e[1],e[1]===ri]),i=>{ri=ex[i][1];q=false;n=false;prev=null;draw(false);say(now().sent)});
+   btn('bt',[['↑ Push · Affirm',0,!q],['↓ Pull · Question',0,q],[n?'Remove NOT':'Add NOT',0,n],[c?'Use full form':'Use contraction',0,n&&c,!n]],i=>{const old=now();if(i===0)q=false;if(i===1)q=true;if(i===2)n=!n;if(i===3)c=!c;const nw=now();draw2(old,nw);say(nw.sent)});
+   $('#lis').onclick=()=>say(now().sent);
+   if(!animate)$('#fig').innerHTML=eScene({a:cur,b:cur},1,0);
+   $('#tip').textContent=q?(rd()[5]&&!n?'The elbow moves before the subject. DOES / DO wakes up, and the main verb goes back to its base form.':'The elbow moves before the subject.'):n?'NOT comes after the elbow. DOES / DO wakes up if there is no auxiliary.':'The elbow sits after the subject.'};
+  const draw2=(a,b)=>{draw(true);playTo($('#fig'),eScene,{a,b},900)};
+  draw(false);
+  $('#go').onclick=()=>start(CHECKS[0]);
+  $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
+}
+let FULLRUN=false;function start(c){const QK=!FULLRUN&&/[?&]quick=1/.test(location.search),n0=c.items.length,items=QK&&n0>8?Array.from({length:8},(_,i)=>c.items[Math.round(i*(n0-1)/7)]):[...c.items];S={c,quick:QK,q:items,n:items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
+
+
+function playTo(el,fn,c,D,done){const t0=performance.now();let last=0;const loop=now=>{if(!el.isConnected)return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;
+  if(now-last>33||t>=1){last=now;el.innerHTML=fn(c,t,pu)}
+  if(t<1||now-t0<D+1200)requestAnimationFrame(loop);else{el.innerHTML=fn(c,1,0);done&&done()}};requestAnimationFrame(loop)}
+function animPlay(a){const el=document.querySelector('#body .pic');if(!el||!a)return;playTo(el,(c,p,pu)=>eScene(c,p,pu).replace('max-width:420px','max-width:300px'),a,900)}
+function next(){
+  if(!S.q.length)return end();
+  const it=S.q[0];S.locked=false;
+  app.innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${S.done/S.n*100}%"></i></div><b id="hp" aria-label="${S.hearts} hearts left">${'❤️'.repeat(S.hearts)}</b></div>
+  <div id="body" style="display:grid;gap:12px"></div><div id="fb" class="fb" aria-live="polite"></div>`;
+  $('#quit').onclick=home;
+  const b=$('#body');
+  const head=(pic)=>`${pic?`<div class="pic">${pic}</div>`:''}<p class="q">${it.prompt}</p>`;
+  if(it.type==='choose'||it.type==='listen'){
+    b.innerHTML=(it.type==='listen'?`<button class="primary" id="spk">🔊 Listen again</button><small id="vn"></small><p class="q">${it.prompt}</p>`:head(it.pic))+`<div class="opts">${shuffle(it.options).map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
+    if(it.type==='listen'){$('#spk').onclick=()=>say(it.say);setTimeout(()=>say(it.say),300)}
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if(S.locked)return;
+      b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===it.answer)x.classList.add('right')});
+      const ok=btn.textContent===it.answer;if(!ok)btn.classList.add('wrong');grade(ok,it)});
+  }
+  if(it.type==='type'){
+    b.innerHTML=head(it.pic)+`<input id="inp" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="primary" id="chk">Check</button>`;
+    const go=()=>{if(S.locked)return;const v=norm($('#inp').value);if(!v)return;
+      grade([it.answer,...(it.accept||[])].some(a=>norm(a)===v),it)};
+    $('#chk').onclick=go;$('#inp').onkeydown=e=>{if(e.key==='Enter')go()};$('#inp').focus();
+  }
+  if(it.type==='tiles'){
+    let built=[];const bank=shuffle(it.words.map((w,i)=>({w,i})));
+    b.innerHTML=head(it.pic)+`<div class="tiles line" id="ln"></div><div class="tiles" id="bk"></div><button class="primary" id="chk">Check</button>`;
+    const draw=()=>{
+      $('#ln').innerHTML=built.map(t=>`<button class="tile" data-i="${t.i}">${t.w}</button>`).join('');
+      $('#bk').innerHTML=bank.map(t=>`<button class="tile${built.includes(t)?' done':''}" data-i="${t.i}" ${built.includes(t)?'disabled':''}>${t.w}</button>`).join('');
+      $('#ln').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built=built.filter(t=>t.i!=x.dataset.i);draw()});
+      $('#bk').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built.push(bank.find(t=>t.i==x.dataset.i));draw()});
+    };draw();
+    $('#chk').onclick=()=>{if(S.locked||!built.length)return;grade(norm(built.map(t=>t.w).join(' '))===norm(it.answer),it)};
+  }
+  if(it.type==='match'){
+    let sel=null,found=0,slip=false;
+    const L=shuffle(it.pairs.map((p,i)=>({t:p[0],i}))),R=shuffle(it.pairs.map((p,i)=>({t:p[1],i})));
+    b.innerHTML=`<p class="q">${it.prompt}</p><div class="cols"><div class="opts" id="L">${L.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div><div class="opts" id="R">${R.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div></div>`;
+    $('#L').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||x.classList.contains('done'))return;
+      $('#L').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));sel=x;x.classList.add('sel')});
+    $('#R').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||!sel||x.classList.contains('done'))return;
+      if(sel.dataset.i===x.dataset.i){sel.classList.remove('sel');sel.classList.add('done');x.classList.add('done');sel=null;
+        if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
+      else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
+  }
+}
+
+function grade(ok,it){
+  S.locked=true;
+  if(it.anim&&typeof animPlay==='function')animPlay(it.anim);
+  mem(ok,it);
+  if(ok){S.xp+=10;if(!it.retry)S.first++;S.q.shift();S.done++}
+  else{S.hearts--;S.q.shift();S.q.push({...it,retry:1});const k=it.level+'/'+it.skill+'/'+it.topic;S.missed[k]=(S.missed[k]||0)+1}
+  $('#hp').textContent='❤️'.repeat(Math.max(S.hearts,0));
+  const f=$('#fb');f.className='fb '+(ok?'ok':'no');
+  f.innerHTML=`<b>${ok?'Correct!':'Not quite.'}</b><span>${it.why||''}${ok?'':' Answer: '+(it.answer==='all the pairs'?'all the pairs':it.answer)}</span><button class="primary" id="go">Continue</button>`;
+  $('#go').focus();$('#go').onclick=()=>S.hearts<=0?fail():next();
+}
+
+function fail(){
+  try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
+  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>${S.quick?'<a class="back" href="index.html">Back to Paolo’s City</a>':''}`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+function end(){
+  const acc=S.first/S.n,stars=acc>=.9?3:acc>=.7?2:1,prev=store[S.c.id]||{};
+  if(S.quick){const st=prev.stars||(acc>=.7?1:0);if(st||prev.at)store[S.c.id]={...prev,stars:st,best:prev.best||0,at:Date.now(),quick:{acc:Math.round(acc*100),at:Date.now()}}}else store[S.c.id]={stars:Math.max(stars,prev.stars||0),best:Math.max(Math.round(acc*100),prev.best||0),at:Date.now()};
+  const rev=store.review||{};Object.keys(S.missed).forEach(k=>rev[k]=(rev[k]||0)+S.missed[k]);store.review=rev;persist();
+  app.innerHTML=`<h1>${S.c.icon} ${S.c.title}: ${S.quick?'today’s lesson done!':'complete!'}</h1><div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <div class="stats"><span>${S.xp} XP</span><span>${Math.round(acc*100)}% first time</span></div>
+  ${S.quick?'<button class="primary" id="full">Play the full check ★★★</button><button id="again">Play this short lesson again</button>':'<button class="primary" id="again">Play again</button>'}<button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>${S.quick?'<a class="back" href="index.html">Back to Paolo’s City</a>':''}`;
+  $('#again').onclick=()=>start(S.c);const fb=$('#full');if(fb)fb.onclick=()=>{FULLRUN=true;start(S.c)};$('#h').onclick=home;
+}
+
+home();if(/[?&]quick=1/.test(location.search)){const b=document.createElement('div');b.style.cssText='background:#fff4c2;border:2px solid #e6c34a;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700';b.textContent='⏱ Today’s 5-minute lesson: look at the pictures, then answer 8 questions.';app.prepend(b)}
+</script>
+</body>
+</html>

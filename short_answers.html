@@ -1,2 +1,212 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Short Answer Challenge</title><style>*{box-sizing:border-box}body{font:18px system-ui;background:#edf5fa;color:#18354a;margin:0}main{max-width:680px;margin:auto;padding:18px}section{background:white;border-radius:20px;padding:20px}button{font:inherit;padding:12px;border:1px solid #a5bac9;border-radius:12px;background:white;color:#18354a;margin:4px;cursor:pointer}button:disabled{opacity:.45}#next{background:#176b60;color:white}svg{width:100%;max-height:240px}h1{font-size:28px}#picture{text-align:center;font-size:48px}#question,#answer{text-align:center;font-size:24px;font-weight:bold}#feedback{min-height:48px}small{color:#526b7b}</style><main><small>PAOLO’S CITY · GRAMMAR MACHINE</small><h1>Short Answer Challenge</h1><section><div id="progress"></div><div id="picture"></div><p id="clue"></p><div id="question"></div><svg viewBox="0 0 360 220" aria-label="Stick Man with horizontal forearm"><g fill="none" stroke="#18354a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="150" cy="55" r="23"/><path d="M150 78 V160 L120 205 M150 160 L180 205"/><path id="arm" d="M150 90 L75 125 L250 125"/></g><circle id="elbow" cx="75" cy="125" r="6" fill="#d58b26"/><circle cx="250" cy="125" r="5" fill="#176b60"/><g font-size="15" font-weight="bold" text-anchor="middle"><text id="sub" x="150" y="22" fill="#245eaa"/><text id="aux" x="75" y="148" fill="#a15c00"/><text id="verb" x="250" y="148" fill="#176b60"/></g></svg><div id="answer" aria-live="polite">Choose the short answer.</div><div id="choices"></div><p id="feedback" aria-live="polite"></p><button id="full" hidden>Show full form</button><button id="next" disabled>Next →</button><button id="reset">Restart</button></section><p><small>Head = subject · Elbow = auxiliary or BE · Hand = main verb. In a short answer, the hand is empty.</small></p></main><script>
-const rounds=[['😊','Mia is happy.','Is she happy?','she','is','happy',true],['😴','Tom is tired.','Is he awake?','he','is','awake',false],['🏊','Ben can swim.','Can he swim?','he','can','swim',true],['🚲','Mia cannot ride a bike.','Can she ride a bike?','she','can','ride',false],['⚽','Mia likes football.','Does she like football?','she','does','like',true],['🎾','Tom does not play tennis.','Does he play tennis?','he','does','play',false],['🍎','The children eat apples.','Do they eat apples?','they','do','eat',true],['🎵','The children do not like this song.','Do they like this song?','they','do','like',false],['🎒','The children are ready.','Are they ready?','they','are','ready',true],['🐶','The dog is not hungry.','Is it hungry?','it','is','hungry',false]];const contractions={is:"isn't",are:"aren't",can:"can't",do:"don't",does:"doesn't"};const $=id=>document.getElementById(id);let i=0,score=0,solved=false,full=false,attempts=0;function pose(q,sub,aux,verb){let x=q?75:190;$('arm').setAttribute('d',`M150 90 L${x} 125 L250 125`);$('elbow').setAttribute('cx',x);$('aux').setAttribute('x',x);$('sub').textContent=sub.toUpperCase();$('aux').textContent=aux.toUpperCase();$('verb').textContent=verb.toUpperCase()}function start(){let [pic,clue,q,s,a,v,yes]=rounds[i];solved=false;full=false;attempts=0;$('progress').textContent=`Round ${i+1} of ${rounds.length}`;$('picture').textContent=pic;$('clue').textContent=clue;$('question').textContent=q;$('answer').textContent='Choose the short answer.';$('feedback').textContent='';$('full').hidden=true;$('next').disabled=true;$('next').textContent=i===9?'Finish':'Next →';pose(true,s,a,['is','are'].includes(a)?'':v);$('choices').replaceChildren();let wrong=a==='does'?'do':a==='do'?'does':a==='can'?'is':a==='are'?'is':'can';let opts=[[true,a],[false,a],[yes,wrong]].sort(()=>Math.random()-.5);for(let [positive,aux] of opts){let b=document.createElement('button');b.textContent=positive?`Yes, ${s} ${aux}.`:`No, ${s} ${contractions[aux]}.`;b.onclick=()=>{if(solved)return;attempts++;if(positive!==yes||aux!==a){$('feedback').textContent=aux!==a?'Use the same auxiliary as the question.':'Read the clue again. Is the answer yes or no?';return}solved=true;if(attempts===1)score++;$('feedback').textContent='Correct! You do not need to repeat the main verb.';$('next').disabled=false;$('full').hidden=yes;for(let el of $('choices').children)el.disabled=true;showAnswer()};$('choices').append(b)}}function showAnswer(){let [,,,s,a,,yes]=rounds[i];let neg=full?(a==='can'?'cannot':a+' not'):contractions[a];let aux=yes?a:neg;$('answer').textContent=`${yes?'Yes':'No'}, ${s} ${aux}.`;pose(false,s,aux,'');$('full').textContent=full?'Show contraction':'Show full form'}$('full').onclick=()=>{full=!full;showAnswer()};$('next').onclick=()=>{if(i<9){i++;start()}else{$('progress').textContent='Finished!';$('question').textContent=`${score} / 10 correct on your first try`;$('clue').textContent='Great practice!';$('picture').textContent='🎉';$('answer').textContent='Play again whenever you like.';$('choices').replaceChildren();$('next').disabled=true;$('full').hidden=true;$('feedback').textContent='';}};$('reset').onclick=()=>{i=0;score=0;start()};start();</script></html>
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Short Answers · Paolo’s City</title>
+<style>
+:root{--bg:#f7f1e3;--ink:#203e39;--g:#226957;--gl:#e7f0e5;--ok:#d7f0d2;--no:#fbdcd5;--mut:#52645d;--line:#d9e2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+h1{font-size:28px;margin:8px 0 0}
+p,small{color:var(--mut);margin:0}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:14px;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+button:disabled{cursor:default}
+.card{display:grid;gap:2px}
+.card span{color:#d99a00;letter-spacing:2px}
+.primary{background:var(--g);border-color:var(--g);color:#fff;font-weight:700;text-align:center}
+.top{display:flex;align-items:center;gap:12px}
+.top .x{padding:6px 12px}
+.bar{flex:1;height:14px;background:#e2e9e2;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.pic{font-size:54px;text-align:center;line-height:1.1;padding:8px 0}
+.q{font-size:21px;font-weight:700;text-align:center;margin:0}
+.opts{display:grid;gap:10px}
+.opt.right{background:var(--ok);border-color:#5aa65a}
+.opt.wrong{background:var(--no);border-color:#d9665a}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:8px 0}
+.line{border-bottom:3px solid var(--line);min-height:58px}
+.tile{padding:10px 14px;text-align:center}
+input{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-radius:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{text-align:center}
+.sel{border-color:var(--g);background:var(--gl)}
+.done{opacity:.4}
+.fb{border-radius:16px;padding:0;overflow:hidden}
+.fb.ok,.fb.no{padding:14px;display:grid;gap:8px}
+.fb.ok{background:var(--ok)}.fb.no{background:var(--no)}
+.back{color:var(--g);font-weight:700}
+.big{font-size:48px;text-align:center;letter-spacing:6px;color:#d99a00}
+.voice{display:grid;gap:8px;margin-top:4px}.voice small{color:var(--mut)}#vn{color:#a33;text-align:center}
+.stats{display:flex;justify-content:center;gap:24px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.face{text-align:center;padding:10px 2px;display:grid;gap:2px;justify-items:center}.face span{font-size:34px;line-height:1.1}.sent{font-size:24px;font-weight:700;text-align:center;min-height:36px;color:var(--g)}
+.pic svg{width:100%;max-width:440px;height:auto}.stickbox svg{width:100%;height:auto;display:block}</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="paolo_streak.js"></script>
+<script>/* ============ DATA ============ */
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const rounds=[['😊','Mia is happy.','Is she happy?','she','is','happy',true],['😴','Tom is tired.','Is he awake?','he','is','awake',false],['🏊','Ben can swim.','Can he swim?','he','can','swim',true],['🚲','Mia cannot ride a bike.','Can she ride a bike?','she','can','ride',false],['⚽','Mia likes football.','Does she like football?','she','does','like',true],['🎾','Tom does not play tennis.','Does he play tennis?','he','does','play',false],['🍎','The children eat apples.','Do they eat apples?','they','do','eat',true],['🎵','The children do not like this song.','Do they like this song?','they','do','like',false],['🎒','The children are ready.','Are they ready?','they','are','ready',true],['🐶','The dog is not hungry.','Is it hungry?','it','is','hungry',false]];
+const CON={is:"isn't",are:"aren't",can:"can't",do:"don't",does:"doesn't"},FULL={is:'is not',are:'are not',can:'cannot',do:'do not',does:'does not'};
+/* Short-answer Stick Man (original geometry): question pose = elbow at x=75 with the main verb on the hand; answer pose = elbow at x=190, hand empty. */
+function saScene(c,p,pu){const e=ease(p),x=75+115*e,txt=p>=.5?c.aux2:c.a,hv=['is','are'].includes(c.a)?'':c.v,fade=1-Math.min(1,e*2.2),big=Math.min(21,Math.floor(150/(c.s.length*.7)));
+ return `<svg viewBox="0 0 360 220" role="img" aria-label="Stick Man" style="width:100%;max-width:300px;display:block;margin:auto" font-family="system-ui,Arial,sans-serif"><g fill="none" stroke="#18354a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="150" cy="55" r="23"/><path d="M150 78V160L120 205M150 160L180 205"/><path d="M150 90L${x} 125L250 125"/></g><circle cx="${x}" cy="125" r="${6+pu*3}" fill="#d58b26"/><circle cx="250" cy="125" r="5" fill="#176b60"/><g font-size="15" font-weight="bold" text-anchor="middle"><text x="150" y="${big>14?60:59}" font-size="${Math.min(15,big)}" fill="#245eaa">${c.s.toUpperCase()}</text><text x="${x}" y="148" fill="#a15c00">${txt.toUpperCase()}</text><text x="250" y="148" fill="#176b60" opacity="${fade}">${hv.toUpperCase()}</text></g></svg>`}
+const SPIC=(r)=>`<div style="font-size:44px;line-height:1.1">${r[0]}</div>`+saScene({s:r[3],a:r[4],aux2:r[6]?r[4]:CON[r[4]],v:r[5]},0,0).replace('max-width:300px','max-width:240px');
+const answerOf=(r,full)=>r[6]?`Yes, ${r[3]} ${r[4]}.`:`No, ${r[3]} ${full?FULL[r[4]]:CON[r[4]]}.`;
+const AN=r=>({k:'a',s:r[3],a:r[4],v:r[5],aux2:r[6]?r[4]:CON[r[4]]});
+const M=topic=>({level:'A1',skill:'grammar',topic});
+const CHO=r=>{const [pic,clue,q,s,a,v,yes]=r,wrong=a==='does'?'do':a==='do'?'does':a==='can'?'is':a==='are'?'is':'can';
+ const o=(pos,x)=>pos?`Yes, ${s} ${x}.`:`No, ${s} ${CON[x]}.`;
+ return {type:'choose',pic:SPIC(r),anim:AN(r),prompt:`${clue} ${q}`,options:[o(true,a),o(false,a),o(yes,wrong)],answer:o(yes,a),why:`${answerOf(r)} Use the same auxiliary as the question, and do not repeat the main verb.`,...M('short-answers')}};
+const TL=r=>{const t=answerOf(r);return {type:'tiles',pic:SPIC(r),anim:AN(r),prompt:`${r[1]} ${r[2]} Say the short answer.`,words:t.split(' '),answer:t,why:t+' The hand stays empty.',...M('short-answers')}};
+const TY=(r,accept)=>({type:'type',prompt:`${r[2]} ${r[6]?'Yes':'No'}, ${r[3]} ___.`,answer:r[6]?r[4]:CON[r[4]],accept,why:answerOf(r),...M('short-answers')});
+const CF=(prompt,options,answer,why)=>({type:'choose',prompt,options,answer,why,...M('short-answers')});
+const LI=(say,options)=>({type:'listen',say,prompt:'Listen. Which short answer do you hear?',options,answer:say,why:say,...M('short-answers')});
+const R=rounds;
+const CHECKS=[{id:'a1-shortanswers',icon:'💬',title:'Short Answers',level:'A1',items:[
+ ...[0,1,2,3].map(i=>CHO(R[i])),TL(R[0]),TL(R[2]),
+ ...[4,5,6].map(i=>CHO(R[i])),TY(R[0],[]),TL(R[4]),
+ CF('Mia cannot ride a bike. Can she ride a bike? No, she ___. (full form)',['cannot','is not','not can'],'cannot','The full form of can’t is cannot.'),
+ ...[7,8,9].map(i=>CHO(R[i])),TL(R[6]),TL(R[9]),
+ TY(R[3],['cannot','can not']),TY(R[5],['does not']),TY(R[8],[]),
+ CF('Tom does not play tennis. Does he play tennis? No, he ___. (full form)',['does not','do not','is not'],'does not','Does he…? No, he does not.'),
+ LI('Yes, she is.',['Yes, she is.','Yes, he is.','No, she isn’t.']),
+ LI('No, he doesn’t.',['No, he doesn’t.','No, he don’t.','Yes, he does.']),
+ LI('Yes, they do.',['Yes, they do.','Yes, they does.','No, they don’t.'])]}];
+CHECKS[0].items.forEach(it=>{if(it.type==='listen'){it.options=it.options.map(x=>x.replace('’',"'"));it.say=it.say.replace('’',"'");it.answer=it.answer.replace('’',"'")}});
+/* ============ ENGINE ============ */
+const app=document.getElementById('app'),KEY='paoloChecksV1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}try{window.PAOLO_STREAK&&PAOLO_STREAK.mark()}catch(e){}};
+/* Missed questions are remembered so the learner can practise them later (review.html). A first-time correct answer clears the question. */
+const hashQ=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'q'+(h>>>0).toString(36)};
+const qKey=it=>hashQ([it.type,it.prompt,it.answer||'',it.say||'',JSON.stringify(it.pairs||it.words||it.options||'')].join('|'));
+function mem(ok,it){try{const m=store.mistakes=store.mistakes||{},k=qKey(it);
+  if(ok){if(!it.retry)delete m[k];return}
+  const o={...it};delete o.retry;const old=m[k];m[k]={item:o,c:old?old.c:S.c.id,t:old?old.t:S.c.title,n:(old?old.n:0)+1,at:Date.now()};
+  const ks=Object.keys(m);if(ks.length>60){ks.sort((a,b)=>m[a].at-m[b].at).slice(0,ks.length-60).forEach(x=>delete m[x])}}catch(e){}}
+function silentHint(){let d=document.getElementById('silenthint');if(!d){d=document.createElement('div');d.id='silenthint';d.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;background:#183c35;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;text-align:center;z-index:99';document.body.appendChild(d)}
+  d.textContent='🔇 No sound? Check the silent switch on the side of your phone and turn the volume up.';d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},7000)}
+/* British English only: use an en-GB voice, never the device's default (which can sound Spanish).
+   Shares the voice chosen in Beginner Adventure (key paoloUKVoice). */
+const VK='paoloUKVoice',rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ukVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB$/i.test(v.lang))}catch(e){return[]}};
+const pickVoice=()=>{const v=ukVoices();return v.find(x=>x.voiceURI===rd(VK))||v[0]||null};
+const noVoiceMsg='No British English voice found. On iPhone: Settings > Accessibility > Spoken Content > Voices > English, then download a United Kingdom voice.';
+function voiceStatus(){const el=document.getElementById('vs');if(!el)return;const v=pickVoice();el.textContent=v?'🇬🇧 British voice: '+v.name+' · No sound? Check the silent switch and the volume.':'⚠️ '+noVoiceMsg}
+const say=t=>{try{const v=pickVoice();if(!v){voiceStatus();const m=document.getElementById('vn');if(m)m.textContent=noVoiceMsg;return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=rd(VK+'Slow')==='true'?.72:.85;let st=false;u.onstart=()=>{st=true};u.onerror=()=>{st=true;silentHint()};speechSynthesis.speak(u);setTimeout(()=>{if(!st)silentHint()},2500)}catch(e){}};
+try{speechSynthesis.addEventListener('voiceschanged',voiceStatus)}catch(e){}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+const $=s=>document.querySelector(s);
+let S;
+
+function home(){
+  const r=store[CHECKS[0].id]||{stars:0};let qi=0,yes=true,full=false;
+  const demo=[R[0],R[2],R[4],R[6]];
+  app.innerHTML=`<h1>💬 Short Answers</h1><p>In a short answer the hand is empty. Choose a question and an answer. Watch the elbow.</p>
+  <div class="faces" id="bq" style="grid-template-columns:repeat(2,1fr)"></div><div class="faces" id="by" style="grid-template-columns:repeat(3,1fr)"></div>
+  <div class="stickbox" id="fig" style="background:#fff;border:2px solid #dfe6dc;border-radius:14px;padding:6px"></div>
+  <div id="sent" class="sent" aria-live="polite"></div>
+  <div class="tip" style="background:#fff;border:2px solid #dfe6dc;border-radius:14px;padding:12px 14px;font-size:17px"><b>Yes/No question → short answer.</b><br>Use the same auxiliary as the question. Do not repeat the main verb.</div>
+  <div class="faces" style="grid-template-columns:1fr 1fr"><button class="face" id="again"><b>↻ Watch again</b></button><button class="face" id="lis"><b>🔊 Listen</b></button></div>
+  <button class="primary" id="go">Start the check ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</button>
+  <div class="voice"><small id="vs"></small><button id="tv">🔊 Test voice</button></div>
+  <a class="back" href="grammar_route.html">Back to the Grammar Route</a>`;
+  const ctl=(id,items,cur,fn)=>{$('#'+id).innerHTML=items.map((x,i)=>`<button class="face${i===cur?' sel':''}" data-i="${i}"><b>${x}</b></button>`).join('');$('#'+id).querySelectorAll('button').forEach(b=>b.onclick=()=>{fn(+b.dataset.i);show(true)})};
+  const cur=()=>{const b=demo[qi],r=[b[0],b[1],b[2],b[3],b[4],b[5],yes];return r};
+  const play=()=>{const r=cur(),aux2=yes?r[4]:(full?FULL[r[4]]:CON[r[4]]);playTo($('#fig'),saScene,{s:r[3],a:r[4],aux2,v:r[5]},1000);$('#sent').textContent=`${yes?'Yes':'No'}, ${r[3]} ${aux2}.`;return `${yes?'Yes':'No'}, ${r[3]} ${aux2}.`};
+  const show=(sp)=>{ctl('bq',demo.map(d=>d[2]),qi,i=>qi=i);ctl('by',['Yes','No','No · full form'],yes?0:full?2:1,i=>{yes=i===0;full=i===2});const t=play();if(sp)say(t);$('#lis').onclick=()=>say(t);$('#again').onclick=()=>{play()}};
+  show(false);
+  $('#go').onclick=()=>start(CHECKS[0]);
+  $('#tv').onclick=()=>say('Hello! Can I have some grapes and a glass of water, please?');voiceStatus();
+}
+let FULLRUN=false;function start(c){const QK=!FULLRUN&&/[?&]quick=1/.test(location.search),n0=c.items.length,items=QK&&n0>8?Array.from({length:8},(_,i)=>c.items[Math.round(i*(n0-1)/7)]):[...c.items];S={c,quick:QK,q:items,n:items.length,done:0,hearts:3,xp:0,first:0,missed:{}};next()}
+
+
+function playTo(el,fn,c,D,done){const t0=performance.now();let last=0;const loop=now=>{if(!el.isConnected)return;const t=Math.min(1,(now-t0)/D),pu=t>=1?Math.abs(Math.sin((now-t0-D)/250))*Math.max(0,1-(now-t0-D)/1500):0;
+  if(now-last>33||t>=1){last=now;el.innerHTML=fn(c,t,pu)}
+  if(t<1||now-t0<D+1200)requestAnimationFrame(loop);else{el.innerHTML=fn(c,1,0);done&&done()}};requestAnimationFrame(loop)}
+function animPlay(a){const el=document.querySelector('#body .pic');if(!el||!a)return;const emo=el.firstElementChild&&el.firstElementChild.tagName==='DIV'?el.firstElementChild.outerHTML:'';const h=document.createElement('div');el.innerHTML=emo+'<div id="svgbox"></div>';playTo(el.querySelector('#svgbox'),(c,p,pu)=>saScene(c,p,pu).replace('max-width:300px','max-width:240px'),a,900)}
+function next(){
+  if(!S.q.length)return end();
+  const it=S.q[0];S.locked=false;
+  app.innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${S.done/S.n*100}%"></i></div><b id="hp" aria-label="${S.hearts} hearts left">${'❤️'.repeat(S.hearts)}</b></div>
+  <div id="body" style="display:grid;gap:12px"></div><div id="fb" class="fb" aria-live="polite"></div>`;
+  $('#quit').onclick=home;
+  const b=$('#body');
+  const head=(pic)=>`${pic?`<div class="pic">${pic}</div>`:''}<p class="q">${it.prompt}</p>`;
+  if(it.type==='choose'||it.type==='listen'){
+    b.innerHTML=(it.type==='listen'?`<button class="primary" id="spk">🔊 Listen again</button><small id="vn"></small><p class="q">${it.prompt}</p>`:head(it.pic))+`<div class="opts">${shuffle(it.options).map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
+    if(it.type==='listen'){$('#spk').onclick=()=>say(it.say);setTimeout(()=>say(it.say),300)}
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if(S.locked)return;
+      b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===it.answer)x.classList.add('right')});
+      const ok=btn.textContent===it.answer;if(!ok)btn.classList.add('wrong');grade(ok,it)});
+  }
+  if(it.type==='type'){
+    b.innerHTML=head(it.pic)+`<input id="inp" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="primary" id="chk">Check</button>`;
+    const go=()=>{if(S.locked)return;const v=norm($('#inp').value);if(!v)return;
+      grade([it.answer,...(it.accept||[])].some(a=>norm(a)===v),it)};
+    $('#chk').onclick=go;$('#inp').onkeydown=e=>{if(e.key==='Enter')go()};$('#inp').focus();
+  }
+  if(it.type==='tiles'){
+    let built=[];const bank=shuffle(it.words.map((w,i)=>({w,i})));
+    b.innerHTML=head(it.pic)+`<div class="tiles line" id="ln"></div><div class="tiles" id="bk"></div><button class="primary" id="chk">Check</button>`;
+    const draw=()=>{
+      $('#ln').innerHTML=built.map(t=>`<button class="tile" data-i="${t.i}">${t.w}</button>`).join('');
+      $('#bk').innerHTML=bank.map(t=>`<button class="tile${built.includes(t)?' done':''}" data-i="${t.i}" ${built.includes(t)?'disabled':''}>${t.w}</button>`).join('');
+      $('#ln').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built=built.filter(t=>t.i!=x.dataset.i);draw()});
+      $('#bk').querySelectorAll('.tile').forEach(x=>x.onclick=()=>{if(S.locked)return;built.push(bank.find(t=>t.i==x.dataset.i));draw()});
+    };draw();
+    $('#chk').onclick=()=>{if(S.locked||!built.length)return;grade(norm(built.map(t=>t.w).join(' '))===norm(it.answer),it)};
+  }
+  if(it.type==='match'){
+    let sel=null,found=0,slip=false;
+    const L=shuffle(it.pairs.map((p,i)=>({t:p[0],i}))),R=shuffle(it.pairs.map((p,i)=>({t:p[1],i})));
+    b.innerHTML=`<p class="q">${it.prompt}</p><div class="cols"><div class="opts" id="L">${L.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div><div class="opts" id="R">${R.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')}</div></div>`;
+    $('#L').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||x.classList.contains('done'))return;
+      $('#L').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));sel=x;x.classList.add('sel')});
+    $('#R').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(S.locked||!sel||x.classList.contains('done'))return;
+      if(sel.dataset.i===x.dataset.i){sel.classList.remove('sel');sel.classList.add('done');x.classList.add('done');sel=null;
+        if(++found===it.pairs.length)grade(!slip,{...it,answer:'all the pairs'});}
+      else{slip=true;x.classList.add('wrong');setTimeout(()=>x.classList.remove('wrong'),400)}});
+  }
+}
+
+function grade(ok,it){
+  S.locked=true;
+  if(it.anim&&typeof animPlay==='function')animPlay(it.anim);
+  mem(ok,it);
+  if(ok){S.xp+=10;if(!it.retry)S.first++;S.q.shift();S.done++}
+  else{S.hearts--;S.q.shift();S.q.push({...it,retry:1});const k=it.level+'/'+it.skill+'/'+it.topic;S.missed[k]=(S.missed[k]||0)+1}
+  $('#hp').textContent='❤️'.repeat(Math.max(S.hearts,0));
+  const f=$('#fb');f.className='fb '+(ok?'ok':'no');
+  f.innerHTML=`<b>${ok?'Correct!':'Not quite.'}</b><span>${it.why||''}${ok?'':' Answer: '+(it.answer==='all the pairs'?'all the pairs':it.answer)}</span><button class="primary" id="go">Continue</button>`;
+  $('#go').focus();$('#go').onclick=()=>S.hearts<=0?fail():next();
+}
+
+function fail(){
+  try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
+  app.innerHTML=`<h1>Out of hearts</h1><p>Good practice! Try again. The questions stay the same.</p><button class="primary" id="again">Try again</button><button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>${S.quick?'<a class="back" href="index.html">Back to Paolo’s City</a>':''}`;
+  $('#again').onclick=()=>start(S.c);$('#h').onclick=home;
+}
+
+function end(){
+  const acc=S.first/S.n,stars=acc>=.9?3:acc>=.7?2:1,prev=store[S.c.id]||{};
+  if(S.quick){const st=prev.stars||(acc>=.7?1:0);if(st||prev.at)store[S.c.id]={...prev,stars:st,best:prev.best||0,at:Date.now(),quick:{acc:Math.round(acc*100),at:Date.now()}}}else store[S.c.id]={stars:Math.max(stars,prev.stars||0),best:Math.max(Math.round(acc*100),prev.best||0),at:Date.now()};
+  const rev=store.review||{};Object.keys(S.missed).forEach(k=>rev[k]=(rev[k]||0)+S.missed[k]);store.review=rev;persist();
+  app.innerHTML=`<h1>${S.c.icon} ${S.c.title}: ${S.quick?'today’s lesson done!':'complete!'}</h1><div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <div class="stats"><span>${S.xp} XP</span><span>${Math.round(acc*100)}% first time</span></div>
+  ${S.quick?'<button class="primary" id="full">Play the full check ★★★</button><button id="again">Play this short lesson again</button>':'<button class="primary" id="again">Play again</button>'}<button id="h">Back</button><a class="back" href="grammar_route.html">Back to the Grammar Route</a>${S.quick?'<a class="back" href="index.html">Back to Paolo’s City</a>':''}`;
+  $('#again').onclick=()=>start(S.c);const fb=$('#full');if(fb)fb.onclick=()=>{FULLRUN=true;start(S.c)};$('#h').onclick=home;
+}
+
+home();if(/[?&]quick=1/.test(location.search)){const b=document.createElement('div');b.style.cssText='background:#fff4c2;border:2px solid #e6c34a;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700';b.textContent='⏱ Today’s 5-minute lesson: look at the pictures, then answer 8 questions.';app.prepend(b)}
+</script>
+</body>
+</html>
