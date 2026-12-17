@@ -16,7 +16,7 @@ PAOLO_ROUTE.stages.forEach(function(s){s[1].forEach(function(t){if(PLACES[t[0]])
    'article-detective' is lesson 1 in Beginner Adventure (saved in the english-adventure-connected-vNN key). */
 PAOLO_ROUTE.AUTO={'article-detective':{lesson:1},'park-games':{lesson:3}};
 /* Beginner Adventure games that are not numbered lessons record 'finished' in paoloActivitiesV1 (see actDone in beginner_adventure.html). */
-PAOLO_ROUTE.ACT={'classroom-words':'school','my-bag':'bag','park-games':'park','paolos-house':'house','guess-my-profile':'profile','make-me-say-yes':'yes'};
+PAOLO_ROUTE.ACT={'classroom-words':'school','my-bag':'bag','park-games':'park','paolos-house':'house','guess-my-profile':'profile','make-me-say-yes':'yes','songs':'songs'};
 PAOLO_ROUTE.autoDone=function(id){
   var ac=PAOLO_ROUTE.ACT[id];
   if(ac){try{var dd=JSON.parse(localStorage.getItem('paoloActivitiesV1')||'{}')||{};if(dd[ac])return true}catch(e){}}
