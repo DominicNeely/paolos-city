@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paolo’s Guess My Animal</title>
+<style>
+*{box-sizing:border-box}
+body{font:18px system-ui,-apple-system,sans-serif;background:#fff8e7;color:#23364a;margin:0;padding:12px 12px 40px;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:auto}
+h1{margin:6px 0 8px;font-size:27px;text-align:center}
+h2{margin:6px 0;font-size:20px}
+p{margin:6px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:12px 14px;background:#dcecff;color:#173b65;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #164c92}
+button:disabled{opacity:.35;cursor:default}
+button.go{background:#236b55;color:#fff}
+button.big{display:block;width:100%;margin:12px 0;font-size:22px;padding:18px 12px}
+button.sm{font-size:15px;padding:9px 12px;border-radius:14px}
+[hidden]{display:none!important}
+.center{text-align:center}
+.card{background:#fff;border-radius:20px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 0 #e6dcc2}
+#status{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;font-weight:700}
+#status .me{background:#e8f6ff;border-radius:12px;padding:6px 10px}
+#log{max-height:25vh;overflow:auto;font-size:16px}
+#log div{padding:4px 8px;border-radius:10px;margin:3px 0}
+#log .you{background:#e8f6ff}
+#log .bot{background:#fff0d6}
+#log small{display:block;color:#51657a}
+#msg{font-size:20px;font-weight:700;min-height:30px;text-align:center}
+#msg.bad{color:#a33}
+.qg{margin:8px 0 2px;font-size:14px;color:#51657a;font-weight:700}
+.qs{display:flex;flex-wrap:wrap;gap:6px}
+.qs button{font-size:15px;padding:9px 11px;background:#f1f6fd}
+.qs button:disabled{text-decoration:line-through}
+#typed{display:flex;gap:6px;margin-top:10px}
+#qin{flex:1;font:inherit;padding:10px 12px;border-radius:14px;border:3px solid #cfe0f5;min-width:0}
+#acts{display:flex;gap:8px;margin-top:10px}
+#acts button{flex:1}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button{background:#f1f6fd;border:3px solid transparent;font-size:18px}
+.opts button.no{background:#ffd9d9}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#board button{padding:5px 2px;font-size:12px;line-height:1.1;border-radius:12px;background:#fff;box-shadow:0 2px 0 #e6dcc2}
+#board button span{display:block;font-size:28px}
+#board button.x{opacity:.28;text-decoration:line-through}
+#board button.pickme{outline:4px solid #e0a800;background:#fff3c4}
+#pk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#pk button{padding:6px 2px;font-size:13px;background:#fff;box-shadow:0 2px 0 #e6dcc2}
+#pk button span{display:block;font-size:30px}
+#pk button.on{background:#ffe27b;outline:3px solid #e0a800}
+.big-e{font-size:56px;line-height:1.1}
+#note{font-size:14px;color:#8a5a2b;text-align:center;min-height:18px}
+</style>
+<main>
+<section id="home" class="center">
+ <h1>🕵️ Guess My Animal</h1>
+ <p>I have a secret animal. You have a secret animal. Ask questions and guess! Who will find the animal first?</p>
+ <div class="card"><b>Ask:</b> What colour is it? · How many legs has it got? · Can it swim? · Has it got fur? · What does it eat? · Where does it live?</div>
+ <button class="big go" id="hStart">▶ Play</button>
+ <p id="hb"></p>
+ <a href="index.html" style="color:#236b55;display:block;margin:16px 0">← City menu</a>
+</section>
+
+<section id="pick" hidden>
+ <h1>🤫 Choose your secret animal</h1>
+ <p class="center">Tap one animal. Don’t tell me!</p>
+ <div id="pk"></div>
+ <button class="big go" id="pkGo" disabled>Ready!</button>
+</section>
+
+<section id="game" hidden>
+ <div id="status"><button class="sm" id="gMenu">← Menu</button><span id="turn"></span><span class="me" id="mine"></span></div>
+ <div class="card" id="log" aria-live="polite"></div>
+ <div class="card">
+  <div id="msg" aria-live="polite"></div>
+  <div id="act"></div>
+ </div>
+ <h2 class="center" id="bt">The computer’s animal is…</h2>
+ <div id="board"></div>
+ <div id="acts"><button id="help" class="sm">💡 Cross out for me</button><button id="know" class="sm go">🎯 I know!</button></div>
+</section>
+
+<section id="end" hidden class="center">
+ <h1 id="eT"></h1>
+ <div class="big-e" id="eE"></div>
+ <div class="card" id="eD"></div>
+ <button class="big go" id="eAgain">🔁 Play again</button>
+ <button class="big" id="eHome">← Menu</button>
+</section>
+<p id="note" role="status"></p>
+</main>
+<script src="paolo_streak.js?v=20261217"></script>
+<script>
+function actDone(k){try{var d=JSON.parse(localStorage.getItem('paoloActivitiesV1')||'{}')||{};if(!d[k]){d[k]=Date.now();localStorage.setItem('paoloActivitiesV1',JSON.stringify(d))}}catch(e){}try{PAOLO_STREAK.mark()}catch(e){}}
+const $=s=>document.querySelector(s);
+const NUMW=['no','one','two','three','four','five','six','seven','eight'];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- animals ---------- */
+const AN=[
+{k:'lion',e:'🦁',n:'lion',art:'a',col:'yellow',legs:4,cover:'fur',swim:1,fly:0,climb:1,has:[],diet:['meat'],eats:'meat',live:'in Africa'},
+{k:'tiger',e:'🐯',n:'tiger',art:'a',col:'orange and black',legs:4,cover:'fur',swim:1,fly:0,climb:1,has:['stripes'],diet:['meat'],eats:'meat',live:'in Asia'},
+{k:'elephant',e:'🐘',n:'elephant',art:'an',col:'grey',legs:4,cover:'skin',swim:1,fly:0,climb:0,has:['trunk'],diet:['grass'],eats:'grass and leaves',live:'in Africa and Asia'},
+{k:'zebra',e:'🦓',n:'zebra',art:'a',col:'black and white',legs:4,cover:'fur',swim:1,fly:0,climb:0,has:['stripes'],diet:['grass'],eats:'grass',live:'in Africa'},
+{k:'giraffe',e:'🦒',n:'giraffe',art:'a',col:'yellow and brown',legs:4,cover:'fur',swim:0,fly:0,climb:0,has:['neck'],diet:[],eats:'leaves',live:'in Africa'},
+{k:'panda',e:'🐼',n:'panda',art:'a',col:'black and white',legs:4,cover:'fur',swim:1,fly:0,climb:1,has:[],diet:[],eats:'bamboo',live:'in China'},
+{k:'bear',e:'🐻',n:'bear',art:'a',col:'brown',legs:4,cover:'fur',swim:1,fly:0,climb:1,has:[],diet:['meat','fish'],eats:'fish, berries and meat',live:'in forests'},
+{k:'kangaroo',e:'🦘',n:'kangaroo',art:'a',col:'brown',legs:2,cover:'fur',swim:1,fly:0,climb:0,has:[],diet:['grass'],eats:'grass',live:'in Australia'},
+{k:'penguin',e:'🐧',n:'penguin',art:'a',col:'black and white',legs:2,cover:'feathers',swim:1,fly:0,climb:0,has:['wings'],diet:['fish'],eats:'fish',live:'in cold places'},
+{k:'dolphin',e:'🐬',n:'dolphin',art:'a',col:'grey',legs:0,cover:'skin',swim:1,fly:0,climb:0,has:[],diet:['fish'],eats:'fish',live:'in the sea'},
+{k:'snake',e:'🐍',n:'snake',art:'a',col:'green',legs:0,cover:'scales',swim:1,fly:0,climb:1,has:[],diet:['meat'],eats:'mice and eggs',live:'in deserts and jungles'},
+{k:'cow',e:'🐮',n:'cow',art:'a',col:'black and white',legs:4,cover:'fur',swim:1,fly:0,climb:0,has:[],diet:['grass'],eats:'grass',live:'on a farm'},
+{k:'parrot',e:'🦜',n:'parrot',art:'a',col:'green and red',legs:2,cover:'feathers',swim:0,fly:1,climb:1,has:['wings'],diet:[],eats:'seeds and fruit',live:'in the jungle'},
+{k:'owl',e:'🦉',n:'owl',art:'an',col:'brown',legs:2,cover:'feathers',swim:0,fly:1,climb:0,has:['wings'],diet:['meat'],eats:'mice',live:'in forests'},
+{k:'duck',e:'🦆',n:'duck',art:'a',col:'yellow',legs:2,cover:'feathers',swim:1,fly:1,climb:0,has:['wings'],diet:[],eats:'plants and insects',live:'near ponds and rivers'},
+{k:'rabbit',e:'🐰',n:'rabbit',art:'a',col:'white',legs:4,cover:'fur',swim:1,fly:0,climb:0,has:[],diet:['grass'],eats:'carrots and grass',live:'in a burrow'}];
+const byk=k=>AN.find(a=>a.k===k);
+const Ar=a=>a.art+' '+a.n;
+const NEG={can:'can’t',has:'hasn’t',does:'doesn’t',is:'isn’t'};
+const YES=(aux,v)=>v?'Yes, it '+aux+'.':'No, it '+NEG[aux]+'.';
+
+/* ---------- questions ---------- */
+const Q=[];
+function wh(id,t,val,say,acc){Q.push({id,g:0,t,wh:1,val,say,acc})}
+function yn(id,g,t,aux,val,acc){Q.push({id,g,t,yn:1,aux,val,acc:acc||[]})}
+wh('col','What colour is it?',a=>a.col,v=>'It’s '+v+'.',['what colour is it','what color is it']);
+wh('legs','How many legs has it got?',a=>a.legs,v=>v===0?'It hasn’t got any legs.':'It has got '+NUMW[v]+' legs.',['how many legs has it got','how many legs does it have']);
+wh('eats','What does it eat?',a=>a.eats,v=>'It eats '+v+'.',['what does it eat']);
+wh('live','Where does it live?',a=>a.live,v=>'It lives '+v+'.',['where does it live']);
+yn('swim',1,'Can it swim?','can',a=>!!a.swim);
+yn('fly',1,'Can it fly?','can',a=>!!a.fly);
+yn('climb',1,'Can it climb trees?','can',a=>!!a.climb,['can it climb']);
+yn('fur',2,'Has it got fur?','has',a=>a.cover==='fur',['does it have fur']);
+yn('feathers',2,'Has it got feathers?','has',a=>a.cover==='feathers',['does it have feathers']);
+yn('scales',2,'Has it got scales?','has',a=>a.cover==='scales',['does it have scales']);
+yn('stripes',2,'Has it got stripes?','has',a=>a.has.includes('stripes'),['does it have stripes']);
+yn('wings',2,'Has it got wings?','has',a=>a.has.includes('wings'),['does it have wings']);
+yn('neck',2,'Has it got a long neck?','has',a=>a.has.includes('neck'),['does it have a long neck']);
+yn('trunk',2,'Has it got a trunk?','has',a=>a.has.includes('trunk'),['does it have a trunk']);
+yn('meat',3,'Does it eat meat?','does',a=>a.diet.includes('meat'));
+yn('fish',3,'Does it eat fish?','does',a=>a.diet.includes('fish'));
+yn('grass',3,'Does it eat grass?','does',a=>a.diet.includes('grass'));
+yn('africa',3,'Does it live in Africa?','does',a=>a.live.includes('Africa'));
+yn('sea',3,'Does it live in the sea?','does',a=>a.live==='in the sea');
+yn('farm',3,'Does it live on a farm?','does',a=>a.live==='on a farm');
+const GROUPS=['What…? How…? Where…?','Can it…?','Has it got…?','Does it…?'];
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+Q.forEach(q=>{q.acc=[norm(q.t),...q.acc.map(norm)]});
+const qById=id=>Q.find(q=>q.id===id);
+const ansText=(q,v)=>q.wh?q.say(v):YES(q.aux,v);
+
+/* ---------- speech (British English only) ---------- */
+let run=0;
+function note(t){$('#note').textContent=t||''}
+function stopSpeech(){run++;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function voice(){const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase()==='en-gb');let p;try{p=localStorage.getItem('paoloUKVoice')}catch(e){}return vs.find(v=>v.voiceURI===p)||vs[0]}
+function say(t,cb){const tok=run;let v;try{v=window.speechSynthesis&&voice()}catch(e){}
+ if(!v){note('British English voice unavailable on this device. You can still read.');if(cb)setTimeout(()=>{if(tok===run)cb()},400);return}
+ const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='en-GB';u.rate=.9;
+ u.onend=u.onerror=()=>{if(cb&&tok===run)setTimeout(()=>{if(tok===run)cb()},200)};speechSynthesis.speak(u)}
+addEventListener('pagehide',stopSpeech);
+
+/* ---------- state ---------- */
+let G=null;
+const SEC=['home','pick','game','end'];
+function go(id){stopSpeech();note('');SEC.forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0)}
+function won(){try{return +localStorage.getItem('paoloGuessAnimalV1')||0}catch(e){return 0}}
+function homeStats(){const w=won();$('#hb').textContent=w?'You have won '+w+(w===1?' game!':' games!'):''}
+homeStats();
+
+$('#hStart').onclick=()=>{go('pick');G={pickK:null};$('#pk').innerHTML=AN.map(a=>`<button data-k="${a.k}"><span>${a.e}</span>${a.n}</button>`).join('');$('#pkGo').disabled=true};
+$('#pk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G.pickK=b.dataset.k;[...$('#pk').children].forEach(c=>c.classList.toggle('on',c===b));$('#pkGo').disabled=false;say(Ar(byk(G.pickK)))});
+$('#pkGo').onclick=()=>{const mine=byk(G.pickK);let theirs=pick(AN.filter(a=>a!==mine));
+ G={mine,theirs,cand:AN.slice(),cAsked:new Set(),sAsked:new Set(),facts:[],x:new Set(),log:[],phase:'sask',turn:1,mode:'',qs:0,cur:null,mistakes:0};
+ go('game');render();say('Let’s play! You ask first.')};
+$('#gMenu').onclick=()=>go('home');
+
+/* ---------- rendering ---------- */
+function logAdd(cls,q,a){G.log.push({cls,q,a})}
+function render(){
+ $('#turn').textContent='Turn '+G.turn;
+ $('#mine').textContent='Your animal: '+G.mine.e;
+ $('#log').innerHTML='';
+ G.log.forEach(l=>{const d=document.createElement('div');d.className=l.cls;d.textContent=(l.cls==='you'?'🧑 ':'🤖 ')+l.q;const s=document.createElement('small');s.textContent=l.a;d.appendChild(s);$('#log').appendChild(d)});
+ $('#log').scrollTop=1e6;$('#log').hidden=!G.log.length;
+ $('#board').innerHTML=AN.map(a=>`<button data-k="${a.k}" class="${G.x.has(a.k)?'x':''}${G.phase==='sguess'?' pickme':''}"><span>${a.e}</span>${a.n}</button>`).join('');
+ $('#acts').hidden=G.phase!=='sask'&&G.phase!=='sguess';
+ $('#know').textContent=G.phase==='sguess'?'✖ Cancel':'🎯 I know!';
+ const act=$('#act'),msg=$('#msg');msg.className='';act.innerHTML='';
+ if(G.phase==='sask'){msg.textContent='Your turn. Ask a question!';
+  act.innerHTML=GROUPS.map((g,gi)=>`<div class="qg">${g}</div><div class="qs">${Q.filter(q=>q.g===gi).map(q=>`<button data-q="${q.id}" ${G.sAsked.has(q.id)?'disabled':''}>${q.t}</button>`).join('')}</div>`).join('')+`<div id="typed"><input id="qin" placeholder="Or type a question…" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button class="go" id="qgo">Ask</button></div>`}
+ else if(G.phase==='sguess'){msg.textContent='Tap the animal you think it is.'}
+ else if(G.phase==='cwait'){msg.textContent='🤖 Thinking…'}
+ else if(G.phase==='cq'){const q=G.cur;msg.textContent='🤖 '+q.t;showOptions(q)}
+ else if(G.phase==='cguess'){msg.textContent='🤖 Is it '+Ar(G.cur)+'?';showGuessOptions()}
+}
+function optBtns(list){return `<div class="opts">`+list.map(o=>`<button data-o="${o.i}">${o.t}</button>`).join('')+`</div>`}
+function showOptions(q){
+ const truth=q.val(G.mine);let opts;
+ if(q.yn){const aux=q.aux,other=aux==='can'?'does':'can';opts=shuffle([{t:YES(aux,true),v:true},{t:YES(aux,false),v:false},{t:'Yes, it '+other+'.',v:'bad'}])}
+ else{const vals=[...new Set(AN.map(a=>q.val(a)))].filter(v=>v!==truth);if(q.id==='legs'&&!vals.includes(6))vals.push(6);opts=shuffle([truth,...shuffle(vals).slice(0,3)]).map(v=>({t:q.say(v),v}))}
+ opts.forEach((o,i)=>o.i=i);G.opts=opts;
+ $('#act').innerHTML=optBtns(opts)+`<div class="center"><button class="sm" id="relis" style="margin-top:8px">🔊 Listen again</button></div>`;
+ $('#relis').onclick=()=>say(q.t);say(q.t);
+}
+function showGuessOptions(){
+ const truth=G.cur===G.mine;
+ const opts=shuffle([{t:'Yes, it is.',v:true},{t:'No, it isn’t.',v:false},{t:'Yes, it does.',v:'bad'}]);opts.forEach((o,i)=>o.i=i);G.opts=opts;
+ $('#act').innerHTML=optBtns(opts)+`<div class="center"><button class="sm" id="relis" style="margin-top:8px">🔊 Listen again</button></div>`;
+ $('#relis').onclick=()=>say('Is it '+Ar(G.cur)+'?');say('Is it '+Ar(G.cur)+'?');
+}
+
+/* ---------- student's turn ---------- */
+$('#act').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.q)studentAsk(qById(b.dataset.q));
+ else if(b.id==='qgo')typedAsk();
+ else if(b.dataset.o!==undefined)chooseOpt(+b.dataset.o,b)});
+$('#act').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qin'){e.preventDefault();typedAsk()}});
+function typedAsk(){const v=norm($('#qin').value);if(!v)return;const q=Q.find(q=>q.acc.includes(v));
+ if(!q){$('#msg').className='bad';$('#msg').textContent='I don’t understand. Try: Can it swim?';return}
+ if(G.sAsked.has(q.id)){$('#msg').className='bad';$('#msg').textContent='You already asked that!';return}
+ studentAsk(q)}
+function studentAsk(q){if(G.phase!=='sask'||G.sAsked.has(q.id))return;
+ G.sAsked.add(q.id);G.qs++;const v=q.val(G.theirs),a=ansText(q,v);G.facts.push({q,v});logAdd('you',q.t,a);G.phase='cwait';render();
+ say(q.t,()=>say(a,()=>{G.phase='cwait';computerTurn()}));
+}
+$('#board').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+ if(G.phase==='sguess'){const a=byk(k);G.phase='cwait';const ok=a===G.theirs;render();
+  const q='Is it '+Ar(a)+'?';
+  if(ok){logAdd('you',q,'Yes, it is!');say(q,()=>say('Yes, it is!',()=>endGame(true)));render();return}
+  G.x.add(k);logAdd('you',q,'No, it isn’t.');render();say(q,()=>say('No, it isn’t.',computerTurn));return}
+ if(G.phase==='sask'){G.x.has(k)?G.x.delete(k):G.x.add(k);b.classList.toggle('x')}});
+$('#know').onclick=()=>{if(G.phase==='sguess'){G.phase='sask'}else if(G.phase==='sask'){G.phase='sguess'}render()};
+$('#help').onclick=()=>{G.facts.forEach(f=>AN.forEach(a=>{if(f.q.val(a)!==f.v)G.x.add(a.k)}));render();note('I crossed out the animals that do not match the clues.')};
+
+/* ---------- computer's turn ---------- */
+function computerTurn(){
+ G.turn++;const c=G.cand;
+ if(c.length<=1||(c.length<=2&&Math.random()<.6)||G.cAsked.size>=8){G.cur=pick(c.length?c:AN);G.phase='cguess';render();return}
+ const good=Q.filter(q=>{if(G.cAsked.has(q.id))return false;const g=new Set(c.map(a=>q.val(a)));return g.size>1});
+ if(!good.length){G.cur=pick(c);G.phase='cguess';render();return}
+ G.cur=pick(good);G.phase='cq';render();
+}
+function chooseOpt(i,btn){const o=G.opts[i];
+ if(G.phase==='cq'){const q=G.cur,truth=q.val(G.mine);
+  const ok=q.yn?o.v===truth:o.v===truth;
+  if(!ok){G.mistakes++;btn.classList.add('no');btn.disabled=true;$('#msg').className='bad';
+   $('#msg').textContent=o.v==='bad'?'Careful! Listen to the question: '+q.t:'Not quite. Think about your '+G.mine.n+'!';say(o.v==='bad'?q.t:'Think about your '+G.mine.n);return}
+  const a=ansText(q,truth);logAdd('bot',q.t,a);G.cAsked.add(q.id);G.cand=G.cand.filter(x=>q.val(x)===truth);G.phase='sask';render();say('Thank you!');return}
+ if(G.phase==='cguess'){const truth=G.cur===G.mine,ok=o.v===truth;
+  if(!ok){G.mistakes++;btn.classList.add('no');btn.disabled=true;$('#msg').className='bad';
+   $('#msg').textContent=o.v==='bad'?'Careful! Listen to the question: Is it '+Ar(G.cur)+'?':'Not quite. Is the computer right?';return}
+  logAdd('bot','Is it '+Ar(G.cur)+'?',truth?'Yes, it is!':'No, it isn’t.');
+  if(truth){G.phase='cwait';render();say('Yes! I win!',()=>endGame(false));return}
+  G.cand=G.cand.filter(x=>x!==G.cur);G.phase='sask';render();say('Oh! OK.')}
+}
+
+/* ---------- end ---------- */
+function factsOf(a){return cap(Ar(a))+'. It’s '+a.col+'. It '+(a.legs?'has got '+NUMW[a.legs]+' legs':'hasn’t got any legs')+'. It eats '+a.eats+'. It lives '+a.live+'.'}
+function endGame(win){
+ go('end');
+ $('#eT').textContent=win?'🎉 You win!':'🤖 The computer wins!';
+ $('#eE').textContent=G.theirs.e+' '+G.mine.e;
+ $('#eD').innerHTML='';
+ const L=[win?'You found the computer’s animal in '+G.qs+(G.qs===1?' question.':' questions.'):'The computer found your animal. Try again!',
+  'The computer’s animal: '+factsOf(G.theirs),'Your animal: '+factsOf(G.mine)];
+ L.forEach(t=>{const p=document.createElement('p');p.textContent=t;$('#eD').appendChild(p)});
+ if(win){try{localStorage.setItem('paoloGuessAnimalV1',String(won()+1))}catch(e){}actDone('guess-animal')}
+ say(win?'Well done! You win!':'The computer wins. Try again!');
+ homeStats();
+}
+$('#eAgain').onclick=()=>$('#hStart').click();
+$('#eHome').onclick=()=>{go('home')};
+</script>
+</html>
