@@ -33,7 +33,7 @@ button.sm{font-size:15px;padding:9px 12px;border-radius:14px}
 .qs button{font-size:15px;padding:9px 11px;background:#f1f6fd}
 .qs button:disabled{text-decoration:line-through}
 #typed{display:flex;gap:6px;margin-top:10px}
-#qin{flex:1;font:inherit;padding:10px 12px;border-radius:14px;border:3px solid #cfe0f5;min-width:0}
+#act .sm[aria-pressed=true]{outline:3px solid #f5a623}#qin{flex:1;font:inherit;padding:10px 12px;border-radius:14px;border:3px solid #cfe0f5;min-width:0}
 #acts{display:flex;gap:8px;margin-top:10px}
 #acts button{flex:1}
 .opts{display:grid;gap:8px;margin-top:8px}
@@ -190,7 +190,7 @@ function render(){
  $('#know').textContent=G.phase==='sguess'?'✖ Cancel':'🎯 I know!';
  const act=$('#act'),msg=$('#msg');msg.className='';act.innerHTML='';
  if(G.phase==='sask'){msg.textContent='Your turn. Ask a question!';
-  act.innerHTML=GROUPS.map((g,gi)=>`<div class="qg">${g}</div><div class="qs">${Q.filter(q=>q.g===gi).map(q=>`<button data-q="${q.id}" ${G.sAsked.has(q.id)?'disabled':''}>${q.t}</button>`).join('')}</div>`).join('')+`<div id="typed"><input id="qin" placeholder="Or type a question…" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button class="go" id="qgo">Ask</button></div>`}
+  act.innerHTML=modeBar()+(MODE==='build'?buildUI():(GROUPS.map((g,gi)=>`<div class="qg">${g}</div><div class="qs">${Q.filter(q=>q.g===gi).map(q=>`<button data-q="${q.id}" ${G.sAsked.has(q.id)?'disabled':''}>${q.t}</button>`).join('')}</div>`).join('')+`<div id="typed"><input id="qin" placeholder="Or type a question…" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button class="go" id="qgo">Ask</button></div>`))}
  else if(G.phase==='sguess'){msg.textContent='Tap the animal you think it is.'}
  else if(G.phase==='cwait'){msg.textContent='🤖 Thinking…'}
  else if(G.phase==='cq'){const q=G.cur;msg.textContent='🤖 '+q.t;showOptions(q)}
@@ -226,6 +226,31 @@ function studentAsk(q){if(G.phase!=='sask'||G.sAsked.has(q.id))return;
  G.sAsked.add(q.id);G.qs++;const v=q.val(G.theirs),a=ansText(q,v);G.facts.push({q,v});logAdd('you',q.t,a);G.phase='cwait';render();
  say(q.t,()=>say(a,()=>{G.phase='cwait';computerTurn()}));
 }
+
+/* ---------- build-the-question mode ---------- */
+let MODE=(function(){try{return localStorage.getItem('paoloGAModeV1')==='build'?'build':'choose'}catch(e){return'choose'}})(),B=null,BMSG='';
+const ICON={col:'🎨',legs:'🦵',eats:'🍽️',live:'🏠',swim:'🏊',fly:'🕊️',climb:'🌳',fur:'🧸',feathers:'🪶',scales:'🐍',stripes:'🦓',wings:'🦋',neck:'🦒',trunk:'🐘',meat:'🥩',fish:'🐟',grass:'🌿',africa:'🌍',sea:'🌊',farm:'🚜'};
+const KEYW={col:'colour',legs:'legs',eats:'what it eats',live:'where it lives',swim:'swim',fly:'fly',climb:'climb',fur:'fur',feathers:'feathers',scales:'scales',stripes:'stripes',wings:'wings',neck:'long neck',trunk:'trunk',meat:'meat',fish:'fish',grass:'grass',africa:'Africa',sea:'the sea',farm:'a farm'};
+function modeBar(){const p=m=>MODE===m?' aria-pressed="true"':' aria-pressed="false"';return `<div class="center" style="margin-bottom:8px"><button class="sm" data-mode="choose"${p('choose')}>👆 Choose a question</button> <button class="sm" data-mode="build"${p('build')}>🧩 Build the question</button></div>`}
+function words(q){return q.t.replace(/\?$/,'').split(' ')}
+function buildUI(){
+ if(!B)return `<div class="qg">What do you want to ask about?</div><div class="qs">`+Q.map(q=>`<button data-bt="${q.id}" ${G.sAsked.has(q.id)?'disabled':''}>${ICON[q.id]||''} ${KEYW[q.id]||q.id}</button>`).join('')+`</div>`;
+ const q=qById(B.id),n=words(q).length;
+ return `<div class="qg">Put the words in order to ask a question:</div><div id="bline" style="min-height:52px;border:3px dashed #cfe0f5;border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff">${B.built.map(i=>`<span style="background:#e7f3ff;border-radius:10px;padding:6px 10px;font-weight:700">${B.pool[i]}</span>`).join('')||'<small>Tap the words below</small>'}${B.built.length===n?'<b>?</b>':''}</div>
+ <div class="qs" style="margin-top:8px">${B.pool.map((w,i)=>`<button data-bw="${i}" ${B.built.includes(i)?'disabled':''}>${w}</button>`).join('')}</div>
+ <div class="center" style="margin-top:8px"><button class="sm" data-bundo="1">↩ Undo</button> <button class="sm" data-bback="1">⬅ Change topic</button> <button class="go" data-bask="1" ${B.built.length===n?'':'disabled'}>Ask</button></div>`}
+function startBuild(id){const q=qById(id),w=words(q),f=w[0].toLowerCase(),extra=q.yn?shuffle(['Can','Has','Does','Is'].filter(x=>x.toLowerCase()!==f)).slice(0,1):['do'];B={id,pool:shuffle([...w,...extra]),built:[],wrong:0};BMSG=''}
+function afterBuildRender(){render();if(BMSG){$('#msg').className='bad';$('#msg').textContent=BMSG}}
+$('#act').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.mode){MODE=d.mode;try{localStorage.setItem('paoloGAModeV1',MODE)}catch(x){}B=null;BMSG='';render();return}
+ if(G.phase!=='sask')return;
+ if(d.bt){startBuild(d.bt);render();return}
+ if(d.bw!==undefined&&B){B.built.push(+d.bw);BMSG='';afterBuildRender();return}
+ if(d.bundo&&B){B.built.pop();BMSG='';afterBuildRender();return}
+ if(d.bback){B=null;BMSG='';render();return}
+ if(d.bask&&B){const q=qById(B.id),t=norm(B.built.map(i=>B.pool[i]).join(' '));
+  if(q.acc.includes(t)){B=null;BMSG='';studentAsk(q)}
+  else{B.wrong++;B.built=[];BMSG='Not quite. '+(B.wrong>1?'It starts: “'+words(q).slice(0,2).join(' ')+'…”':'Look at the first word. Try again!');afterBuildRender()}}});
 $('#board').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
  if(G.phase==='sguess'){const a=byk(k);G.phase='cwait';const ok=a===G.theirs;render();
   const q='Is it '+Ar(a)+'?';

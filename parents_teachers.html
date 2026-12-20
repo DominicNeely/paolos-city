@@ -1,0 +1,65 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parents and Teachers · Paolo’s City</title>
+<style>
+body{font:18px/1.55 system-ui,Arial,sans-serif;background:#f6f1e4;color:#183c35;margin:0}
+main{max-width:720px;margin:auto;padding:18px 16px 60px}
+h1{font-size:1.9rem;margin:.3em 0}h2{font-size:1.3rem;margin:1.4em 0 .4em}
+section{background:#fff;border:2px solid #dfe6dc;border-radius:16px;padding:6px 16px 14px;margin:14px 0}
+a{color:#176b60;font-weight:700}small{color:#52685e}
+table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:6px 4px;border-bottom:1px solid #e5ebe3;text-align:left}th{font-size:14px;color:#52685e}
+.s{white-space:nowrap}.bar{height:12px;border-radius:6px;background:#e5ebe3;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%;background:#176b60}
+.key{display:grid;grid-template-columns:1fr 1fr;gap:8px}.key div{background:#f3f8f4;border-radius:10px;padding:8px 10px}
+button{font:inherit;padding:10px 14px;border-radius:10px;border:2px solid #176b60;background:#176b60;color:#fff;min-height:44px}button.ghost{background:#fff;color:#176b60}
+@media print{button,.noprint{display:none}body{background:#fff}}
+</style></head><body><main>
+<a href="index.html" class="noprint">← Paolo’s City</a>
+<h1>👨‍👩‍👧 For parents and teachers</h1>
+<p>Paolo’s City is a free English-learning world for children aged about 7–14. The goal is a solid B1 (intermediate) level. Learners explore a city, play games and earn stars.</p>
+
+<section><h2>How to use it</h2>
+<ul><li><b>5 minutes a day is enough.</b> The main page shows a “Next stop” and, after a lesson, “Practise again”.</li>
+<li>Every Progress Check has a <b>5-minute lesson</b> (8 questions) and a full check (about 24 questions).</li>
+<li>Stars: 1 = well started, 2 = good, 3 = excellent. Learners can replay any check to get more stars.</li>
+<li>Turn the sound on. All audio uses a <b>British English</b> voice. If an iPhone shows a warning, add a United Kingdom voice in Settings → Accessibility → Spoken Content → Voices → English.</li></ul></section>
+
+<section><h2>The Stick Man Grammar Machine</h2>
+<p>Grammar is taught with one picture: a Stick Man making a sentence.</p>
+<div class="key"><div><b>Head</b><br>the subject (who or what)</div><div><b>Elbow</b><br>the helper: do, does, did, am, is, are, can… (a dot always stays)</div><div><b>Hand</b><br>the main verb or the rest of the sentence</div><div><b>Forearm</b><br>always, usually, never… (frequency)</div></div>
+<p>To make a question, the elbow moves in front of the head: <i>She plays tennis</i> → <i>Does she play tennis?</i> Children see the rule instead of memorising it.</p></section>
+
+<section><h2>Learning route</h2>
+<p>🌱 English Explorer (A1) → 🧱 Sentence Builder → 🔎 Grammar Detective → ⏳ Time Traveller (A1–B1, including the zoo and museum) → 🌍 City Adventurer. B1 activities stay inside the Time Traveller stage.</p></section>
+
+<section id="prog"><h2>This device’s progress</h2>
+<p><small>Progress is read from this browser only. Open this page on the learner’s own phone or tablet.</small></p>
+<div id="summary"></div><div class="bar"><i id="barfill" style="width:0"></i></div><div id="tables"></div>
+<p class="noprint"><button class="ghost" onclick="window.print()">🖨️ Print this report</button></p></section>
+
+<section><h2>Privacy</h2>
+<p>Paolo’s City does not ask for names, emails or passwords, and there are no accounts. Stars and stamps are saved only in the learner’s own browser on their device. Clearing the browser data, or the button below, removes them.</p>
+<p class="noprint"><button id="reset" class="ghost">Reset progress on this device</button> <small id="rmsg" role="status"></small></p></section>
+</main>
+<script src="paolo_route.js?v=20261242"></script>
+<script>
+(function(){
+function rd(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}}
+var R=window.PAOLO_ROUTE,stamps=rd('paoloPassportV1'),checks=rd('paoloChecksV1');
+var tot=0,dn=0,html='';
+if(R)R.stages.forEach(function(st){
+ var rows='';st[1].forEach(function(t){tot++;var c=t[3]&&checks[t[3]],star=c?Math.max(0,Math.min(3,+c.stars||0)):0,
+  ok=stamps[t[0]]||star>0||(R.autoDone&&R.autoDone(t[0]))||Object.keys(R.legacy).some(function(k){return R.legacy[k]===t[0]&&stamps[k]});
+  if(ok)dn++;
+  var mark=c?(star?'★'.repeat(star)+'☆'.repeat(3-star):'☆☆☆'):(ok?'✔ done':'–');
+  var a=document.createElement('a');a.href=t[2];a.textContent=t[1];
+  rows+='<tr><td>'+a.outerHTML+'</td><td class="s">'+mark+'</td></tr>'});
+ html+='<h2 style="font-size:1.1rem">'+st[0]+'</h2><table><tr><th>Activity</th><th>Result</th></tr>'+rows+'</table>'});
+document.getElementById('tables').innerHTML=html;
+var pc=tot?Math.round(100*dn/tot):0;
+document.getElementById('summary').innerHTML='<b>'+dn+' of '+tot+' stops completed ('+pc+'%)</b>';
+document.getElementById('barfill').style.width=pc+'%';
+var armed=false,btn=document.getElementById('reset'),msg=document.getElementById('rmsg');
+btn.onclick=function(){
+ if(!armed){armed=true;btn.textContent='Tap again to delete all progress';msg.textContent='This cannot be undone.';setTimeout(function(){armed=false;btn.textContent='Reset progress on this device';msg.textContent=''},6000);return}
+ ['paoloChecksV1','paoloPassportV1','paoloActivitiesV1','paoloMonsterV1','paoloGuessAnimalV1','paoloStreakV1'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+ msg.textContent='Progress deleted.';btn.textContent='Reset progress on this device';armed=false;setTimeout(function(){location.reload()},900)};
+})();
+</script></body></html>
