@@ -205,16 +205,16 @@ var MAP={'🍎':'apple','🍏':'green_apple','🍌':'banana','🍐':'pear','🍊
 var SVGMAP={'park bench':'bench','yellow duck':'duck','desk':'desk'};
 var keys=Object.keys(MAP).sort(function(a,b){return b.length-a.length});
 var RE=new RegExp('('+keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')\uFE0F?','g');
-var busy=false;
-function mk(n,alt){var i=document.createElement('img');i.className='pic';i.src='pic_'+n+'.webp';i.alt=alt||'';i.setAttribute('draggable','false');return i}
+var busy=false,FAIL={};
+function mk(n,alt,orig){var i=document.createElement('img');i.className='pic';i.alt=alt||'';i.setAttribute('draggable','false');i.onerror=function(){i.onerror=null;FAIL[n]=1;if(orig&&i.parentNode)i.parentNode.replaceChild(document.createTextNode(orig),i);else i.style.visibility='hidden'};i.src='pic_'+n+'.webp';return i}
 function swapText(tn){var t=tn.nodeValue;if(!t||!RE.test(t)){RE.lastIndex=0;return}RE.lastIndex=0;
  var f=document.createDocumentFragment(),last=0,m;
- while((m=RE.exec(t))){if(m.index>last)f.appendChild(document.createTextNode(t.slice(last,m.index)));var n=MAP[m[1]]||MAP[m[0]];f.appendChild(n?mk(n,n.replace(/_/g,' ')):document.createTextNode(m[0]));last=m.index+m[0].length}
+ while((m=RE.exec(t))){if(m.index>last)f.appendChild(document.createTextNode(t.slice(last,m.index)));var n=MAP[m[1]]||MAP[m[0]];f.appendChild(n&&!FAIL[n]?mk(n,n.replace(/_/g,' '),m[0]):document.createTextNode(m[0]));last=m.index+m[0].length}
  if(last<t.length)f.appendChild(document.createTextNode(t.slice(last)));tn.parentNode.replaceChild(f,tn)}
 function run(){if(busy)return;busy=true;
  try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode&&n.parentNode.nodeName;return /^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE|NOSCRIPT)$/.test(p)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),list=[],n;
  while((n=w.nextNode()))list.push(n);list.forEach(swapText);
- document.querySelectorAll('svg[aria-label]').forEach(function(sv){var k=SVGMAP[sv.getAttribute('aria-label')];if(k&&sv.parentNode&&!sv.closest('[data-keep-svg]')){var i=mk(k,sv.getAttribute('aria-label'));sv.parentNode.replaceChild(i,sv)}})}catch(e){}
+ document.querySelectorAll('svg[aria-label]').forEach(function(sv){var k=SVGMAP[sv.getAttribute('aria-label')];if(k&&!FAIL[k]&&sv.parentNode&&!sv.closest('[data-keep-svg]')){var i=mk(k,sv.getAttribute('aria-label'));i.onerror=function(){i.onerror=null;if(i.parentNode)i.parentNode.replaceChild(sv,i)};sv.parentNode.replaceChild(i,sv)}})}catch(e){}
  busy=false}
 var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;run()})}
 new MutationObserver(function(){sched()}).observe(document.body,{childList:true,subtree:true,characterData:true});
